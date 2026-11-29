@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pageFromPath } from '../data/pages';
 
 /* on phones the dock is a bar along the bottom edge; it steps aside while the hero, a form, a closing band that already
-   carries the same buttons, or the footer is on screen. On desktop the capsule steps aside for the closing band and the
+   carries the same buttons, the quote button of the build scene, or the footer is on screen. On desktop the capsule steps aside for the closing band and the
    footer, where the same two buttons are already on the page */
 const PHONE = '(max-width: 768px)';
-const AWAY_FROM = '.xh, .ask, #quoteForm, .cta, .foot';
+const AWAY_FROM = '.xh, .ask, #quoteForm, .cta, .obra-go, .foot';
 const AWAY_FROM_DESKTOP = '.cta, .foot';
 
 export default function Dock() {

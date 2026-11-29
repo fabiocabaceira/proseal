@@ -38,3 +38,88 @@ main{position:relative}
 @media (prefers-reduced-motion:reduce){
   .mq *{animation:none !important;transition:none !important}
 }
+
+/* ---------- How we work: the house that goes up with the scroll ----------
+   Without the script (and with reduced motion) the section is an ordinary block showing the finished house. With it,
+   .live makes the section 2.6 screens tall and pins the stage: --u is 1% of the screen height measured once (Obra.tsx),
+   so in-app browsers whose bar changes vh do not make the scene jump. */
+main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);background:var(--paper)}
+.obra-pin{display:grid;gap:18px;grid-template-areas:"head" "fig" "steps" "go"}
+.obra-head{grid-area:head;display:grid;gap:10px}
+.obra-k{display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--ink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.obra-fig{grid-area:fig;margin:0;border-radius:14px;
+  background-color:#fbf9f5;background-image:linear-gradient(rgba(16,48,88,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(16,48,88,.055) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.obra-fig svg{display:block;width:100%;height:auto;max-height:calc(var(--u,1lvh) * 32);margin:0 auto}
+.obra-steps{grid-area:steps;display:grid;gap:12px}
+.obra-steps li{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:8px;padding-top:11px}
+.obra-l{position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);overflow:hidden}
+.obra-l i{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%}
+.obra-n{grid-row:1/span 2;padding-top:2px;font-size:11.5px;letter-spacing:.06em;color:var(--mute);font-variant-numeric:tabular-nums}
+.obra-steps h3{font-size:15.5px;line-height:1.25;font-weight:500;letter-spacing:-.01em}
+.obra-steps p{font-size:13.5px;line-height:1.4;color:var(--mute)}
+.obra-go{grid-area:go}
+.obra.live .obra-steps h3{color:var(--mute);transition:color .35s var(--ease)}
+.obra.live .obra-steps li:is(.is-on,.is-done) h3{color:var(--ink)}
+.obra.live .obra-steps li.is-on .obra-n{color:var(--ink)}
+
+.obra.live{height:calc(var(--u,1lvh) * 250);padding-top:0;padding-bottom:0}
+.obra.live .obra-pin{position:sticky;top:0;height:calc(var(--u,1lvh) * 100);align-content:center;padding:calc(var(--bar) + 6px) 0 14px;gap:14px}
+
+@media (max-width:768px){
+  .obra-steps{gap:9px}
+  .obra-steps li{padding-top:9px}
+  .obra-steps p{font-size:13px}
+  .obra-go .pill{width:100%}
+}
+@media (min-width:900px){
+  .obra-pin{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head fig" "steps fig" "go fig";column-gap:clamp(40px,5vw,96px);row-gap:28px;align-items:start}
+  .obra-head{align-self:end}
+  .obra-fig{align-self:center;border-radius:20px;background-size:24px 24px}
+  .obra-fig svg{max-height:calc(var(--u,1lvh) * 62)}
+  .obra-steps{gap:18px}
+  .obra-steps h3{font-size:17px}
+  .obra-steps p{font-size:14.5px}
+  .obra.live{height:calc(var(--u,1lvh) * 280)}
+  .obra.live .obra-pin{padding:calc(var(--bar) + 20px) 0 28px;align-content:center;row-gap:26px}
+}
+
+/* the drawing */
+.obra-fig [data-ph]{transform-box:fill-box}
+.obra-fig [data-ph$=" sy"]{transform-origin:50% 100%}
+.obra-fig [data-ph$=" syd"]{transform-origin:50% 0}
+.obra-fig [data-ph$=" sx"]{transform-origin:0 50%}
+.obra-fig [data-ph$=" sxr"]{transform-origin:100% 50%}
+.obra-fig [data-ph$=" draw"]{stroke-dasharray:1 1}
+.ob-ground{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ob-hatch{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1}
+.ob-ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-ink{fill:var(--ink)}
+.ob-dash{fill:none;stroke:var(--navy);stroke-width:1.2;stroke-dasharray:3 4}
+.ob-ghost{fill:none;stroke:var(--navy);stroke-width:1.4;stroke-dasharray:5 6}
+.ob-card{fill:#fff;stroke:rgba(16,28,46,.16);stroke-width:1}
+.ob-mute{stroke:#a3a9b3;stroke-width:3.2;stroke-linecap:round}
+.ob-total{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ob-tick{fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ob-slab{fill:#ddd5c7;stroke:var(--ink);stroke-width:1.2}
+.ob-wall{fill:#fbf9f5;stroke:var(--ink);stroke-width:1.2}
+.ob-col,.ob-beam,.ob-roof{fill:var(--navy)}
+.ob-scaf path{fill:none;stroke:#7b8794;stroke-width:1.6;stroke-linecap:round}
+.ob-crane rect{fill:#f2b33d;stroke:var(--ink);stroke-width:1.2}
+.ob-crane .ob-lat{fill:none;stroke:var(--ink);stroke-width:1}
+.ob-cable{stroke:var(--ink);stroke-width:1.2}
+.ob-pallet{fill:#c9861f;stroke:var(--ink);stroke-width:1.2}
+.ob-slate{stroke:#f3efe7;stroke-opacity:.32;stroke-width:1.2}
+.ob-edge{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.ob-win{fill:#e4e9ef;stroke:var(--ink);stroke-width:1.4}
+.ob-light{fill:#ffd27a}
+.ob-mull{stroke:var(--ink);stroke-width:1.2}
+.ob-door{fill:var(--deep)}
+.ob-bush{fill:#7f8c6a;stroke:var(--ink);stroke-width:1}
+.ob-stem{stroke:var(--ink);stroke-width:1.4}
+.ob-key,.ob-keyl{fill:none;stroke:#c9861f;stroke-width:2.2;stroke-linecap:round}
+
+/* ---------- the figures that count up (Contador.tsx) ---------- */
+.odo{display:inline-flex;font-variant-numeric:tabular-nums}
+.odo-c{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.odo-r{display:flex;flex-direction:column}
+.odo-r > span{display:block;height:1em;line-height:1}

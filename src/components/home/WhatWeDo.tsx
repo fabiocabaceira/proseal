@@ -187,7 +187,6 @@ export default function WhatWeDo() {
             What{" "}
             <em>we do.</em>
           </h2>
-          <p className="what-p">Our own team on site, and specialists where the work requires them.</p>
         </div>
           <p className="wwd-k">
             <span>Our services</span>
@@ -251,7 +250,7 @@ export default function WhatWeDo() {
             ))}
           </ol>
           <div className="wwd-go">
-            <p>We visit the site, take measurements and send you a written quote.</p>
+            <p>Tell us about the job, and we come to see the site.</p>
             <a className="pill dark" href="quote.html" data-cta="what-quote">Request a quote</a>
           </div>
         </div>
