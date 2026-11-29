@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
-import { armFilm, isCalm, onTitled } from '../../lib/site';
+import { armFilm, isCalm } from '../../lib/site';
 
 /* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. The section is taller than the screen and its
    stage is sticky; the scroll progress through it drives --p (linear) and --e (eased) in CSS, which open the window from
@@ -35,16 +35,15 @@ export default function Hero() {
   useEffect(() => {
     const v = film.current;
     if (!v) return;
-    const on = armFilm(v);
     const again = () => { v.play().catch(() => {}); };
-    const stop = onTitled(() => {
-      if (!on || isCalm()) return;
+    /* armFilm gives it its source once the title is up and the page has painted; it plays from there */
+    const unarm = armFilm(v, () => {
       v.play().catch(() => {
         ['touchstart', 'scroll', 'pointerdown'].forEach((t) => addEventListener(t, again, { once: true, passive: true }));
       });
     });
     return () => {
-      stop();
+      unarm();
       ['touchstart', 'scroll', 'pointerdown'].forEach((t) => removeEventListener(t, again));
     };
   }, []);

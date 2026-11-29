@@ -26,6 +26,9 @@ export default function HomePage() {
           <p className="lead">
             Luxury residences, restorations and commercial builds across Gibraltar since 2002.
           </p>
+          <p className="intro-go">
+            <a className="pill dark" href="#quote" data-cta="about-quote">Request a quote</a>
+          </p>
         </div>
         <dl className="facts" aria-label="ProSeal in figures">
           <div>

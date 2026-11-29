@@ -66,6 +66,9 @@ main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);backgr
 .obra.live .obra-pin{position:sticky;top:0;height:calc(var(--u,1lvh) * 100);align-content:center;padding:calc(var(--bar) + 6px) 0 14px;gap:14px}
 
 @media (max-width:768px){
+  /* on phones the dock bar is the quote button, so the scene leaves room for it instead of repeating it */
+  .obra-go{display:none}
+  .obra.live .obra-pin{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .obra-steps{gap:9px}
   .obra-steps li{padding-top:9px}
   .obra-steps p{font-size:13px}
@@ -123,3 +126,7 @@ main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);backgr
 .odo-c{display:inline-block;height:1em;overflow:hidden;line-height:1}
 .odo-r{display:flex;flex-direction:column}
 .odo-r > span{display:block;height:1em;line-height:1}
+
+/* a quote button under the sentence of «who we are» (on phones the dock bar already is one) */
+.intro-go{margin-top:30px}
+@media (max-width:768px){ .intro-go{display:none} }
