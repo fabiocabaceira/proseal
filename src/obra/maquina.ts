@@ -7,9 +7,12 @@
    turn on the spot when the visitor reverses for a while and there is room), smoke from the stack runs faster when it
    moves, dust kicks up when it brakes, and when it stands the house slews a little and the arm settles.
 
-   Reduced motion: it stands still, parked where the route ends (beside the quote form), and nothing animates.
+   Behind it the tracks leave a short trail that fades (rasto.ts), and the arm sways a little with the drive.
+
+   Reduced motion: it stands still, no trail, parked where the route ends (beside the quote form), and nothing animates.
    Decorative only: aria-hidden, pointer-events none, created after the opening and removed on unmount. */
-import { MAQUINA_SVG, MQ_CX, MQ_CY, MQ_L, MQ_W } from './maquina-svg';
+import { MAQUINA_SVG, MQ_CX, MQ_CY, MQ_L, MQ_PASSO, MQ_W } from './maquina-svg';
+import { montarRasto } from './rasto';
 import { DS, caixaRodada, indiceDeY, indicePara, planear, type Plano } from './rota';
 import { isCalm, onTitled } from '../lib/site';
 import { alturaEcra, telemovel } from './altura';
@@ -23,7 +26,7 @@ declare global {
 const TAU = 0.075; // seconds: how long the machine takes to close most of the gap to its target
 const VMAX = 9000; // px/s along the route: the ceiling, only against jumps (a link to #quote, a hard fling)
 const GIRO = 6.5; // rad/s for a turn on the spot
-const PASSO_RASTO = 1.8; // track plates drawn every 4 units: past half a plate per frame the eye reads them backwards
+const PASSO_RASTO = 1.8; // track plates drawn every MQ_PASSO units: past half a plate per frame the eye reads them backwards
 const QUIETO = 170; // ms without a scroll event before a new plan may run (a plan reads the whole page: never mid-scroll)
 
 /* is the route straight down (one margin, no crossing) between two samples? Then the machine can ride with the page */
@@ -47,9 +50,14 @@ export function montarMaquina(): () => void {
   /* inside main: on phones the machine rides in the page itself (absolute, cut to main's box, so it can never widen or
      lengthen the page); on wide screens the same layer is fixed to the screen */
   const host = document.querySelector('main') ?? document.body;
+  /* the trail goes under the machine, in the document (prints stay on the ground while the page scrolls) */
+  const rasto = calm ? null : montarRasto(host);
   host.append(wrap);
   let hostTop = 0;
-  const treads = [...mq.querySelectorAll<SVGPathElement>('.mq-treads')];
+  const treads = [...mq.querySelectorAll<SVGGElement>('.mq-treads')];
+  const vivo = mq.querySelector<SVGGElement>('.mq-vivo');
+  let sway = 0;
+  let lastSway = '';
 
   let plano: Plano | null = null;
   let vh = alturaEcra();
@@ -70,6 +78,7 @@ export function montarMaquina(): () => void {
   let lastT = 0;
   let lastTf = '';
   let shown = false;
+  let querVer = 0; // frames in a row it could be shown: it comes into sight only after two, so it never flashes for one
   let barH = 64;
   let dock: DOMRect | null = null;
   let dead = false;
@@ -102,6 +111,7 @@ export function montarMaquina(): () => void {
     mq.style.transformOrigin = `${MQ_CX * p.k}px ${MQ_CY * p.k}px`;
     wrap.classList.toggle('doc', p.modo === 'faixas' || calm);
     hostTop = host.getBoundingClientRect().top + scrollY;
+    rasto?.escala(p.k);
   };
 
   const place = (x: number, y: number, a: number, show: boolean) => {
@@ -225,15 +235,40 @@ export function montarMaquina(): () => void {
 
     /* the page changed size and the new plan waits for the scroll to rest: out of sight until then */
     if (stale) show = false;
+    /* wide screens: mostly under the top bar counts as out of sight (at the end of a straight stretch the machine may
+       leave under the bar and be brought back down in one step: it must not flash there) */
+    if (show && p.modo === 'vias') {
+      const [, , by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
+      if (by1 - Math.max(by0, barH) < (by1 - by0) * 0.5) show = false;
+    }
+    querVer = show ? querVer + 1 : 0;
+    if (show && !shown && querVer < 2) show = false;
     /* last guard: never shown while its turned box meets the dock, or, on phones, the bar */
     if (show) {
       const [bx0, bx1, by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
       if (dock && bx1 > dock.left && bx0 < dock.right && by1 > dock.top && by0 < dock.bottom) show = false;
       if (p.modo === 'faixas' && by0 < barH + 4) show = false;
     }
+    const wasShown = shown;
     place(q.x, sy, q.a + flip, show);
-    const off = ((((treadDist / k) % 4) + 4) % 4).toFixed(2);
+    if (rasto) {
+      /* the prints the tracks left this frame, on the route between where it was and where it is now */
+      if (show && wasShown && moved) {
+        const f = flip;
+        const sa = s0, sb = s;
+        rasto.andar((u) => { const r = at(p, sa + (sb - sa) * u); return { x: r.x, y: r.y - hostTop, a: r.a + f }; },
+          moved, Math.sign(moved) * (Math.cos(flip) >= 0 ? 1 : -1));
+      } else if (!show) rasto.andar(() => ({ x: 0, y: 0, a: 0 }), 0, 0);
+      rasto.seguir(hostTop - S, dock, q.x, q.y - hostTop);
+    }
+    const off = ((((treadDist / k) % MQ_PASSO) + MQ_PASSO) % MQ_PASSO).toFixed(2);
     for (const tr of treads) tr.style.transform = `translateY(${off}px)`;
+
+    /* the arm sways a little with the drive, by the road run, and settles when it stops */
+    const swayAlvo = vel > 40 ? Math.sin(treadDist / (k * 13)) * 1.6 * Math.min(1, vel / 500) : 0;
+    sway += (swayAlvo - sway) * Math.min(1, dt * 9);
+    const sw = Math.abs(sway) < 0.02 ? '' : `rotate(${sway.toFixed(2)}deg)`;
+    if (vivo && sw !== lastSway) { vivo.style.transform = sw; lastSway = sw; }
 
     /* life */
     cls('anda', vel > 40);
@@ -249,11 +284,13 @@ export function montarMaquina(): () => void {
       later(() => cls('trava', false), 720);
     }
 
-    const settled = Math.abs(alvo - s) < 0.02 && flip === target && vel < 2;
+    const settled = Math.abs(alvo - s) < 0.02 && flip === target && vel < 2 && !(querVer === 1 && !shown);
     if (!settled) raf = requestAnimationFrame(frame);
     else {
       lastT = 0;
       vel = 0;
+      sway = 0;
+      if (vivo && lastSway) { vivo.style.transform = ''; lastSway = ''; }
       cls('anda', false);
       cls('re', false);
       if (!mq.classList.contains('parada')) later(() => { if (!raf && !dead) cls('parada', true); }, 700);
@@ -270,6 +307,7 @@ export function montarMaquina(): () => void {
     const p = planear(wrap, vh);
     plano = p;
     stale = false;
+    rasto?.limpar();
     lastS = null;
     plannedW = document.body.offsetWidth;
     plannedH = document.body.offsetHeight;
@@ -300,6 +338,7 @@ export function montarMaquina(): () => void {
   };
   const replan = () => {
     stale = true;
+    rasto?.limpar();
     kick();
     clearTimeout(pend);
     pend = window.setTimeout(quando, 180);
@@ -355,6 +394,7 @@ export function montarMaquina(): () => void {
     ro.disconnect();
     mo.disconnect();
     wrap.remove();
+    rasto?.destruir();
     delete window.__maquina;
     delete document.documentElement.dataset.maquina;
   };

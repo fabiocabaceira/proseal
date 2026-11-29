@@ -7,7 +7,8 @@
     "dev": "vite --port 3040",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs",
     "preview": "vite preview --port 3041 --strictPort",
-    "test:maquina": "node tools/maquina-nunca-tapa.mjs"
+    "test:maquina": "node tools/maquina-nunca-tapa.mjs",
+    "test:scroll": "node tools/scroll-nunca-preso.mjs"
   },
   "dependencies": {
     "motion": "^12.23.0",

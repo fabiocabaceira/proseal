@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { armFilm, isCalm } from '../../lib/site';
 
-/* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. The section is taller than the screen and its
-   stage is sticky; the scroll progress through it drives --p (linear) and --e (eased) in CSS, which open the window from
-   its frame to the full screen, fade the background photo and part the two halves of the title (site.css, "1. hero"). */
+/* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. 29/11: nothing is pinned, the page always
+   runs. The section is one screen tall and scrolls away normally; how far it has left the screen (complete at 60 %)
+   drives --p (linear) and --e (eased) in CSS, which open the window from its frame to the full screen, fade the
+   background photo and part the two halves of the title (site.css, "1. hero"). */
+const FIM = 0.6;
 type Stage = '' | 'run' | 'done';
 
 /* a stage is left a little below where it was entered, so a finger resting on a threshold does not flip the classes and
@@ -20,8 +22,8 @@ export default function Hero() {
   const shown = useRef<Stage>('');
   const [stage, setStage] = useState<Stage>('');
 
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
-  const p = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : v));
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
+  const p = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : Math.min(1, v / FIM)));
   const e = useTransform(p, (v) => v * v * (3 - 2 * v));
 
   useMotionValueEvent(p, 'change', (v) => {

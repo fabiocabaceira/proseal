@@ -7,6 +7,9 @@
    an image, a painted box, a half-transparent button, a box with url(), text in ::before and an outline are all caught;
    something at opacity 0 is not, because nobody sees it. */
 window.__obstaculos = function obstaculos(excluir) {
+  /* one layer to leave out, or several (the machine and its trail: the trail is meant to come out from under it) */
+  const fora = excluir ? [].concat(excluir).filter(Boolean) : [];
+  excluir = fora[0] || null;
   const vw = document.documentElement.clientWidth;
   const out = [];
   /* a fixed layer stacked above the machine's own layer (the top bar) covers the machine, not the other way round:
@@ -40,7 +43,7 @@ window.__obstaculos = function obstaculos(excluir) {
   const CTRL = new Set(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'SUMMARY']);
   const range = document.createRange();
   const visit = (el, clip) => {
-    if (excluir && (el === excluir || excluir.contains(el))) return;
+    if (fora.some((x) => el === x || x.contains(el))) return;
     if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'TEMPLATE' || el.tagName === 'NOSCRIPT') return;
     const cs = getComputedStyle(el);
     if (cs.display === 'none') return;

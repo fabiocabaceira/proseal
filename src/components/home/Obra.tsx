@@ -3,7 +3,7 @@ import { estilo, ligarCena, valor, type Kind } from '../../obra/cena';
 import { fixarAltura } from '../../obra/altura';
 import { isCalm, track } from '../../lib/site';
 
-/* "How we work" on the landing page: one scene pinned to the scroll in which a house goes up the way ProSeal builds it.
+/* "How we work" on the landing page: one scene that follows the scroll (nothing pinned, the page always runs) in which a house goes up the way ProSeal builds it.
    The survey and the written quote, the slab, the frame, the scaffold and the crane bringing materials bought direct,
    the second floor, the roof, the walls and windows; then the scaffold and the crane come down and the windows light up
    for the handover. The three steps beside it are the client's own (Survey and quote, Build, Handover); the one under

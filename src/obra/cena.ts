@@ -1,4 +1,6 @@
-/* Scroll scrub for the "How we work" scene: one number, p from 0 to 1 while the stage is pinned, and every part of the
+/* Scroll scrub for the "How we work" scene: one number, p from 0 to 1 while the drawing crosses the screen (29/11:
+   nothing is pinned, the page always runs: p is 0 when the top of the drawing comes in at 92 % of the screen height
+   and 1 when its bottom reaches 55 %, so the house is up while it is in plain sight), and every part of the
    drawing reads its own stretch of p from data attributes. Nothing runs on a timer: scroll back and the house comes down
    again. Only transform, opacity and stroke-dashoffset are written, and only for the parts whose value changed; the loop
    sleeps while the section is off screen.
@@ -55,11 +57,12 @@ export function ligarCena(sec: HTMLElement, onStep: (p: number) => void): () => 
   let lastP = -1;
   let top = 0;
   let run = 0;
+  const fig = sec.querySelector<HTMLElement>('.obra-fig') ?? sec;
   const measure = () => {
-    const r = sec.getBoundingClientRect();
-    const stage = sec.firstElementChild as HTMLElement | null;
-    top = r.top + scrollY;
-    run = r.height - (stage?.offsetHeight ?? innerHeight);
+    const r = fig.getBoundingClientRect();
+    const vh = innerHeight;
+    top = r.top + scrollY - vh * 0.92;
+    run = Math.max(vh * 0.3, r.height + vh * 0.37);
     lastP = -1;
   };
   measure();

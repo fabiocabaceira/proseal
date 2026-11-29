@@ -16,6 +16,11 @@
    them by more than half a pixel. It also fails when the page gets wider than the screen, when the machine rests cut by
    the left or right edge of the screen, when it is in sight too little (under 60 % of the samples on wide screens, under
    20 % on phones, where it only lives in the bands between sections), or, where there are margins, never changes side.
+   The trail (29/11, v3): at every sample (and every second frame of the gestures) each print of the trail that is
+   seen (not hidden, opacity over 2 %) is checked against the same content in the same way, with the machine and the
+   trail themselves left out. It also fails when the trail never shows, when a print is seen far from the machine (it
+   must only be near it: over 320 px from the machine's middle), or when prints are still seen 2.4 s after the
+   machine stopped (they must fade).
    A report goes to .qa/maquina.json. Chrome is always closed, also on error.
 
    Honesty (29/11, verifier): the proof was fed planted content on purpose (text, an image, a painted box, a
@@ -61,19 +66,47 @@ const stopServer = () => { if (server) { try { process.kill(-server.pid); } catc
 process.on('exit', stopServer);
 
 const obstaculosJs = readFileSync(join(here, 'obstaculos.js'), 'utf8');
+/* runs in the page: every print of the trail that is seen, what it touches, and how far it is from the machine */
+const rastoJs = `window.__rastoTapa = function () {
+  const layer = document.querySelector('.obra-rasto');
+  if (!layer) return { n: 0, hits: [], longe: 0 };
+  const vw = document.documentElement.clientWidth, vh = innerHeight;
+  const vistos = [];
+  for (const el of layer.children) {
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.02) continue;
+    const r = el.getBoundingClientRect();
+    const b = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
+    if (b.r - b.l >= 1 && b.b - b.t >= 1) vistos.push(b);
+  }
+  if (!vistos.length) return { n: 0, hits: [], longe: 0 };
+  const mq = document.querySelector('.mq');
+  const obs = window.__obstaculos([layer, mq && mq.closest('.obra-mq')]);
+  const hits = [];
+  for (const b of vistos) for (const o of obs) {
+    const w = Math.min(b.r, o.r) - Math.max(b.l, o.l);
+    const h = Math.min(b.b, o.b) - Math.max(b.t, o.t);
+    if (w > 0.5 && h > 0.5) hits.push(o.tipo + ' ' + o.quem + (o.txt ? ' «' + o.txt + '»' : '') + ' ' + w.toFixed(1) + 'x' + h.toFixed(1));
+  }
+  let longe = 0;
+  const m = mq && mq.classList.contains('on') ? mq.querySelector('svg').getBoundingClientRect() : null;
+  if (m) for (const b of vistos) longe = Math.max(longe, Math.hypot((b.l + b.r) / 2 - (m.left + m.right) / 2, (b.t + b.b) / 2 - (m.top + m.bottom) / 2));
+  return { n: vistos.length, hits: hits.slice(0, 4), longe };
+};`;
 
 /* runs in the page: the machine's box on screen, everything it touches, and whether the page got wider than the screen */
 const sample = () => {
   const de = document.documentElement;
   const larga = de.scrollWidth > de.clientWidth + 0.5;
+  const rasto = window.__rastoTapa();
   const mq = document.querySelector('.mq');
-  if (!mq || !mq.classList.contains('on') || getComputedStyle(mq).visibility === 'hidden') return { vis: false, larga, y: scrollY };
+  if (!mq || !mq.classList.contains('on') || getComputedStyle(mq).visibility === 'hidden') return { vis: false, larga, y: scrollY, rasto };
   const svg = mq.querySelector('svg');
   const r = svg.getBoundingClientRect();
   const vw = de.clientWidth, vh = innerHeight;
   const box = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
-  if (box.r - box.l < 1 || box.b - box.t < 1) return { vis: false, larga, y: scrollY };
-  const obs = window.__obstaculos(mq.closest('.obra-mq'));
+  if (box.r - box.l < 1 || box.b - box.t < 1) return { vis: false, larga, y: scrollY, rasto };
+  const obs = window.__obstaculos([mq.closest('.obra-mq'), document.querySelector('.obra-rasto')]);
   const hits = [];
   for (const o of obs) {
     const w = Math.min(box.r, o.r) - Math.max(box.l, o.l);
@@ -81,7 +114,7 @@ const sample = () => {
     if (w > 0.5 && h > 0.5) hits.push({ quem: o.quem, tipo: o.tipo, txt: o.txt, w: +w.toFixed(1), h: +h.toFixed(1) });
   }
   const cortada = r.left < -0.5 || r.right > vw + 0.5;
-  return { vis: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada };
+  return { vis: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada, rasto };
 };
 
 /* runs in the page during a gesture: every frame, the machine's place and scroll; every second frame, the full check */
@@ -112,13 +145,14 @@ const gravar = () => {
       const box = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
       if (box.r - box.l >= 1 && box.b - box.t >= 1) {
         f.hits = [];
-        for (const o of window.__obstaculos(mq.closest('.obra-mq'))) {
+        for (const o of window.__obstaculos([mq.closest('.obra-mq'), document.querySelector('.obra-rasto')])) {
           const w = Math.min(box.r, o.r) - Math.max(box.l, o.l);
           const h = Math.min(box.b, o.b) - Math.max(box.t, o.t);
           if (w > 0.5 && h > 0.5) f.hits.push(`${o.tipo} ${o.quem}${o.txt ? ` «${o.txt}»` : ''}`);
         }
       }
     }
+    if ((k & 1) === 0) { const ra = window.__rastoTapa(); f.rn = ra.n; f.rhits = ra.hits; f.rlonge = ra.longe; }
     window.__fr.push(f);
   };
   requestAnimationFrame(tick);
@@ -152,16 +186,24 @@ try {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => document.documentElement.classList.contains('titled') && document.documentElement.dataset.maquina, null, { timeout: 20000 });
     await page.addScriptTag({ content: obstaculosJs });
+    await page.addScriptTag({ content: rastoJs });
     const modo = await page.evaluate(() => document.documentElement.dataset.maquina);
     const frames = (n) => page.evaluate((n) => new Promise((res) => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
     const settle = async () => { await frames(2); await page.waitForFunction(() => window.__maquina?.parada(), null, { timeout: 4000 }).catch(() => {}); };
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 
-    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], saltos: [], tremer: [], redimensionar: [] };
+    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], saltos: [], tremer: [], redimensionar: [], rastoVisto: 0, rastoFalhas: [], rastoLonge: 0, rastoFica: null };
+    const rastoConta = (ra, etiqueta, y) => {
+      if (!ra || !ra.n) return;
+      out.rastoVisto++;
+      out.rastoLonge = Math.max(out.rastoLonge, Math.round(ra.longe));
+      if (ra.hits.length) out.rastoFalhas.push({ etiqueta, scrollY: Math.round(y), tapa: ra.hits.slice(0, 3) });
+    };
     const check = async (etiqueta, parada = false) => {
       const s = await page.evaluate(sample);
       out.amostras++;
       if (s.larga) out.larga++;
+      rastoConta(s.rasto, etiqueta, s.y);
       if (!s.vis) return;
       out.visiveis++;
       out.lados.add(s.cx < W / 2 ? 'esquerda' : 'direita');
@@ -210,6 +252,10 @@ try {
       out.falhas.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(f.y), maquina: [Math.round(f.x), Math.round(f.cy)], tapa: f.hits.slice(0, 3),
         vizinhos: fr.slice(Math.max(0, i - 3), i + 3).map((g) => `${Math.round(g.y)}${g.on ? '' : ' fora'}@${Math.round(g.x)},${Math.round(g.cy)}`) });
     });
+    fr.forEach((f, i) => { if (f.rn) rastoConta({ n: f.rn, hits: f.rhits, longe: f.rlonge }, `gesto, fotograma ${i}`, f.y); });
+    /* the trail fades: 2.4 s after the last gesture nothing of it is left on screen */
+    await page.waitForTimeout(1800);
+    out.rastoFica = await page.evaluate(() => window.__rastoTapa().n);
     for (let i = 1; i < fr.length; i++) {
       const p = fr[i - 1], q = fr[i];
       if (!p.on || !q.on) continue;
@@ -224,7 +270,8 @@ try {
       const l = [b.cy - a.cy, c.cy - b.cy, d.cy - c.cy];
       const sc = [b.y - a.y, c.y - b.y, d.y - c.y];
       const umSentido = sc.every((v) => v > 0.5) || sc.every((v) => v < -0.5);
-      if (umSentido && l.every((v) => Math.abs(v) > 1.5) && Math.sign(l[0]) !== Math.sign(l[1]) && Math.sign(l[1]) !== Math.sign(l[2])) out.tremer.push({ scrollY: Math.round(d.y), pernas: l.map((v) => +v.toFixed(1)) });
+      if (umSentido && l.every((v) => Math.abs(v) > 1.5) && Math.sign(l[0]) !== Math.sign(l[1]) && Math.sign(l[1]) !== Math.sign(l[2])) out.tremer.push({ scrollY: Math.round(d.y), pernas: l.map((v) => +v.toFixed(1)),
+        vizinhos: fr.slice(Math.max(0, i - 6), i + 4).map((g) => `${Math.round(g.y)}${g.on ? '' : ' fora'}@${Math.round(g.x)},${Math.round(g.cy)}`) });
     }
     out.quadrosGesto = fr.length;
 
@@ -262,13 +309,18 @@ try {
     if (out.saltos.length) motivos.push(`${out.saltos.length} saltos num só fotograma`);
     if (out.tremer.length) motivos.push(`a tremer em ${out.tremer.length} fotogramas`);
     if (out.redimensionar.length) motivos.push(`${out.redimensionar.length} amostras a tapar ao redimensionar`);
+    if (out.rastoFalhas.length) motivos.push(`rasto a tapar conteúdo em ${out.rastoFalhas.length} amostras`);
+    if (!out.rastoVisto) motivos.push('o rasto nunca apareceu');
+    if (out.rastoLonge > 320) motivos.push(`rasto visto a ${out.rastoLonge} px da máquina (máximo 320)`);
+    if (out.rastoFica) motivos.push(`${out.rastoFica} marcas do rasto ainda à vista 2,4 s depois de parar`);
     if (erros.length) motivos.push(`erros na página: ${erros.slice(0, 2).join(' | ')}`);
     const bloqueados = await page.evaluate(() => window.__bloqueados || []);
     if (bloqueados.length) motivos.push(`tentou abrir ${bloqueados.length} contactos (bloqueados): ${bloqueados.slice(0, 2).join(' | ')}`);
     const ok = !motivos.length;
     if (!ok) falhou = true;
-    console.log(`${ok ? 'PASSA' : 'CHUMBA'} ${W}x${H} ${modo}: ${out.amostras} amostras, à vista em ${(pct * 100).toFixed(0)} %, lados ${lados.join('+') || 'nenhum'}, ${out.quadrosGesto} fotogramas de gestos${motivos.length ? ' · ' + motivos.join(' · ') : ''}`);
+    console.log(`${ok ? 'PASSA' : 'CHUMBA'} ${W}x${H} ${modo}: ${out.amostras} amostras, à vista em ${(pct * 100).toFixed(0)} %, lados ${lados.join('+') || 'nenhum'}, ${out.quadrosGesto} fotogramas de gestos, rasto em ${out.rastoVisto} amostras (até ${out.rastoLonge} px da máquina)${motivos.length ? ' · ' + motivos.join(' · ') : ''}`);
     for (const f of out.falhas.slice(0, 4)) console.log(`   scroll ${f.scrollY} (${f.etiqueta}), máquina em ${f.maquina}: ${f.tapa.map((h) => typeof h === 'string' ? h : `${h.tipo} ${h.quem}${h.txt ? ` «${h.txt}»` : ''} ${h.w}x${h.h}`).join('; ')}`);
+    for (const f of out.rastoFalhas.slice(0, 4)) console.log(`   rasto: scroll ${f.scrollY} (${f.etiqueta}): ${f.tapa.join('; ')}`);
     for (const f of out.cortadaParada.slice(0, 3)) console.log(`   parada cortada: scroll ${f.scrollY}, máquina em ${f.maquina}`);
     for (const f of out.saltos.slice(0, 3)) console.log(`   salto: scroll ${f.scrollY}, ${f.ecra} px no ecrã e ${f.pagina} px na página em ${f.ms} ms`);
     for (const f of out.tremer.slice(0, 3)) console.log(`   tremer: scroll ${f.scrollY}, ${f.pernas.join(' / ')} px`);
@@ -282,5 +334,5 @@ try {
 }
 mkdirSync(join(repo, '.qa'), { recursive: true });
 writeFileSync(join(repo, '.qa/maquina.json'), JSON.stringify({ url, quando: new Date().toISOString(), relatorio }, null, 1));
-console.log(falhou ? 'A máquina tapa conteúdo, treme, salta ou não anda: ver .qa/maquina.json' : 'A máquina nunca tapa nada, não treme e não salta.');
+console.log(falhou ? 'A máquina ou o rasto tapam conteúdo, ou a máquina treme, salta ou não anda: ver .qa/maquina.json' : 'A máquina e o rasto nunca tapam nada, a máquina não treme nem salta, e o rasto desvanece.');
 process.exit(falhou ? 1 : 0);

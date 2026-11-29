@@ -23,8 +23,8 @@ main{position:relative}
 @keyframes mq-po{0%{opacity:.6;transform:scale(.3)}100%{opacity:0;transform:scale(1.35)}}
 
 /* standing: the house slews a little and the arm reaches and settles; driving: both back to the travel position */
-.mq-house{transform-box:view-box;transform-origin:22px 33px;transition:transform .6s cubic-bezier(.22,.8,.2,1)}
-.mq-arm{transform-box:view-box;transform-origin:25.3px 45px;transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+.mq-house{transform-box:view-box;transform-origin:22px 34px;transition:transform .6s cubic-bezier(.22,.8,.2,1)}
+.mq-arm{transform-box:view-box;transform-origin:26px 49px;transition:transform .45s cubic-bezier(.22,.8,.2,1)}
 .mq.parada .mq-house{animation:mq-gira 9s ease-in-out infinite}
 .mq.parada .mq-arm{animation:mq-braco 6s ease-in-out infinite}
 @keyframes mq-gira{0%,100%{transform:none}28%,42%{transform:rotate(6deg)}68%,82%{transform:rotate(-4deg)}}
@@ -34,15 +34,30 @@ main{position:relative}
 .mq.re .mq-beacon{animation:mq-pisca .55s steps(2,jump-none) infinite}
 @keyframes mq-pisca{50%{opacity:.15}}
 
+.mq-vivo{transform-box:view-box;transform-origin:26px 49px;transition:transform .3s ease-out}
 .mq:not(.on) *{animation-play-state:paused}
+
+/* the trail: prints of the two track beds, one plate mark across each, laid by src/obra/rasto.ts and faded by it
+   (opacity only). Under the machine, in the document; never over content (same free road as the machine). */
+.obra-rasto{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:39;--k:1;
+  --rs-bed:rgba(86,66,44,.10);--rs-mark:rgba(70,52,34,.30)}
+.rs{position:absolute;left:0;top:0;width:calc(38px*var(--k));height:calc(4px*var(--k));
+  margin:calc(-2px*var(--k)) 0 0 calc(-19px*var(--k));visibility:hidden;will-change:opacity;
+  background:
+    linear-gradient(var(--rs-mark) 0 0) calc(.7px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,
+    linear-gradient(var(--rs-mark) 0 0) calc(29.2px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,
+    linear-gradient(var(--rs-bed) 0 0) 0 0/calc(9.5px*var(--k)) 100% no-repeat,
+    linear-gradient(var(--rs-bed) 0 0) calc(28.5px*var(--k)) 0/calc(9.5px*var(--k)) 100% no-repeat}
 @media (prefers-reduced-motion:reduce){
   .mq *{animation:none !important;transition:none !important}
+  .obra-rasto{display:none}
 }
 
 /* ---------- How we work: the house that goes up with the scroll ----------
-   Without the script (and with reduced motion) the section is an ordinary block showing the finished house. With it,
-   .live makes the section 2.6 screens tall and pins the stage: --u is 1% of the screen height measured once (Obra.tsx),
-   so in-app browsers whose bar changes vh do not make the scene jump. */
+   Without the script (and with reduced motion) the section is an ordinary block showing the finished house. With it
+   (.live) the house goes up while the drawing crosses the screen: 29/11, nothing is pinned and the section has no
+   extra height, the page always runs (src/obra/cena.ts). --u is 1% of the screen height measured once (Obra.tsx), so
+   in-app browsers whose bar changes vh do not make the drawing jump. */
 main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);background:var(--paper)}
 .obra-pin{display:grid;gap:18px;grid-template-areas:"head" "fig" "steps" "go"}
 .obra-head{grid-area:head;display:grid;gap:10px}
@@ -62,13 +77,10 @@ main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);backgr
 .obra.live .obra-steps li:is(.is-on,.is-done) h3{color:var(--ink)}
 .obra.live .obra-steps li.is-on .obra-n{color:var(--ink)}
 
-.obra.live{height:calc(var(--u,1lvh) * 250);padding-top:0;padding-bottom:0}
-.obra.live .obra-pin{position:sticky;top:0;height:calc(var(--u,1lvh) * 100);align-content:center;padding:calc(var(--bar) + 6px) 0 14px;gap:14px}
 
 @media (max-width:768px){
   /* on phones the dock bar is the quote button, so the scene leaves room for it instead of repeating it */
   .obra-go{display:none}
-  .obra.live .obra-pin{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .obra-steps{gap:9px}
   .obra-steps li{padding-top:9px}
   .obra-steps p{font-size:13px}
@@ -86,8 +98,6 @@ main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);backgr
   .obra-steps{gap:18px}
   .obra-steps h3{font-size:17px}
   .obra-steps p{font-size:14.5px}
-  .obra.live{height:calc(var(--u,1lvh) * 280)}
-  .obra.live .obra-pin{padding:calc(var(--bar) + 20px) 0 28px;align-content:center;row-gap:26px}
 }
 
 /* the drawing */

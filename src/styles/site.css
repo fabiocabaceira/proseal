@@ -88,9 +88,10 @@ html.calm .bar-bg,html.calm .menu-painel,html.calm .menu-item,html.calm .nav-u{t
 
 /* 1. hero: the Scroll Expansion Hero from 21st.dev (@arunachalam), rebuilt in CSS. site.js writes the scroll progress through
    the section to --p (linear) and --e (eased); the window, the background and the two halves of the title are drawn from them.
-   The section is taller than the screen and the stage is sticky, so the page scrolls normally (no wheel capture as in the original). */
-main > .xh{--p:0;--e:0;--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:calc(100svh + var(--run));padding:0;background:var(--deep)}
-.xh-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}
+   29/11: nothing is pinned. The section is one screen tall and scrolls away like any other; the window opens while it
+   goes (the progress is how far the hero has left the screen), so the page never stops under the finger. */
+main > .xh{--p:0;--e:0;--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:100svh;padding:0;background:var(--deep)}
+.xh-pin{position:relative;height:100svh;overflow:hidden;color:#fff}
 /* every layer that --p/--e change on each scroll frame is its own compositing layer and changes only opacity or transform,
    so scrolling through the hero (both ways) repaints nothing: on an iPhone a full-screen repaint per frame is the stutter */
 .xh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:calc(1 - var(--e));transform:scale(calc(1 + var(--e) * .08));will-change:opacity,transform}

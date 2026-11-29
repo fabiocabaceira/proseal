@@ -171,7 +171,7 @@ export function planear(raiz: Element, vh: number): Plano | null {
   const margem = Math.min(mL, mR);
   const vias = margem - 2 * FOLGA_VIAS >= MQ_W * 0.52;
   const modo: Modo = vias ? 'vias' : 'faixas';
-  const k = vias ? Math.min(0.85, (margem - 2 * FOLGA_VIAS) / MQ_W) : Math.min(0.78, Math.max(0.64, W / 520));
+  const k = vias ? Math.min(1.05, (margem - 2 * FOLGA_VIAS) / MQ_W) : Math.min(0.78, Math.max(0.64, W / 520));
   const folga = vias ? FOLGA_VIAS : FOLGA_FAIXAS;
   const g = new Grelha(obs, W, H, folga);
   const hw = (MQ_W / 2) * k;

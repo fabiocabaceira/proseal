@@ -14,7 +14,16 @@ com o scroll, como o barco D60 no site da De Antonio. Zero créditos de IA.
   do formulário no fim.
 - **No telemóvel e no tablet** não há margens: atravessa só as faixas entre secções, de uma borda à outra, e
   desaparece quando não há espaço.
-- **Pormenores vivos:** as lagartas andam ao ritmo do scroll, vira-se para onde anda, fumo leve no escape, pó ao
+- **Desenho v3 (29/11, pedido do Tomás):** uma mini-escavadora de lagartas a sério, vista de cima: lagartas com
+  sapatas e pontas redondas na roda motriz e na roda guia, roletes, lâmina à frente, casa com o contrapeso redondo
+  atrás (com o filete azul da marca), capô com grelhas e escape, cabine com vidro fumado e reflexo, braço em três
+  partes (lança, braço e balde com cinco dentes), cada uma com o seu cilindro hidráulico, e sombra suave no chão.
+- **Rasto (29/11):** as lagartas deixam marcas no chão por onde passa, só perto dela: cada marca desvanece em cerca
+  de 1,5 s e o rasto nunca passa de uns 210 px de caminho. As marcas são postas só onde a máquina está (dentro da
+  pegada dela), por isso usam as mesmas vias livres; escondem-se debaixo da cápsula de contacto e somem todas quando
+  a página muda de tamanho. Só opacity (Web Animations), sem pintar por fotograma. Com movimento reduzido não há
+  rasto. Código em `src/obra/rasto.ts`.
+- **Pormenores vivos:** as lagartas andam ao ritmo do scroll, o braço balança um pouco com o andar, vira-se para onde anda, fumo leve no escape, pó ao
   travar, braço e cabine mexem quando para, pirilampo quando faz marcha atrás.
 - **Movimento reduzido:** fica parada no fim da rota. Nunca apanha cliques (pointer-events none) e os leitores de
   ecrã não a leem.
@@ -30,12 +39,15 @@ npm run test:maquina
 Abre a página em Chrome headless a 375, 390, 430, 768, 1280, 1440 e 1920 px, desce em passos pequenos, sobe e dá lanços bruscos.
 Em cada amostra compara a caixa da máquina com todas as caixas de conteúdo (contadas por `tools/obstaculos.js`,
 escrito à parte do motor de propósito) e chumba se se tocarem mais de meio píxel, se a máquina nunca aparecer ou se
-nunca mudar de lado no computador. O relatório vai para `.qa/maquina.json`. Para correr sobre um servidor já aberto:
+nunca mudar de lado no computador. Mede também o rasto: cada marca à vista é comparada com o mesmo conteúdo, e chumba
+se tocar em alguma coisa, se o rasto nunca aparecer, se houver marcas a mais de 320 px da máquina ou se ainda houver
+marcas 2,4 s depois de ela parar. O relatório vai para `.qa/maquina.json`. Para correr sobre um servidor já aberto:
 `node tools/maquina-nunca-tapa.mjs http://127.0.0.1:3041/`.
 
 ## A cena «How we work»
 
-Entre «On site» e o formulário, uma secção fica presa ao ecrã enquanto se faz scroll e uma casa sobe por fases:
+Entre «On site» e o formulário, uma casa sobe por fases enquanto o desenho atravessa o ecrã (desde 29/11 nada fica
+preso: a página corre sempre e a casa está pronta quando o desenho chega a meio do ecrã):
 levantamento e orçamento escrito, laje, estrutura, andaime e grua a descer os materiais, piso de cima, telhado,
 paredes e janelas; na entrega a grua e o andaime saem, as janelas acendem e aparece a chave. Ao lado, os três passos
 reais do cliente (Survey and quote, Build, Handover), com o passo em curso a tinta e uma linha que enche.
@@ -85,3 +97,16 @@ um ano ou um número de pessoas errado.
 O filme do hero só se pede no fim da abertura e depois da pintura da página; até lá fica o cartaz, que é o mesmo
 primeiro fotograma. O filme do telemóvel foi recodificado a partir do filme largo: 1,4 MB em vez de 1,7 MB, e mais
 nítido.
+
+## Nenhuma animação prende o scroll (29/11, pedido do Tomás)
+
+Nada de secções presas (sticky) nem de altura a mais só para gastar scroll. O hero tem um ecrã de altura e a janela
+abre enquanto ele sai do ecrã (completa a 60 %); a cena «How we work» corre com o desenho, sem prender.
+
+```
+npm run test:scroll
+```
+
+`tools/scroll-nunca-preso.mjs` chumba se houver `position: sticky` fora da barra de cima, se uma secção de `main`
+tiver mais de 24 px vazios além do conteúdo, ou se, a descer a página em passos de 240 px, algum bloco grande
+andar menos de metade do passo (preso ao ecrã por CSS ou por script). Testado contra a versão antiga, presa: chumba.
