@@ -7,7 +7,7 @@ export default function QuoteSection({ heading: H }: { readonly heading: 'h1' | 
   return (
     <section className="ask aq" id="quote">
       <div className="aq-col">
-        <div className="aq-head">
+        <div className="aq-head" data-maquina-parque="fim">
           <ProSealMark />
           <p className="aq-k">Request a quote</p>
           <H className="aq-h">

@@ -36,7 +36,7 @@ function Wordmark({ c }: { readonly c: Client }) {
 export default function Trust() {
   return (
     <section className="trust" aria-labelledby="trust-k">
-      <div className="trust-head">
+      <div className="trust-head" data-maquina-parque="inicio">
         <p className="trust-k" id="trust-k">Selected commissions and institutional clients</p>
         <p className="trust-p">
           Our clients include <em>private individuals</em>, <em>corporations</em> and <em>Government departments</em>.

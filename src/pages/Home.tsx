@@ -5,6 +5,9 @@ import WhatWeDo from '../components/home/WhatWeDo';
 import OnSite from '../components/home/OnSite';
 import QuoteSection from '../components/forms/QuoteSection';
 import FindUs from '../components/FindUs';
+import Maquina from '../components/obra/Maquina';
+import Obra from '../components/home/Obra';
+import Contador from '../components/home/Contador';
 
 export default function HomePage() {
   return (
@@ -23,18 +26,21 @@ export default function HomePage() {
           <p className="lead">
             Luxury residences, restorations and commercial builds across Gibraltar since 2002.
           </p>
+          <p className="intro-go">
+            <a className="pill dark" href="#quote" data-cta="about-quote">Request a quote</a>
+          </p>
         </div>
         <dl className="facts" aria-label="ProSeal in figures">
           <div>
-            <dt>2002</dt>
+            <dt><Contador from={1990} to={2002} /></dt>
             <dd>Founded in Gibraltar</dd>
           </div>
           <div>
-            <dt><span className="sr-only">around </span><span aria-hidden="true">~</span>100</dt>
+            <dt><span className="sr-only">around </span><span aria-hidden="true">~</span><Contador from={60} to={100} /></dt>
             <dd>Staff</dd>
           </div>
           <div>
-            <dt>2027</dt>
+            <dt><Contador from={2018} to={2027} /></dt>
             <dd>Property maintenance, launching in 2027</dd>
           </div>
         </dl>
@@ -43,8 +49,11 @@ export default function HomePage() {
       <WhatWeDo />
       {/* 4. on site: a carousel of prints from our own sites, each with its caption */}
       <OnSite />
+      {/* 5. how we work: a house goes up with the scroll, from the survey to the handover, and ends on the quote */}
+      <Obra />
       <QuoteSection heading="h2" />
       <FindUs />
+      <Maquina />
     </main>
   );
 }

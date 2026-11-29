@@ -1,0 +1,146 @@
+/* 29/11 · the excavator that comes down the landing page (src/obra/maquina.ts) and the "How we work" scene that builds a
+   house with the scroll (src/components/home/Obra.tsx). Only transform and opacity move; nothing here runs while the
+   machine is off screen, and reduced motion stops all of it. */
+
+main{position:relative}
+.obra-mq{position:fixed;inset:0;overflow:clip;pointer-events:none;z-index:40}
+.obra-mq.doc{position:absolute}
+.mq{position:absolute;left:0;top:0;visibility:hidden;will-change:transform}
+.mq.on{visibility:visible}
+.mq-svg{display:block;width:100%;height:100%;overflow:hidden}
+
+/* smoke from the stack: slow puffs when it stands, quicker when it drives */
+.mq-smoke circle{opacity:0;transform-box:fill-box;transform-origin:center;animation:mq-fumo 2.8s linear infinite}
+.mq-smoke circle:nth-child(2){animation-delay:-.93s}
+.mq-smoke circle:nth-child(3){animation-delay:-1.86s}
+.mq.anda .mq-smoke circle{animation-duration:1.15s}
+@keyframes mq-fumo{0%{opacity:0;transform:translate(0,0) scale(.35)}18%{opacity:.42}100%{opacity:0;transform:translate(-1.5px,-11px) scale(1.2)}}
+
+/* dust at the tracks when it brakes */
+.mq-dust circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.mq.trava .mq-dust circle{animation:mq-po .7s cubic-bezier(.2,.7,.3,1) both}
+.mq.trava .mq-dust circle:nth-child(n+3){animation-delay:.05s}
+@keyframes mq-po{0%{opacity:.6;transform:scale(.3)}100%{opacity:0;transform:scale(1.35)}}
+
+/* standing: the house slews a little and the arm reaches and settles; driving: both back to the travel position */
+.mq-house{transform-box:view-box;transform-origin:22px 34px;transition:transform .6s cubic-bezier(.22,.8,.2,1)}
+.mq-arm{transform-box:view-box;transform-origin:26px 49px;transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+.mq.parada .mq-house{animation:mq-gira 9s ease-in-out infinite}
+.mq.parada .mq-arm{animation:mq-braco 6s ease-in-out infinite}
+@keyframes mq-gira{0%,100%{transform:none}28%,42%{transform:rotate(6deg)}68%,82%{transform:rotate(-4deg)}}
+@keyframes mq-braco{0%,100%{transform:none}38%,58%{transform:rotate(-6deg) scale(1,.9)}}
+
+/* the amber beacon blinks while it reverses */
+.mq.re .mq-beacon{animation:mq-pisca .55s steps(2,jump-none) infinite}
+@keyframes mq-pisca{50%{opacity:.15}}
+
+.mq-vivo{transform-box:view-box;transform-origin:26px 49px;transition:transform .3s ease-out}
+.mq:not(.on) *{animation-play-state:paused}
+
+/* the trail: prints of the two track beds, one plate mark across each, laid by src/obra/rasto.ts and faded by it
+   (opacity only). Under the machine, in the document; never over content (same free road as the machine). */
+.obra-rasto{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:39;--k:1;
+  --rs-bed:rgba(86,66,44,.10);--rs-mark:rgba(70,52,34,.30)}
+.rs{position:absolute;left:0;top:0;width:calc(38px*var(--k));height:calc(4px*var(--k));
+  margin:calc(-2px*var(--k)) 0 0 calc(-19px*var(--k));visibility:hidden;will-change:opacity;
+  background:
+    linear-gradient(var(--rs-mark) 0 0) calc(.7px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,
+    linear-gradient(var(--rs-mark) 0 0) calc(29.2px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,
+    linear-gradient(var(--rs-bed) 0 0) 0 0/calc(9.5px*var(--k)) 100% no-repeat,
+    linear-gradient(var(--rs-bed) 0 0) calc(28.5px*var(--k)) 0/calc(9.5px*var(--k)) 100% no-repeat}
+@media (prefers-reduced-motion:reduce){
+  .mq *{animation:none !important;transition:none !important}
+  .obra-rasto{display:none}
+}
+
+/* ---------- How we work: the house that goes up with the scroll ----------
+   Without the script (and with reduced motion) the section is an ordinary block showing the finished house. With it
+   (.live) the house goes up while the drawing crosses the screen: 29/11, nothing is pinned and the section has no
+   extra height, the page always runs (src/obra/cena.ts). --u is 1% of the screen height measured once (Obra.tsx), so
+   in-app browsers whose bar changes vh do not make the drawing jump. */
+main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);background:var(--paper)}
+.obra-pin{display:grid;gap:18px;grid-template-areas:"head" "fig" "steps" "go"}
+.obra-head{grid-area:head;display:grid;gap:10px}
+.obra-k{display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--ink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.obra-fig{grid-area:fig;margin:0;border-radius:14px;
+  background-color:#fbf9f5;background-image:linear-gradient(rgba(16,48,88,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(16,48,88,.055) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.obra-fig svg{display:block;width:100%;height:auto;max-height:calc(var(--u,1lvh) * 32);margin:0 auto}
+.obra-steps{grid-area:steps;display:grid;gap:12px}
+.obra-steps li{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:8px;padding-top:11px}
+.obra-l{position:absolute;left:0;right:0;top:0;height:1px;background:var(--line);overflow:hidden}
+.obra-l i{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%}
+.obra-n{grid-row:1/span 2;padding-top:2px;font-size:11.5px;letter-spacing:.06em;color:var(--mute);font-variant-numeric:tabular-nums}
+.obra-steps h3{font-size:15.5px;line-height:1.25;font-weight:500;letter-spacing:-.01em}
+.obra-steps p{font-size:13.5px;line-height:1.4;color:var(--mute)}
+.obra-go{grid-area:go}
+.obra.live .obra-steps h3{color:var(--mute);transition:color .35s var(--ease)}
+.obra.live .obra-steps li:is(.is-on,.is-done) h3{color:var(--ink)}
+.obra.live .obra-steps li.is-on .obra-n{color:var(--ink)}
+
+
+@media (max-width:768px){
+  /* on phones the dock bar is the quote button, so the scene leaves room for it instead of repeating it */
+  .obra-go{display:none}
+  .obra-steps{gap:9px}
+  .obra-steps li{padding-top:9px}
+  .obra-steps p{font-size:13px}
+  .obra-go .pill{width:100%}
+  /* 29/11 · phones: the drawing is the scene, so it takes the whole width of the screen (no card, no side gutter) and
+     a little more height; the steps keep the gutter */
+  .obra-fig{margin:0 calc(-1 * var(--pad));border-radius:0;background-size:18px 18px;border-block:1px solid rgba(16,48,88,.08)}
+  .obra-fig svg{max-height:calc(var(--u,1lvh) * 34)}
+}
+@media (min-width:900px){
+  .obra-pin{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head fig" "steps fig" "go fig";column-gap:clamp(40px,5vw,96px);row-gap:28px;align-items:start}
+  .obra-head{align-self:end}
+  .obra-fig{align-self:center;border-radius:20px;background-size:24px 24px}
+  .obra-fig svg{max-height:calc(var(--u,1lvh) * 62)}
+  .obra-steps{gap:18px}
+  .obra-steps h3{font-size:17px}
+  .obra-steps p{font-size:14.5px}
+}
+
+/* the drawing */
+.obra-fig [data-ph]{transform-box:fill-box}
+.obra-fig [data-ph$=" sy"]{transform-origin:50% 100%}
+.obra-fig [data-ph$=" syd"]{transform-origin:50% 0}
+.obra-fig [data-ph$=" sx"]{transform-origin:0 50%}
+.obra-fig [data-ph$=" sxr"]{transform-origin:100% 50%}
+.obra-fig [data-ph$=" draw"]{stroke-dasharray:1 1}
+.ob-ground{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ob-hatch{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1}
+.ob-ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-ink{fill:var(--ink)}
+.ob-dash{fill:none;stroke:var(--navy);stroke-width:1.2;stroke-dasharray:3 4}
+.ob-ghost{fill:none;stroke:var(--navy);stroke-width:1.4;stroke-dasharray:5 6}
+.ob-card{fill:#fff;stroke:rgba(16,28,46,.16);stroke-width:1}
+.ob-mute{stroke:#a3a9b3;stroke-width:3.2;stroke-linecap:round}
+.ob-total{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ob-tick{fill:none;stroke:var(--navy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ob-slab{fill:#ddd5c7;stroke:var(--ink);stroke-width:1.2}
+.ob-wall{fill:#fbf9f5;stroke:var(--ink);stroke-width:1.2}
+.ob-col,.ob-beam,.ob-roof{fill:var(--navy)}
+.ob-scaf path{fill:none;stroke:#7b8794;stroke-width:1.6;stroke-linecap:round}
+.ob-crane rect{fill:#f2b33d;stroke:var(--ink);stroke-width:1.2}
+.ob-crane .ob-lat{fill:none;stroke:var(--ink);stroke-width:1}
+.ob-cable{stroke:var(--ink);stroke-width:1.2}
+.ob-pallet{fill:#c9861f;stroke:var(--ink);stroke-width:1.2}
+.ob-slate{stroke:#f3efe7;stroke-opacity:.32;stroke-width:1.2}
+.ob-edge{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.ob-win{fill:#e4e9ef;stroke:var(--ink);stroke-width:1.4}
+.ob-light{fill:#ffd27a}
+.ob-mull{stroke:var(--ink);stroke-width:1.2}
+.ob-door{fill:var(--deep)}
+.ob-bush{fill:#7f8c6a;stroke:var(--ink);stroke-width:1}
+.ob-stem{stroke:var(--ink);stroke-width:1.4}
+.ob-key,.ob-keyl{fill:none;stroke:#c9861f;stroke-width:2.2;stroke-linecap:round}
+
+/* ---------- the figures that count up (Contador.tsx) ---------- */
+.odo{display:inline-flex;font-variant-numeric:tabular-nums}
+.odo-c{display:inline-block;height:1em;overflow:hidden;line-height:1}
+.odo-r{display:flex;flex-direction:column}
+.odo-r > span{display:block;height:1em;line-height:1}
+
+/* a quote button under the sentence of «who we are» (on phones the dock bar already is one) */
+.intro-go{margin-top:30px}
+@media (max-width:768px){ .intro-go{display:none} }
