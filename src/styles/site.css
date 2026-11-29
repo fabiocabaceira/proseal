@@ -633,6 +633,11 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
   .xh-title{max-width:100%;font-size:clamp(24px,8.2vw,36px)}
   .xh-title > *{max-width:100%}
   .xh-meta,.xh-go{display:none}
+  /* 29/11 · on phones the title sits on the bright facade of the film: a soft shade right behind it, not over the film,
+     so the second line reads; it leaves with the title */
+  .xh-copy::before{content:"";position:absolute;z-index:-1;left:calc(var(--win-side) - 6px);right:calc(var(--win-side) - 6px);top:calc((100% + var(--win-top) - var(--win-bot)) / 2);height:34%;translate:0 -50%;
+    background:radial-gradient(farthest-side,rgba(7,20,40,.62),rgba(7,20,40,.4) 50%,rgba(7,20,40,0));opacity:calc(1 - var(--p) * 1.7);pointer-events:none}
+  .xh-title em{color:color-mix(in srgb,currentColor 78%,transparent)}
   .dock{
     left:12px;
     right:12px;

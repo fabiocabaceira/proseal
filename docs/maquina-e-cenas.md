@@ -27,7 +27,7 @@ com o scroll, como o barco D60 no site da De Antonio. Zero créditos de IA.
 npm run test:maquina
 ```
 
-Abre a página em Chrome headless a 390, 768, 1280 e 1440 px, desce em passos pequenos, sobe e dá lanços bruscos.
+Abre a página em Chrome headless a 375, 390, 430, 768, 1280, 1440 e 1920 px, desce em passos pequenos, sobe e dá lanços bruscos.
 Em cada amostra compara a caixa da máquina com todas as caixas de conteúdo (contadas por `tools/obstaculos.js`,
 escrito à parte do motor de propósito) e chumba se se tocarem mais de meio píxel, se a máquina nunca aparecer ou se
 nunca mudar de lado no computador. O relatório vai para `.qa/maquina.json`. Para correr sobre um servidor já aberto:
@@ -52,6 +52,26 @@ reais do cliente (Survey and quote, Build, Handover), com o passo em curso a tin
 2002, ~100 e 2027 rodam como um conta-quilómetros de obra quando entram no ecrã (1990 → 2002, 60 → 100,
 2018 → 2027): cada algarismo é um rolo que só vira quando o da direita passa do 9. Ligado ao scroll, só transform.
 O valor real fica escrito para leitores de ecrã e motores de busca. Código: `src/components/home/Contador.tsx`.
+
+Afinado a 29/11: cada algarismo vira só no terço do meio do seu troço de scroll e, se o scroll parar a meio, assenta
+no algarismo mais perto; a contagem acaba antes de os números passarem os 70 % do ecrã. Com a página parada nunca se lê
+um ano ou um número de pessoas errado.
+
+## Telemóvel (passagem de 29/11)
+
+- **Hero:** sombra suave só atrás do título, dentro da janela do filme, e a segunda linha mais clara: lia-se mal em
+  cima da fachada branca. Sai com o título.
+- **How we work:** o desenho ocupa a largura toda do ecrã (sem cartão nem margens) e um pouco mais de altura.
+- As outras secções (clientes, filmes, What we do, On site, formulário, contactos) já tinham versão própria a 390 px.
+
+## A prova, honesta (29/11)
+
+- Lê a máquina depois de ela própria se ter atualizado no fotograma: ler antes acusava toques e saltos que nunca se veem.
+- Espera dois fotogramas antes de dar a máquina por parada (antes passava logo, antes de o scroll chegar).
+- Testada com conteúdo plantado debaixo da máquina (texto, imagem, caixa pintada, botão meio transparente, texto em
+  ::before, contorno): apanhou todos, a 1440 e a 390.
+- Nunca abre contactos: links mailto, tel, sms e WhatsApp, window.open e formulários ficam bloqueados dentro do browser
+  de teste, e a prova chumba se alguma coisa tentar.
 
 ## Pedidos de orçamento ao longo da página
 

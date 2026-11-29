@@ -37,19 +37,44 @@ export default function Contador({ to, from }: { to: number; from: number }) {
     let raf = 0;
     let last = -1;
     let live = false;
+    let idle = 0;
+    let snapped = false;
     const frame = () => {
       raf = 0;
+      /* back from a snap: ease out of it over a few frames instead of jumping back to the scroll's half digit */
+      if (snapped) {
+        snapped = false;
+        reels.forEach((r) => { r.style.transition = 'transform .16s linear'; });
+        window.setTimeout(() => { if (!snapped) reels.forEach((r) => { r.style.transition = ''; }); }, 170);
+      }
       const r = el.getBoundingClientRect();
       const vh = innerHeight;
-      /* from entering at the bottom of the screen to 45% of the way up */
-      let p = (vh - r.top) / (vh * 0.55);
+      /* from just above the bottom of the screen (clear of the phone's contact bar) to 70% of the way down: the count is
+         over before anyone stops to read it, so a page at rest never shows a wrong year or headcount */
+      let p = (vh * 0.92 - r.top) / (vh * 0.22);
       p = p < 0 ? 0 : p > 1 ? 1 : p;
       const e = 1 - (1 - p) ** 3;
-      const v = from + (to - from) * e;
+      const raw = from + (to - from) * e;
+      /* a detent, as on a real counter: each step turns over in the middle third of its stretch of scroll and stands
+         whole the rest of the time, so a page that stops scrolling never rests on half a digit */
+      const whole = Math.floor(raw);
+      const t = Math.min(1, Math.max(0, (raw - whole - 0.33) / 0.34));
+      const v = whole + t * t * (3 - 2 * t);
       const key = Math.round(v * 100);
       if (key === last) return;
       last = key;
       posicoes(v, digits).forEach((pos, i) => { reels[i].style.transform = move(pos); });
+      /* the scroll stopped with a digit turning over: it settles on the nearer figure, as a real counter clicks home */
+      clearTimeout(idle);
+      if (v % 1 > 0.001) {
+        idle = window.setTimeout(() => {
+          snapped = true;
+          last = -1;
+          const w = Math.round(v);
+          reels.forEach((r) => { r.style.transition = 'transform .28s cubic-bezier(.2,.7,.3,1)'; });
+          posicoes(w, digits).forEach((pos, i) => { reels[i].style.transform = move(pos); });
+        }, 140);
+      }
       /* a leading reel that would read 0 stays out of sight until its first carry, and the figure slides left by its
          width so no gap opens in front of it */
       let gap = 0;
@@ -73,6 +98,7 @@ export default function Contador({ to, from }: { to: number; from: number }) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      clearTimeout(idle);
       removeEventListener('scroll', kick);
       removeEventListener('resize', remeasure);
     };

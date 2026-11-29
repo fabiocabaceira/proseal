@@ -73,6 +73,10 @@ main > .obra{padding-top:calc(var(--gap) - 8px);padding-bottom:var(--gap);backgr
   .obra-steps li{padding-top:9px}
   .obra-steps p{font-size:13px}
   .obra-go .pill{width:100%}
+  /* 29/11 · phones: the drawing is the scene, so it takes the whole width of the screen (no card, no side gutter) and
+     a little more height; the steps keep the gutter */
+  .obra-fig{margin:0 calc(-1 * var(--pad));border-radius:0;background-size:18px 18px;border-block:1px solid rgba(16,48,88,.08)}
+  .obra-fig svg{max-height:calc(var(--u,1lvh) * 34)}
 }
 @media (min-width:900px){
   .obra-pin{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head fig" "steps fig" "go fig";column-gap:clamp(40px,5vw,96px);row-gap:28px;align-items:start}
