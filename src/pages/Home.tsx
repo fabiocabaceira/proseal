@@ -5,6 +5,7 @@ import WhatWeDo from '../components/home/WhatWeDo';
 import OnSite from '../components/home/OnSite';
 import QuoteSection from '../components/forms/QuoteSection';
 import FindUs from '../components/FindUs';
+import Maquina from '../components/obra/Maquina';
 
 export default function HomePage() {
   return (
@@ -45,6 +46,7 @@ export default function HomePage() {
       <OnSite />
       <QuoteSection heading="h2" />
       <FindUs />
+      <Maquina />
     </main>
   );
 }

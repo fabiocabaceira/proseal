@@ -1,0 +1,40 @@
+/* 29/11 · the excavator that comes down the landing page (src/obra/maquina.ts) and the "How we work" scene that builds a
+   house with the scroll (src/components/home/Obra.tsx). Only transform and opacity move; nothing here runs while the
+   machine is off screen, and reduced motion stops all of it. */
+
+main{position:relative}
+.obra-mq{position:fixed;inset:0;overflow:clip;pointer-events:none;z-index:40}
+.obra-mq.doc{position:absolute}
+.mq{position:absolute;left:0;top:0;visibility:hidden;will-change:transform}
+.mq.on{visibility:visible}
+.mq-svg{display:block;width:100%;height:100%;overflow:hidden}
+
+/* smoke from the stack: slow puffs when it stands, quicker when it drives */
+.mq-smoke circle{opacity:0;transform-box:fill-box;transform-origin:center;animation:mq-fumo 2.8s linear infinite}
+.mq-smoke circle:nth-child(2){animation-delay:-.93s}
+.mq-smoke circle:nth-child(3){animation-delay:-1.86s}
+.mq.anda .mq-smoke circle{animation-duration:1.15s}
+@keyframes mq-fumo{0%{opacity:0;transform:translate(0,0) scale(.35)}18%{opacity:.42}100%{opacity:0;transform:translate(-1.5px,-11px) scale(1.2)}}
+
+/* dust at the tracks when it brakes */
+.mq-dust circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.mq.trava .mq-dust circle{animation:mq-po .7s cubic-bezier(.2,.7,.3,1) both}
+.mq.trava .mq-dust circle:nth-child(n+3){animation-delay:.05s}
+@keyframes mq-po{0%{opacity:.6;transform:scale(.3)}100%{opacity:0;transform:scale(1.35)}}
+
+/* standing: the house slews a little and the arm reaches and settles; driving: both back to the travel position */
+.mq-house{transform-box:view-box;transform-origin:22px 33px;transition:transform .6s cubic-bezier(.22,.8,.2,1)}
+.mq-arm{transform-box:view-box;transform-origin:25.3px 45px;transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+.mq.parada .mq-house{animation:mq-gira 9s ease-in-out infinite}
+.mq.parada .mq-arm{animation:mq-braco 6s ease-in-out infinite}
+@keyframes mq-gira{0%,100%{transform:none}28%,42%{transform:rotate(6deg)}68%,82%{transform:rotate(-4deg)}}
+@keyframes mq-braco{0%,100%{transform:none}38%,58%{transform:rotate(-6deg) scale(1,.9)}}
+
+/* the amber beacon blinks while it reverses */
+.mq.re .mq-beacon{animation:mq-pisca .55s steps(2,jump-none) infinite}
+@keyframes mq-pisca{50%{opacity:.15}}
+
+.mq:not(.on) *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .mq *{animation:none !important;transition:none !important}
+}
