@@ -16,13 +16,24 @@ import { alturaEcra, telemovel } from './altura';
 
 declare global {
   interface Window {
-    __maquina?: { parada(): boolean; modo(): string | null; plano(): object | null };
+    __maquina?: { parada(): boolean; velha(): boolean; modo(): string | null; plano(): object | null };
   }
 }
 
 const TAU = 0.075; // seconds: how long the machine takes to close most of the gap to its target
-const VMAX = 4200; // px/s along the route: the ceiling against flings
+const VMAX = 9000; // px/s along the route: the ceiling, only against jumps (a link to #quote, a hard fling)
 const GIRO = 6.5; // rad/s for a turn on the spot
+const PASSO_RASTO = 1.8; // track plates drawn every 4 units: past half a plate per frame the eye reads them backwards
+const QUIETO = 170; // ms without a scroll event before a new plan may run (a plan reads the whole page: never mid-scroll)
+
+/* is the route straight down (one margin, no crossing) between two samples? Then the machine can ride with the page */
+function reta(p: Plano, a: number, b: number): boolean {
+  const i0 = Math.max(0, Math.min(p.n - 1, Math.floor(Math.min(a, b))));
+  const i1 = Math.max(0, Math.min(p.n - 1, Math.ceil(Math.max(a, b))));
+  const x = p.x[i0];
+  for (let i = i0 + 1; i <= i1; i++) if (Math.abs(p.x[i] - x) > 0.5) return false;
+  return true;
+}
 
 export function montarMaquina(): () => void {
   const calm = isCalm();
@@ -62,6 +73,11 @@ export function montarMaquina(): () => void {
   let barH = 64;
   let dock: DOMRect | null = null;
   let dead = false;
+  let lastS: number | null = null; // the scroll at the last frame, for the ride with the page
+  let stale = false; // the page changed size since the plan: hidden until the next plan
+  let lastScrollT = 0;
+  let plannedW = 0;
+  let plannedH = 0;
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
     const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms);
@@ -125,6 +141,28 @@ export function montarMaquina(): () => void {
     const S = scrollY;
     const k = p.k;
     const alvo = indicePara(p, S);
+    /* out of sight and more than a screen behind (a link that jumps down the page, a long fling): it catches up unseen
+       instead of being dragged across the page in view */
+    {
+      const q0 = at(p, s);
+      const sy0 = q0.y - S;
+      const e0 = Math.max(MQ_CY, MQ_L - MQ_CY) * k;
+      const fora = sy0 + e0 < 0 || sy0 - e0 > vh || q0.x + e0 < 0 || q0.x - e0 > p.W || !shown;
+      if (fora && Math.abs(alvo - s) * DS > vh) { s = alvo; lastS = S; }
+    }
+    const s0 = s;
+    /* in a margin the machine rides with the page: it keeps its place on the screen as the page moves, so a wheel
+       notch or a lagging frame never makes it bob up and back down. Only what is left over (a crossing, the drive out
+       of one) is eased. Never past the target. */
+    if (p.modo === 'vias' && lastS !== null && S !== lastS) {
+      let c = (S - lastS) / DS;
+      const gap = alvo - s;
+      if (Math.sign(c) === Math.sign(gap)) {
+        if (Math.abs(c) > Math.abs(gap)) c = gap;
+        if (reta(p, s, s + c)) s += c;
+      }
+    }
+    lastS = S;
     let step = (alvo - s) * DS * (1 - Math.exp(-dt / TAU));
     step = Math.max(-VMAX * dt, Math.min(VMAX * dt, step));
     let ns = s + step / DS;
@@ -139,11 +177,14 @@ export function montarMaquina(): () => void {
       const bottom = S + (overDock && dock ? dock.top : vh) - ext;
       const lo = indiceDeY(p, top);
       const hi = indiceDeY(p, bottom);
-      if (ns < lo) ns = lo;
-      if (ns > hi) ns = hi;
+      /* only along a straight stretch: a crossing has one height all the way, so a limit read by height would throw the
+         machine from one end of it to the other in a single frame. Off the straight it may lag out of sight instead,
+         and drives back under its ceiling. */
+      if (ns < lo && reta(p, ns, lo)) ns = lo;
+      if (ns > hi && reta(p, ns, hi)) ns = hi;
     }
     ns = Math.max(0, Math.min(p.n - 1, ns));
-    const moved = (ns - s) * DS;
+    const moved = (ns - s0) * DS;
     s = ns;
 
     const speed = Math.abs(moved) / dt;
@@ -153,7 +194,8 @@ export function montarMaquina(): () => void {
     if (dir) {
       if (dir === lastDir) acc += Math.abs(moved);
       else { acc = Math.abs(moved); lastDir = dir; }
-      treadDist += moved * facing;
+      const lim = PASSO_RASTO * k;
+      treadDist += Math.max(-lim, Math.min(lim, moved * facing));
     }
 
     const q = at(p, s);
@@ -181,6 +223,8 @@ export function montarMaquina(): () => void {
       }
     }
 
+    /* the page changed size and the new plan waits for the scroll to rest: out of sight until then */
+    if (stale) show = false;
     /* last guard: never shown while its turned box meets the dock, or, on phones, the bar */
     if (show) {
       const [bx0, bx1, by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
@@ -225,6 +269,10 @@ export function montarMaquina(): () => void {
     readFixed();
     const p = planear(wrap, vh);
     plano = p;
+    stale = false;
+    lastS = null;
+    plannedW = document.body.offsetWidth;
+    plannedH = document.body.offsetHeight;
     document.documentElement.dataset.maquina = p ? p.modo : 'sem-via';
     if (!p) { place(-999, -999, 0, false); return; }
     size(p);
@@ -235,16 +283,35 @@ export function montarMaquina(): () => void {
     kick();
   };
 
+  /* a new plan reads the whole page (15 ms on a laptop, four times that on a slow phone), so it never runs while the
+     visitor scrolls: it waits for the scroll to rest. Until then the old plan no longer matches the page, so the
+     machine stays out of sight (stale) rather than risk standing on something that moved. */
   let pend = 0;
+  const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback;
+  const quando = () => {
+    if (dead) return;
+    if (performance.now() - lastScrollT < QUIETO) { pend = window.setTimeout(quando, QUIETO); return; }
+    const go = () => {
+      if (dead) return;
+      if (performance.now() - lastScrollT < QUIETO) { pend = window.setTimeout(quando, QUIETO); return; }
+      plan();
+    };
+    if (ric) ric(go, { timeout: 400 }); else go();
+  };
   const replan = () => {
+    stale = true;
+    kick();
     clearTimeout(pend);
-    pend = window.setTimeout(() => {
-      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback;
-      if (ric) ric(plan, { timeout: 600 }); else plan();
-    }, 180);
+    pend = window.setTimeout(quando, 180);
+  };
+  /* the body changed size (an image, a panel that opens, a font): plan again. The observer also reports once when it
+     starts, with the size the first plan already used: that one is skipped */
+  const onBody = () => {
+    if (document.body.offsetWidth === plannedW && document.body.offsetHeight === plannedH) return;
+    replan();
   };
 
-  const onScroll = () => kick();
+  const onScroll = () => { lastScrollT = performance.now(); kick(); };
   const onResize = () => {
     if (innerWidth !== vw || (!telemovel() && innerHeight !== ih)) {
       vw = innerWidth;
@@ -253,12 +320,13 @@ export function montarMaquina(): () => void {
       replan();
     } else readFixed();
   };
-  const ro = new ResizeObserver(replan);
+  const ro = new ResizeObserver(onBody);
   const dockEl = document.getElementById('dock');
   const mo = new MutationObserver(() => { readFixed(); kick(); });
 
   window.__maquina = {
-    parada: () => !raf && !!plano,
+    parada: () => !raf && !!plano && !stale,
+    velha: () => stale,
     modo: () => plano?.modo ?? null,
     plano: () => plano && { modo: plano.modo, k: plano.k, n: plano.n, keyS: plano.keyS, keyI: plano.keyI, cruise: plano.cruise,
       xs: [...new Set(Array.from(plano.x, (v) => Math.round(v)))].slice(0, 40) },

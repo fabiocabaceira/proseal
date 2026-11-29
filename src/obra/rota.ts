@@ -322,12 +322,15 @@ export function planear(raiz: Element, vh: number): Plano | null {
     }
     const t = tracar(pts, raio);
 
-    /* check every sample with the turned box */
+    /* check every sample with the turned box, facing along the route and facing back (it reverses when the visitor
+       scrolls up where there is no room to turn, and the pivot is not in the middle of the box) */
     let bad = -1;
-    for (let i = 0; i < t.n; i += 2) {
-      const [bx0, bx1, by0, by1] = caixaRodada(t.x[i], t.y[i], t.a[i], k);
-      if (bx1 < 0 || bx0 > W) continue;
-      if (!g.livre(bx0, bx1, by0, by1)) { bad = i; break; }
+    for (let i = 0; i < t.n && bad < 0; i += 2) {
+      for (const a of [t.a[i], t.a[i] + Math.PI]) {
+        const [bx0, bx1, by0, by1] = caixaRodada(t.x[i], t.y[i], a, k);
+        if (bx1 < 0 || bx0 > W) continue;
+        if (!g.livre(bx0, bx1, by0, by1)) { bad = i; break; }
+      }
     }
     if (bad >= 0) {
       /* strike out the crossing nearest to the failure, or give up on the margins near it */
@@ -353,13 +356,58 @@ export function planear(raiz: Element, vh: number): Plano | null {
       }
       keyS.push(S); keyI.push(i);
     };
-    add(y0 - cruise, 0);
-    for (const cz of cruz) {
-      const B = vias ? Math.min(Math.max(cz.dx * 0.42, vh * 0.22), vh * 0.5) : vh * 0.42;
-      add(cz.c - cruise - B / 2, t.ini[cz.i]);
-      add(cz.c - cruise + B / 2, t.fim[cz.i + 1]);
+    if (vias) {
+      add(y0 - cruise, 0);
+      for (const cz of cruz) {
+        const B = Math.min(Math.max(cz.dx * 0.42, vh * 0.22), vh * 0.5);
+        add(cz.c - cruise - B / 2, t.ini[cz.i]);
+        add(cz.c - cruise + B / 2, t.fim[cz.i + 1]);
+      }
+      add(y1 - cruise, t.L);
+    } else {
+      /* phones: the machine is in each band for as long as the band is in sight. It drives in from the edge while the
+         band is still under the contact bar at the bottom (out of sight), stands whole at that edge as the band comes
+         up, crosses as the band rises, reaches the other edge as the band goes under the top bar, and drives out of
+         sight there. So it is never seen cut by the edge of the screen, except where two bands share the screen. */
+      const half = (MQ_W / 2) * k + 4;
+      const dockEl = document.getElementById('dock');
+      const floor = vh - (dockEl ? dockEl.offsetHeight + 6 : 0);
+      const tras = MQ_CY * k + 6;
+      const frente = (MQ_L - MQ_CY) * k + 6;
+      const ENTRA = Math.max(24, Math.round(vh * 0.05));
+      const jan = cruz.map((cz) => {
+        const a = seq[cz.j], b = seq[cz.j + 1];
+        const x0 = xs[a];
+        const dir = Math.sign(xs[b] - x0);
+        const L0 = t.ini[cz.i], L1 = t.ini[cz.i + 1];
+        const xIn = dir > 0 ? tras : W - tras;
+        const xOut = dir > 0 ? W - frente : frente;
+        return { L0, L1, lIn: L0 + Math.abs(xIn - x0), lOut: L0 + Math.abs(xOut - x0), sIn: cz.c - (floor - half), sOut: cz.c - (bar + half), entra: ENTRA, sai: ENTRA };
+      });
+      /* two bands on the screen at once: the machine stays in the first until half way between them, then changes
+         band within a few pixels of scroll, so it never comes to rest half in and half out of the screen */
+      for (let q = 1; q < jan.length; q++) {
+        const A = jan[q - 1], Bj = jan[q];
+        if (A.sOut + A.sai > Bj.sIn - Bj.entra) {
+          const mid = (A.sOut + Bj.sIn) / 2;
+          A.sOut = Math.min(A.sOut, mid - 3);
+          Bj.sIn = Math.max(Bj.sIn, mid + 3);
+          A.sai = 1;
+          Bj.entra = 1;
+        }
+      }
+      for (const w of jan) {
+        if (w.sOut - w.sIn < vh * 0.12) { const m = (w.sIn + w.sOut) / 2; w.sIn = m - vh * 0.06; w.sOut = m + vh * 0.06; }
+      }
+      if (jan.length) add(jan[0].sIn - jan[0].entra - 1, 0);
+      for (const w of jan) {
+        add(w.sIn - w.entra, w.L0);
+        add(w.sIn, w.lIn);
+        add(w.sOut, w.lOut);
+        add(w.sOut + w.sai, w.L1);
+      }
+      add((keyS[keyS.length - 1] ?? 0) + 1, t.L);
     }
-    add(y1 - cruise, t.L);
 
     /* where a full turn fits */
     const R = Math.hypot(Math.max(MQ_CX, MQ_W - MQ_CX), Math.max(MQ_CY, MQ_L - MQ_CY)) * k;

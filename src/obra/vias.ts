@@ -1,7 +1,9 @@
 /* Where the machine may drive: everything on the page it must never cover, in document coordinates, and a grid of the
    space that is left. The rules match tools/obstaculos.js (the proof), written separately on purpose: every line of text,
-   every image, video, canvas and outer svg, every link, button and form control, and every painted box (background,
-   border or shadow) that is not a full-width band of colour. Boxes are cut to what their clipping ancestors show.
+   every image, video, canvas and outer svg, every link, button and form control, every painted box (background,
+   border, outline or shadow) that is not a full-width band of colour, and every element with text drawn by CSS.
+   Boxes are cut to what their clipping ancestors show. The planner is stricter than the proof in one way: it counts
+   what is see-through at the time (opacity), since the scroll may bring it into view before the next plan.
    A sticky stage moves with the scroll, so whatever is inside it is counted over the whole height of its container.
    Fixed layers (the bar, the dock, the menu) are not here: the runtime keeps the machine out of them on screen. */
 
@@ -26,6 +28,15 @@ function alpha(c: string): number {
 }
 
 const meet = (a: Caixa, b: Caixa): Caixa => ({ l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) });
+
+/** does CSS write visible text into the element (::before or ::after with a quoted string that is not blank)? */
+function textoPseudo(el: Element): boolean {
+  for (const pe of ['::before', '::after']) {
+    const c = getComputedStyle(el, pe).content;
+    if (c && c !== 'none' && c !== 'normal' && /^["'].*\S.*["']$/.test(c)) return true;
+  }
+  return false;
+}
 
 export function obstaculosDoc(excluir: Element | null): Caixa[] {
   const vw = document.documentElement.clientWidth;
@@ -55,8 +66,11 @@ export function obstaculosDoc(excluir: Element | null): Caixa[] {
       }
       out.push(c);
     };
+    /* opacity is not a reason to leave something out here: what is see-through when the plan is made (a figure still
+       to count, a caption still to come in) may be in full view a moment later, and the plan only changes with the
+       layout. Only what is hidden by choice (visibility) is skipped. */
     const seen = 'checkVisibility' in el
-      ? (el as Element & { checkVisibility(o: object): boolean }).checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      ? (el as Element & { checkVisibility(o: object): boolean }).checkVisibility({ visibilityProperty: true })
       : cs.visibility !== 'hidden';
     const svg = el instanceof SVGElement;
     if (seen) {
@@ -64,9 +78,12 @@ export function obstaculosDoc(excluir: Element | null): Caixa[] {
       else if (!svg && (CTRL.has(el.tagName) || el.getAttribute('role') === 'button')) push(r);
       else if (!svg) {
         const painted = alpha(cs.backgroundColor) > 0.04 || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none' ||
-          (['Top', 'Right', 'Bottom', 'Left'] as const).some((s) => parseFloat(cs[`border${s}Width`]) > 0 && alpha(cs[`border${s}Color`]) > 0.04);
+          (['Top', 'Right', 'Bottom', 'Left'] as const).some((s) => parseFloat(cs[`border${s}Width`]) > 0 && alpha(cs[`border${s}Color`]) > 0.04) ||
+          (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && alpha(cs.outlineColor) > 0.04);
         const band = r.width >= vw * 0.92 && !/url\(/.test(cs.backgroundImage);
         if (painted && !band) push(r);
+        /* text drawn by CSS (::before / ::after with words or signs in it): counted as the whole element */
+        if (textoPseudo(el)) push(r);
       }
       if (!svg) {
         for (const n of el.childNodes) {
