@@ -1,4 +1,4 @@
-/* Selected commissions and institutional clients, set in type. These are names, not the clients' own logos: no crest,
+/* Our clients and project portfolio, set in type. These are names, not the clients' own logos: no crest,
    seal or mark of theirs is drawn here. The only mark on the band is ProSeal's own wordmark. */
 interface Client {
   readonly id: string;
@@ -14,7 +14,7 @@ interface Client {
 const CLIENTS = [
   { id: 'turicum', main: 'Turicum', post: 'Private Bank', kind: 'Commercial', href: 'works.html#turicum-private-bank' },
   { id: 'gibmed', main: 'GibMed', post: 'Clinic ICC', kind: 'Healthcare', href: 'works.html#gibmed-clinic-icc' },
-  { id: 'government', pre: 'Government of', main: 'Gibraltar', kind: 'Government departments' },
+  { id: 'lancashire', main: 'Lancashire', post: 'House', kind: 'Luxury residence', href: 'works.html#lancashire-house' },
   { id: 'buena-vista', main: 'Buena Vista', post: 'Villa', kind: 'Luxury residential villa', href: 'works.html#buena-vista-villa' },
   { id: 'healy', main: 'Healy House', kind: 'Luxury private residence', href: 'works.html#healy-house' },
   { id: 'beacon', pre: 'The Villas', main: 'Beacon Point', kind: 'Residential development', href: 'works.html#beacon-point' },
@@ -37,9 +37,9 @@ export default function Trust() {
   return (
     <section className="trust" aria-labelledby="trust-k">
       <div className="trust-head" data-maquina-parque="inicio">
-        <p className="trust-k" id="trust-k">Selected commissions and institutional clients</p>
+        <p className="trust-k" id="trust-k">Our clients and project portfolio</p>
         <p className="trust-p">
-          Our clients include <em>private individuals</em>, <em>corporations</em> and <em>Government departments</em>.
+          Our client portfolio spans the <em>private</em>, <em>corporate</em> and <em>public sectors</em>, reflecting our expertise in delivering projects across a diverse range of construction disciplines.
         </p>
         <p className="trust-sig">
           <span className="logo-box trust-mark"><svg viewBox="0 0 8808 1700" role="img" aria-label="ProSeal"><use href="#wm" /></svg></span>

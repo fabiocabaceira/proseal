@@ -20,7 +20,7 @@ export default function HomePage() {
       <Trust />
       {/* 2. who we are: the reels, then one sentence and three figures */}
       <section className="intro" id="about">
-        {/* reels: the carousel on the left, a short text and the list of the four films on the right; the sentence and the figures close the section under them */}
+        {/* reels: the carousel on the left, a short text and the list of the three films on the right; the sentence and the figures close the section under them */}
         <Reels />
         <div className="intro-copy intro-after">
           <p className="lead">

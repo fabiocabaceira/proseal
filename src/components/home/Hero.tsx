@@ -80,7 +80,7 @@ export default function Hero() {
             preload="none"
             poster="img/hero-bg-poster-m.webp"
             data-poster-wide="img/hero-bg-poster-1920.webp"
-            aria-label="Aerial view of a large house with a red-tiled roof"
+            aria-label="The Rock and the Bay of Gibraltar, followed by photographs of ProSeal sites and of the restored iron roof at Gun Wharf"
           />
         </div>
         <div className="xh-copy">

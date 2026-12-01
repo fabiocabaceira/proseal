@@ -595,13 +595,15 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
   .facts dd,.what-p{font-size:15.5px}
 }
 
-/* 19/11: reels on the left, a short text and the four films on the right (on the phone the text comes first) */
+/* 19/11: reels on the left, a short text and the three films on the right (on the phone the text comes first) */
 .reels-row{grid-column:1/-1;display:grid;gap:34px;margin-top:64px}
 .reels-row .reels{margin-top:0}
 .reels-p{margin-top:14px;color:var(--mute);max-width:26em}
 .reels-list{margin-top:22px;border-top:1px solid var(--line)}
 .reels-list button{display:flex;align-items:baseline;gap:14px;width:100%;min-height:52px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:17px;letter-spacing:-.02em;color:var(--mute);text-align:left;cursor:pointer;transition:color .3s var(--ease),padding .3s var(--ease)}
 .reels-list span{font-size:12px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.reels-list b{font-weight:inherit}
+.reels-list small{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;letter-spacing:0;color:var(--mute)}
 .reels-list button:hover,.reels-list button[aria-current]{color:var(--ink)}
 .reels-list button[aria-current]{padding-left:12px;box-shadow:inset 1px 0 0 var(--ink)}
 @media (min-width:900px){
@@ -793,8 +795,8 @@ main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;backgro
 .tw-turicum .tw-post{letter-spacing:.44em;margin-right:-.44em}
 .tw-gibmed .tw-main{font-size:1.42em;font-weight:700;font-stretch:94%;letter-spacing:-.04em}
 .tw-gibmed .tw-post{font-size:.56em;letter-spacing:.3em;margin-right:-.3em}
-.tw-government .tw-main{font-weight:300;font-stretch:125%;letter-spacing:.2em;margin-right:-.2em;text-transform:uppercase}
-.tw-government .tw-name::after{content:"";width:26px;height:1px;margin-top:4px;background:rgba(243,239,231,.38)}
+.tw-lancashire .tw-main{font-size:1.3em;font-weight:400;font-stretch:75%;letter-spacing:.04em;margin-right:-.04em;text-transform:uppercase}
+.tw-lancashire .tw-post{letter-spacing:.46em;margin-right:-.46em}
 .tw-buena-vista .tw-main{font-size:1.36em;font-style:italic;font-weight:300;letter-spacing:-.025em}
 .tw-buena-vista .tw-post{letter-spacing:.5em;margin-right:-.5em}
 .tw-healy .tw-main{padding:7px 0 6px;border-block:1px solid rgba(243,239,231,.38);font-size:.9em;font-weight:300;font-stretch:118%;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase}

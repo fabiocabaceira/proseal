@@ -6,15 +6,18 @@ interface Reel {
   readonly id: string;
   /* what the film says, read out on the film itself */
   readonly title: string;
-  /* its line in the list beside the carousel */
+  /* its theme, as its line in the list beside the carousel */
   readonly label: string;
+  /* what the theme covers, under its line in the list */
+  readonly covers: string;
+  /* whether the film has a soundtrack: a silent film has no speaker button */
+  readonly sound: boolean;
 }
 
 const REELS = [
-  { id: 'r4-europa-point', title: 'Site news: Europa Point.', label: 'Site news: Europa Point' },
-  { id: 'r1-we-do-both', title: 'We do both.', label: 'We do both' },
-  { id: 'r2-water', title: 'Water always finds the gap.', label: 'Water always finds the gap' },
-  { id: 'r3-three-questions', title: 'Hiring a builder in Gibraltar? Ask three questions.', label: 'Ask three questions' },
+  { id: 't1-services-approach', title: 'Our services and approach.', label: 'Our services and approach', covers: 'What we build and how we work', sound: false },
+  { id: 't2-completed-projects', title: 'Completed projects: Buena Vista, Healy House and GibMed Clinic.', label: 'Completed projects', covers: 'Buena Vista, Healy House and GibMed Clinic', sound: false },
+  { id: 't3-ongoing-projects', title: 'Ongoing projects: The Villas at Beacon Point, Turicum Bank and Lancashire House.', label: 'Ongoing projects', covers: 'The Villas at Beacon Point, Turicum Bank and Lancashire House', sound: false },
 ] as const satisfies readonly Reel[];
 
 const R = REELS.length;
@@ -223,18 +226,21 @@ export default function Reels() {
     <div className="reels-row">
       <div className="reels-copy">
         <h2 className="h">
-          Short films,{" "}
-          <em>shot on site.</em>
+          Our work,{" "}
+          <em>in three short films.</em>
         </h2>
         <p className="reels-p">
-          Under a minute each: what we build and how we work.
+          Under a minute each: our services and approach, the projects we have completed and the projects on site now.
         </p>
         <ol className="reels-list">
           {REELS.map((r, i) => (
             <li key={r.id}>
               <button type="button" data-reel-go={i} aria-current={i === cur % R ? 'true' : undefined} onClick={() => go(i)}>
                 <span>{pad2(i + 1)}</span>
-                {r.label}
+                <b>
+                  {r.label}
+                  <small>{r.covers}</small>
+                </b>
               </button>
             </li>
           ))}
@@ -293,24 +299,26 @@ export default function Reels() {
                   preload="none"
                   poster={`img/reels/${r.id}.webp`}
                   data-src={`img/reels/${r.id}.mp4`}
-                  width={540}
-                  height={960}
+                  width={720}
+                  height={1280}
                   aria-label={`Reel: ${r.title}`}
                   onEnded={() => { if (cur === i) go(i + 1); }}
                   onPlay={readSound}
                   onPause={readSound}
                   onVolumeChange={readSound}
                 />
-                <button
-                  type="button"
-                  className="reels-som"
-                  aria-pressed={audible[i]}
-                  aria-label={audible[i] ? 'Mute' : 'Turn the sound on'}
-                  tabIndex={d === 0 ? 0 : -1}
-                  onClick={() => toggleSound(i)}
-                >
-                  {SOUND_ICON}
-                </button>
+                {r.sound && (
+                  <button
+                    type="button"
+                    className="reels-som"
+                    aria-pressed={audible[i]}
+                    aria-label={audible[i] ? 'Mute' : 'Turn the sound on'}
+                    tabIndex={d === 0 ? 0 : -1}
+                    onClick={() => toggleSound(i)}
+                  >
+                    {SOUND_ICON}
+                  </button>
+                )}
               </li>
             );
           })}
