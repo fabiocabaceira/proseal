@@ -1,4 +1,6 @@
-# Licenças: filme do hero v2 (ProSeal Construction)
+# Licenças: filme do hero v3 (ProSeal Construction)
+
+v3 (2/12/2026, 22,9 s): os planos de Buena Vista (escavadora a despejar no monte, equipa na cofragem) e de Beaulieu (câmara a avançar sobre a piscina) são clips gerados no Higgsfield (Kling 4.0) a partir das fotos reais do cliente, por isso herdam a autorização das fotos (abaixo). As aéreas do Pexels são as mesmas do v2. Montagem e ids: ORIGEM.md e `clips-higgsfield/` na pasta hero-v2 do projeto.
 
 Vistas aéreas do Pexels, licença Pexels (página mostra «License: Free»; uso comercial permitido, sem atribuição obrigatória; https://www.pexels.com/license/). Licença confirmada em cada página a 2/12/2026. Descarregadas em 4K (3840x2160, 59,94 fps) de `https://www.pexels.com/download/video/<ID>/`.
 

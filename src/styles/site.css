@@ -1608,3 +1608,63 @@ html.calm .ox-block{animation:none}
   .find-copy > .find-card{grid-column:2;grid-row:1 / span 2;margin-top:0}
 }
 @media (min-width:900px){ .find-copy{grid-template-rows:auto auto 1fr;align-items:start} .find-copy > .find-h{margin-top:-8px} .find-copy > .find-card{grid-row:1 / span 3} }
+
+/* ---------- what we do · services (2/12, the Oktra pattern chosen by Tomás) ----------
+   Wide: the services in big type on the left, one photograph and the service's line on the right; the row pointed at or
+   focused turns amber and steps 24px right, and the photograph and line cross-fade (every panel sits in the right-hand
+   column, over the others). Phones: full-width rows that open in place, one at a time (WhatWeDo.tsx). */
+.what{--acc:#a8650a}
+.what .sv-k{margin-top:36px}
+.sv{list-style:none;margin:0;padding:0}
+.sv-h{margin:0;font:inherit}
+.sv-b{display:flex;align-items:center;gap:16px;width:100%;margin:0;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:400;text-align:left;letter-spacing:-.03em;cursor:pointer;
+  transition:color .35s var(--ease),transform .5s var(--ease)}
+.sv-b:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
+.sv-t{min-width:0}
+.sv-soon{flex:0 0 auto;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sv-arw{flex:0 0 auto;display:inline-flex;color:var(--acc)}
+.sv-arw svg,.sv-q svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.is-on .sv-b{color:var(--acc)}
+.sv-m{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;background:var(--deep)}
+.sv-m img{display:block;width:100%;height:100%;object-fit:cover}
+.sv-big{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--cr);font-size:clamp(64px,9vw,128px);font-weight:300;letter-spacing:-.05em}
+.sv-x{margin:16px 0 0;max-width:34em;font-size:16px;line-height:1.55;color:var(--ink)}
+.sv-q{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding-bottom:3px;border-bottom:1px solid currentColor;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.sv-q svg{width:15px;height:15px}
+.sv-q:hover{color:var(--acc)}
+.what .wwd-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:40px}
+.what .wwd-go p{margin:0}
+
+@media (min-width:769px){
+  .what{container-type:inline-size}
+  /* the panels are laid over each other: the list keeps at least the height of a panel (16:10 photo + line + link) */
+  .sv{position:relative;margin-top:26px;padding-right:calc(41% + clamp(36px,4vw,72px));min-height:calc(41cqw * .625 + 120px)}
+  .sv-b{flex-wrap:wrap;column-gap:14px;font-size:clamp(26px,2.6vw,42px);line-height:1.12;padding:4px 0}
+  .sv-soon{order:3}
+  .is-on .sv-b{transform:translateX(24px)}
+  .sv-arw{font-size:.62em;opacity:0;transform:translateX(-8px);transition:opacity .35s var(--ease),transform .5s var(--ease)}
+  .is-on .sv-arw{opacity:1;transform:none}
+  .sv-p{position:absolute;top:8px;right:0;width:41%;opacity:0;visibility:hidden;transition:opacity .55s var(--ease),visibility 0s .55s}
+  .is-on .sv-p{opacity:1;visibility:visible;transition-delay:0s}
+}
+@media (max-width:768px){
+  .what .sv-k{margin-top:24px}
+  .sv{margin-top:6px;border-bottom:1px solid var(--line)}
+  .sv-i{position:relative;border-top:1px solid var(--line)}
+  .sv-i::before{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--acc);transition:width .45s var(--ease)}
+  .sv-i.is-on::before{width:56px}
+  .sv-b{justify-content:space-between;min-height:60px;padding:12px 0;font-size:clamp(22px,6.2vw,27px);line-height:1.15}
+  .sv-t{flex:1 1 auto}
+  .sv-arw{font-size:20px;color:var(--ink);transform:rotate(0);transition:transform .45s var(--ease),color .35s var(--ease)}
+  .is-on .sv-arw{color:var(--acc);transform:rotate(90deg)}
+  .sv-p{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s var(--ease),opacity .35s var(--ease),visibility 0s .45s}
+  .is-on .sv-p{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+  .sv-pi{min-height:0;overflow:hidden}
+  .is-on .sv-pi{padding-bottom:20px}
+  .sv-m{border-radius:8px}
+  .sv-x{margin-top:12px;font-size:15px}
+  .what .wwd-go{margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sv-b,.sv-arw,.sv-p,.sv-i::before{transition:none !important}
+}
