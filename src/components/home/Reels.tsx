@@ -15,9 +15,9 @@ interface Reel {
 }
 
 const REELS = [
-  { id: 't1-services-approach', title: 'Our services and approach.', label: 'Our services and approach', covers: 'What we build and how we work', sound: false },
-  { id: 't2-completed-projects', title: 'Completed projects: Buena Vista, Healy House and GibMed Clinic.', label: 'Completed projects', covers: 'Buena Vista, Healy House and GibMed Clinic', sound: false },
-  { id: 't3-ongoing-projects', title: 'Ongoing projects: The Villas at Beacon Point, Turicum Bank and Lancashire House.', label: 'Ongoing projects', covers: 'The Villas at Beacon Point, Turicum Bank and Lancashire House', sound: false },
+  { id: 't1-services-approach', title: 'Our services and approach.', label: 'Our services and approach', covers: 'What we build and how we work', sound: true },
+  { id: 't2-completed-projects', title: 'Completed projects: Buena Vista, Healy House and GibMed Clinic.', label: 'Completed projects', covers: 'Buena Vista, Healy House and GibMed Clinic', sound: true },
+  { id: 't3-ongoing-projects', title: 'Ongoing projects: The Villas at Beacon Point, Turicum Bank and Lancashire House.', label: 'Ongoing projects', covers: 'The Villas at Beacon Point, Turicum Bank and Lancashire House', sound: true },
 ] as const satisfies readonly Reel[];
 
 const R = REELS.length;
