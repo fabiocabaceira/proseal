@@ -7,7 +7,8 @@
    sprocket (rear) and the idler (front), track frames with rollers between them, a dozer blade across the front, a zero
    tail-swing house whose round rear is the counterweight, the engine hood with its louvres and stack, the cab on the
    left with a tinted glass roof and its reflection, and the arm in three parts: boom, stick and bucket with five teeth,
-   each with its hydraulic ram (dark barrel, light rod) and the hoses along the boom.
+   each with its hydraulic ram (dark barrel, light rod) and the hoses along the boom. Since 1/12 the bucket spans about
+   two thirds of the machine (x 8.3 to 41.1) with eight teeth, on a stick that narrows from the boom.
 
    Parts the runtime moves (src/obra/maquina.ts): .mq-treads (the plates, by the distance travelled), .mq-house (the house
    slews a little when it stands), .mq-arm (boom and bucket reach and settle when it stands), .mq-vivo (a slight sway of
@@ -38,9 +39,11 @@ const rollers = (x: number) => {
   for (const y of [22, 29, 36, 43, 50]) d += `M${x} ${y}a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0z`;
   return d;
 };
+/* 1/12 (Tomás: «uma pá na parte da frente minúscula»): a full-width bucket, about two thirds of the machine's width,
+   with eight teeth along its cutting edge */
 const teeth = () => {
   let d = '';
-  for (const x of [20.1, 22.55, 25, 27.45, 29.9]) d += `M${x} 80.9h1.6l-.35 2.35a.45 .45 0 0 1 -.9 0z`;
+  for (let i = 0; i < 8; i++) { const x = 9.6 + i * 4.05; d += `M${x.toFixed(2)} 81.8h2.1l-.45 1.75a.6 .6 0 0 1 -1.2 0z`; }
   return d;
 };
 
@@ -95,7 +98,7 @@ export const MAQUINA_SVG = `
 
   <g class="mq-shadow">
     <rect x="2.5" y="9.5" width="41" height="59" rx="11" fill="url(#mq-sh)"/>
-    <ellipse cx="27.2" cy="71.5" rx="6.5" ry="10.5" fill="url(#mq-sh)" opacity=".55"/>
+    <ellipse cx="25" cy="73" rx="16.5" ry="8.5" fill="url(#mq-sh)" opacity=".55"/>
   </g>
   <g class="mq-dust" fill="#cfc4b1">
     <circle cx="7.75" cy="61" r="3"/><circle cx="36.25" cy="61" r="3"/>
@@ -139,22 +142,24 @@ export const MAQUINA_SVG = `
     <circle class="mq-beacon" cx="10.4" cy="27.4" r="1.25" fill="#ffb13d" stroke="#7a4b07" stroke-width=".35"/>
     <path d="M22.4 47.4h7.4v5.4c0 .9-.7 1.6-1.6 1.6H24c-.9 0-1.6-.7-1.6-1.6z" fill="#18304f"/>
     <g class="mq-arm"><g class="mq-vivo">
-      <path d="M23.3 48.6h5.4l-.45 16.4h-4.5z" fill="url(#mq-boom)" stroke="#0b2140" stroke-opacity=".55" stroke-width=".45"/>
-      <path d="M25.1 50v14" stroke="#fff4d8" stroke-opacity=".55" stroke-width=".5"/>
-      <path d="M23.9 49.5v15.4M24.5 49.5v15.4" stroke="#0b2140" stroke-opacity=".6" stroke-width=".28"/>
-      <rect x="28.7" y="49.4" width="1.7" height="7.6" rx=".6" fill="#16294a"/>
-      <path d="M29.55 56.9v5.2" stroke="url(#mq-rod)" stroke-width="1.05" stroke-linecap="round"/>
-      <path d="M24.1 63.6h3.8l-.25 11.7h-3.3z" fill="url(#mq-boom)" stroke="#0b2140" stroke-opacity=".55" stroke-width=".45"/>
-      <rect x="25.05" y="58.6" width="1.9" height="6.4" rx=".6" fill="#16294a"/>
-      <path d="M26 64.9v7" stroke="url(#mq-rod)" stroke-width="1" stroke-linecap="round"/>
-      <circle cx="26" cy="64.3" r="1.25" fill="#16294a"/><circle cx="25.7" cy="64" r=".42" fill="#b9c6d8"/>
-      <path d="M24.6 71.8h2.8l.4 2.2h-3.6z" fill="#16294a"/>
-      <path d="M19.9 74h12.2l.75 7.3H19.15z" fill="url(#mq-paint)" stroke="#0b2140" stroke-opacity=".6" stroke-width=".45"/>
-      <path d="M20.9 75.2h10.2" stroke="#fff3d6" stroke-opacity=".5" stroke-width=".4"/>
-      <path d="M23.3 74.4l-.3 6.6M28.7 74.4l.3 6.6" stroke="#0b2140" stroke-opacity=".35" stroke-width=".5"/>
-      <path d="M19.2 80.6h13.6v.95H19.2z" fill="#6c7684"/>
-      <path d="${teeth()}" fill="#4a5462"/>
-      <circle cx="26" cy="75.1" r=".95" fill="#16294a"/>
+      <path d="M22.5 48.6h7l-2.2 14.9h-5z" fill="url(#mq-boom)" stroke="#0b2140" stroke-opacity=".55" stroke-width=".5"/>
+      <path d="M25.3 50l-.9 12.6" stroke="#fff4d8" stroke-opacity=".55" stroke-width=".55"/>
+      <path d="M23.4 49.6l-.4 13.4M24.1 49.6l-.4 13.4" stroke="#0b2140" stroke-opacity=".55" stroke-width=".3"/>
+      <rect x="29.4" y="49.4" width="1.9" height="7.8" rx=".6" fill="#16294a"/>
+      <path d="M30.35 57.1l-.9 5.4" stroke="url(#mq-rod)" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M22.1 63h4.6l-.3 9h-4z" fill="url(#mq-boom)" stroke="#0b2140" stroke-opacity=".55" stroke-width=".5"/>
+      <rect x="23.35" y="57.8" width="2" height="6.6" rx=".6" fill="#16294a"/>
+      <path d="M24.35 64.3v6.6" stroke="url(#mq-rod)" stroke-width="1.05" stroke-linecap="round"/>
+      <circle cx="24.4" cy="63.4" r="1.4" fill="#16294a"/><circle cx="24.1" cy="63.1" r=".48" fill="#b9c6d8"/>
+      <path d="M10.6 72.3h28.2c.5 0 .9.35 1 .85l1.1 7.85H8.5l1.1-7.85c.1-.5.5-.85 1-.85z" fill="url(#mq-paint)" stroke="#0b2140" stroke-opacity=".65" stroke-width=".55"/>
+      <path d="M11.6 74.4h26.2l.75 5.2H10.85z" fill="#a8680f" opacity=".38"/>
+      <path d="M11.2 73.4h27" stroke="#fff3d6" stroke-opacity=".55" stroke-width=".45"/>
+      <path d="M9.9 72.6l-1.3 8.3M39.5 72.6l1.3 8.3" stroke="#0b2140" stroke-opacity=".5" stroke-width=".9"/>
+      <path d="M20.6 71.2h2.4v3.2h-2.4zM26 71.2h2.4v3.2H26z" fill="#16294a"/>
+      <path d="M21.8 72.6h5.4" stroke="#16294a" stroke-width="1.1"/>
+      <circle cx="24.4" cy="72.6" r="1.05" fill="#16294a"/><circle cx="24.15" cy="72.35" r=".38" fill="#b9c6d8"/>
+      <path d="M8.3 80.7h32.8v1.2H8.3z" fill="#6c7684" stroke="#2b3440" stroke-width=".3"/>
+      <path d="${teeth()}" fill="#4a5462" stroke="#2b3440" stroke-width=".25"/>
     </g></g>
   </g>
   <g class="mq-smoke" fill="#b9b2a6">

@@ -63,8 +63,10 @@ export const PROJECTS: readonly Project[] = [
       { img: 'projects/buena-vista-villa/aerial', caption: 'Seen from above, with the Rock behind', alt: 'Aerial view of modern white villas with green roofs and pools along a road below the Rock of Gibraltar' },
       { img: 'projects/buena-vista-villa/pool', caption: 'The pool and gardens', alt: 'A curved swimming pool seen from above, surrounded by gardens, parasols and stone walls' },
       { img: 'projects/buena-vista-villa/terrace', caption: 'From the terrace, across the Strait to Africa', alt: 'A terrace with two sun loungers behind floor-to-ceiling glass, looking across the sea to the mountains of Africa' },
+      { img: 'projects/buena-vista-villa/works-formwork', caption: 'On site, November 2025 · formwork and steel above the sea', alt: 'Workers in hard hats fixing steel and formwork for a concrete wall, with the sea and the coast of Africa behind' },
+      { img: 'projects/buena-vista-villa/works-excavation', caption: 'On site, October 2025 · excavation', alt: 'An excavator working in a rock excavation on a cliff-top site, with the sea behind' },
     ],
-    credit: 'Computer-generated images based on the architect’s designs.',
+    credit: 'The first four images are computer-generated, based on the architect’s designs; the last two are photographs from the site.',
   },
   {
     slug: 'healy-house',
@@ -91,7 +93,16 @@ export const PROJECTS: readonly Project[] = [
       { icon: 'sauna', text: 'Sauna' },
       { icon: 'gym', text: 'Gymnasium' },
     ],
-    photos: [],
+    photos: [
+      { img: 'projects/healy-house/night-front', caption: 'The front at night', alt: 'The white facade of a large house lit at night, with wall lights and dormer windows' },
+      { img: 'projects/healy-house/night-courtyard', caption: 'The courtyard at night', alt: 'A paved courtyard in front of a white house lit at night' },
+      { img: 'projects/healy-house/living-bay', caption: 'Glass doors to the terrace and the bay', alt: 'A bright room with a wide sliding glass door open to a terrace, looking over the bay' },
+      { img: 'projects/healy-house/bath-view', caption: 'A freestanding bath with a view of the bay', alt: 'A white freestanding bath beside a tall window looking over the bay and the port' },
+      { img: 'projects/healy-house/living-room', caption: 'Open-plan living space', alt: 'A large white open-plan room with pendant lights and glass doors along one side' },
+      { img: 'projects/healy-house/garden', caption: 'The garden from above', alt: 'A lawn and terraced garden beside the house, seen from above' },
+      { img: 'projects/healy-house/works-front', caption: 'During the works · the front under scaffolding', alt: 'The front of the former nursing home under scaffolding, with rubble and a cement mixer in front' },
+      { img: 'projects/healy-house/works-above', caption: 'During the works · seen from above', alt: 'The site seen from above during the works, with new walls and gabions going up' },
+    ],
   },
   {
     slug: 'europa-walks',
@@ -141,12 +152,19 @@ export const PROJECTS: readonly Project[] = [
       { icon: 'layers', text: 'A complete new floor' },
       { icon: 'open', text: 'Bank open throughout the works' },
     ],
-    photos: [],
+    photos: [
+      { img: 'projects/turicum-private-bank/front', caption: 'The front of the bank', alt: 'A three-storey building with red shutters and stone arches on a Gibraltar street' },
+      { img: 'projects/turicum-private-bank/door', caption: 'The restored entrance', alt: 'A black panelled door in a carved stone doorway with an arched fanlight' },
+      { img: 'projects/turicum-private-bank/office', caption: 'A finished office', alt: 'A bright empty office with timber-effect flooring and built-in shelving' },
+      { img: 'projects/turicum-private-bank/washroom', caption: 'A finished washroom', alt: 'A washbasin set against grey tiles below a window' },
+      { img: 'projects/turicum-private-bank/works-steel', caption: 'During the works · new steel frame', alt: 'A new steel frame inside the old building, with a ladder below, during the works' },
+      { img: 'projects/turicum-private-bank/works-rebar', caption: 'During the works · steel mesh for a new floor', alt: 'Steel reinforcing mesh laid across a floor ready for concrete, during the works' },
+    ],
   },
   {
     slug: 'lancashire-house',
     name: 'Lancashire House',
-    kind: 'Luxury residence',
+    kind: 'Luxury residential house',
     place: 'Gibraltar',
     status: 'Current project',
     text: [
@@ -154,7 +172,7 @@ export const PROJECTS: readonly Project[] = [
       'The project combines extensive work on an established high-end home with new-build construction on the same site.',
     ],
     facts: [
-      { icon: 'house', label: 'Type', value: 'Luxury residence' },
+      { icon: 'house', label: 'Type', value: 'Luxury residential house' },
       { icon: 'pin', label: 'Location', value: 'South District' },
       { icon: 'crane', label: 'Status', value: 'New residence under construction' },
       { icon: 'tools', label: 'Our work', value: 'Alterations and new build' },
@@ -187,7 +205,15 @@ export const PROJECTS: readonly Project[] = [
       { icon: 'bed', text: 'Recovery facilities and patient bed spaces' },
       { icon: 'rooms', text: 'Clinical rooms and supporting areas' },
     ],
-    photos: [],
+    photos: [
+      { img: 'projects/gibmed-clinic-icc/reception', caption: 'The reception', alt: 'A white reception desk with the clinic name on the wall, a waiting area and a plant' },
+      { img: 'projects/gibmed-clinic-icc/theatre', caption: 'An operating theatre', alt: 'An operating theatre with an operating table, surgical lights and equipment' },
+      { img: 'projects/gibmed-clinic-icc/recovery', caption: 'The recovery area', alt: 'A recovery ward with patient trolleys in a row, under a bright ceiling' },
+      { img: 'projects/gibmed-clinic-icc/theatre-lights', caption: 'Surgical lights and wall screen', alt: 'A clinical room with ceiling-mounted surgical lights and a screen set into the wall' },
+      { img: 'projects/gibmed-clinic-icc/washroom', caption: 'A washroom', alt: 'A washroom with a marble-effect wall panel, a round lit mirror and a basin' },
+      { img: 'projects/gibmed-clinic-icc/works-corridor', caption: 'During the works · studwork and insulation', alt: 'A corridor of steel studs with insulation between them, during the works' },
+      { img: 'projects/gibmed-clinic-icc/works-insulation', caption: 'During the works · walls going up', alt: 'Steel stud walls with insulation and a mobile scaffold, during the works' },
+    ],
   },
 ];
 
@@ -217,6 +243,18 @@ export const GUN_WHARF_FEATURES: readonly Feature[] = [
   { icon: 'truss', text: 'Iron roof trusses repainted' },
   { icon: 'sun', text: 'Roof lights opened up' },
   { icon: 'studs', text: 'New light-gauge steel framing' },
+];
+
+/* photographs from the site of The Villas Beacon Point (Ricardo, 1/12), shown before the developer's renders */
+export const BEACON_PHOTOS: readonly Photo[] = [
+  { img: 'projects/beacon-point/balconies', caption: 'The curved balconies', alt: 'A residential block with curved balconies stepping back floor by floor, under a cloudy sky' },
+  { img: 'projects/beacon-point/apartments', caption: 'The apartments', alt: 'An apartment block with glass balconies and timber-effect cladding' },
+  { img: 'projects/beacon-point/tower', caption: 'Glass balconies and timber fins', alt: 'A white block with glass balconies and vertical timber-effect fins against a blue sky' },
+  { img: 'projects/beacon-point/balcony-bay', caption: 'From a balcony, across the bay', alt: 'A curved balcony with a glass balustrade looking over the homes and across the bay' },
+  { img: 'projects/beacon-point/terraces', caption: 'The terraces and the bay', alt: 'Townhouses with terraces seen from above, with scaffolding beside them and the bay behind' },
+  { img: 'projects/beacon-point/interior', caption: 'Inside an apartment', alt: 'An empty room with timber flooring and full-height glazing' },
+  { img: 'projects/beacon-point/site-rock', caption: 'The site, with the Rock behind', alt: 'The development under construction with a tower crane and the Rock of Gibraltar behind' },
+  { img: 'projects/beacon-point/works-foundations', caption: 'During the works · foundations, 2024', alt: 'Steel reinforcement and foundations on the site, with an excavator, in 2024' },
 ];
 
 /* the developer's renders of The Villas Beacon Point, Europa Point: not ours, credited wherever they are shown */

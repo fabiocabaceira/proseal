@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import Gallery, { PhotosToFollow } from '../components/works/Gallery';
 import { pad2 } from '../components/home/ring';
 import { FactSheet, FeatureChips, ReadMore } from '../components/works/Facts';
-import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, PROJECTS, SITE_PHOTOS } from '../data/projects';
+import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, PROJECTS, SITE_PHOTOS } from '../data/projects';
 
 export default function WorksPage(): JSX.Element {
   return (
@@ -58,7 +58,7 @@ export default function WorksPage(): JSX.Element {
             <FactSheet facts={BEACON_FACTS} name="The Villas Beacon Point" />
             <p className="pj-p">The Villas Beacon Point is an exclusive collection of townhouses, villas and luxury apartments at the southern tip of Gibraltar, with the Rock behind and Morocco across the Strait.</p>
             <ReadMore>
-              <p className="pj-p">ProSeal is building the development. The images shown here are the developer’s renders, not photographs.</p>
+              <p className="pj-p">ProSeal is building the development. The first images are photographs from the site; the last three are the developer’s renders.</p>
               <FeatureChips features={BEACON_FEATURES} name="The Villas Beacon Point" />
             </ReadMore>
             <p className="pj-go">
@@ -66,8 +66,8 @@ export default function WorksPage(): JSX.Element {
             </p>
           </div>
           <div className="pj-media">
-            <Gallery photos={BEACON_RENDERS} label="Developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(PROJECTS.length + 1)} · In development`, name: 'The Villas Beacon Point' }} />
-            <p className="pj-credit">Renders courtesy of the developer.</p>
+            <Gallery photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(PROJECTS.length + 1)} · In development`, name: 'The Villas Beacon Point' }} />
+            <p className="pj-credit">Site photographs by ProSeal; the last three images are renders, courtesy of the developer.</p>
           </div>
         </article>
         <article className="pj has-cover" id="gun-wharf">

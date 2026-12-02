@@ -16,7 +16,7 @@ export default function HomePage() {
      The restored arch fills the screen; the new build plays in a window that opens to the full screen with the scroll,
      and the two halves of the title part to the sides. */}
       <Hero />
-      {/* selected commissions and institutional clients, set in type on a dark band under the hero */}
+      {/* our clients and project portfolio, set in type on a dark band under the hero */}
       <Trust />
       {/* 2. who we are: the reels, then one sentence and three figures */}
       <section className="intro" id="about">

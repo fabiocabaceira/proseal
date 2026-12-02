@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Proof that the excavator never covers anything, and drives well (npm run test:maquina).
 
-     node tools/maquina-nunca-tapa.mjs [url] [--larguras 375,390,430,768,1280,1440,1920] [--passo 36]
+     node tools/maquina-nunca-tapa.mjs [url] [--tamanhos 1274x620,1366x600] [--larguras 375,1440] [--passo 36]
 
    With no url it starts the dev server on port 3047 and stops it at the end. For each width it opens the landing page in
    headless Chrome, waits for the opening and the route, and then:
@@ -25,7 +25,16 @@
 
    Honesty (29/11, verifier): the proof was fed planted content on purpose (text, an image, a painted box, a
    half-transparent button, a box with url(), text in ::before, an outline, and the machine moved onto a title) and
-   failed every time; something at opacity 0 does not count, because nobody sees it. */
+   failed every time; something at opacity 0 does not count, because nobody sees it.
+
+   Inside the screen (1/12, Tomás: «não é para sair do ecrã»): at every sample and every frame of the gestures, a
+   machine that is seen at all must be seen whole: its box may not cross any edge of the screen (left, right, top or
+   bottom) by more than half a pixel. Before 1/12 it drove out through the side on phones and came back in the next band.
+
+   24 px from every edge (2/12, Tomás: «a retroescavadora continua a sair para fora do ecrã», Chrome on his Mac in a
+   short 1274x620 window, the machine at x 6 to 32 against the left edge): the test passed because it had no short
+   desktop windows and accepted touching the edge. Now the whole machine stays MARGEM px inside every edge, the trail
+   MARGEM px inside the side edges, and the short windows 1274x620, 1280x640, 1440x700 and 1366x600 are tested too. */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,10 +46,20 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-let url = args.find((a, i) => /^https?:\/\//.test(a) && !['--larguras', '--passo'].includes(args[i - 1]));
-const larguras = opt('--larguras', '375,390,430,768,1280,1440,1920').split(',').map(Number);
+let url = args.find((a, i) => /^https?:\/\//.test(a) && !['--larguras', '--tamanhos', '--passo'].includes(args[i - 1]));
 const PASSO = Number(opt('--passo', '36'));
 const ALTURA = { 375: 667, 390: 844, 430: 932, 768: 1024, 1280: 800, 1440: 900, 1920: 1080 };
+/* 2/12 (Tomás: «a retroescavadora continua a sair para fora do ecrã», Chrome no Mac numa janela baixa de 1274x620):
+   além dos 7 ecrãs de sempre, as janelas de computador baixas */
+const TAMANHOS = '375x667,390x844,430x932,768x1024,1280x800,1440x900,1920x1080,1274x620,1280x640,1440x700,1366x600';
+const tamanhos = opt('--larguras', null)
+  ? opt('--larguras').split(',').map(Number).map((w) => [w, ALTURA[w] ?? Math.round(w * 0.62)])
+  : opt('--tamanhos', TAMANHOS).split(',').map((t) => t.split('x').map(Number));
+/* the whole machine (body, bucket, tracks) and every print of its trail stay at least this far inside the screen:
+   24 px on wide screens, 8 px on phones and tablets (below 1024, where it hugs the left side in its own lane) */
+const margemPara = (W) => (W >= 1024 ? 24 : 8);
+/* 2/12: it drives down one lane; moving sideways more than this between two looks is a crossing, which is banned */
+const LATERAL = 0.15;
 const VMAX = 9000; // px/s: the machine's own ceiling (src/obra/maquina.ts)
 
 let chromium;
@@ -67,19 +86,22 @@ process.on('exit', stopServer);
 
 const obstaculosJs = readFileSync(join(here, 'obstaculos.js'), 'utf8');
 /* runs in the page: every print of the trail that is seen, what it touches, and how far it is from the machine */
-const rastoJs = `window.__rastoTapa = function () {
+const rastoJs = `window.__rastoTapa = function (M) {
   const layer = document.querySelector('.obra-rasto');
   if (!layer) return { n: 0, hits: [], longe: 0 };
   const vw = document.documentElement.clientWidth, vh = innerHeight;
   const vistos = [];
+  let borda = 0;
   for (const el of layer.children) {
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.02) continue;
     const r = el.getBoundingClientRect();
+    /* the side edges: the trail scrolls with the page, so at the top and bottom it simply leaves with it */
+    if (r.bottom > 0 && r.top < vh && (r.left < M || r.right > vw - M)) borda++;
     const b = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
     if (b.r - b.l >= 1 && b.b - b.t >= 1) vistos.push(b);
   }
-  if (!vistos.length) return { n: 0, hits: [], longe: 0 };
+  if (!vistos.length) return { n: 0, hits: [], longe: 0, borda };
   const mq = document.querySelector('.mq');
   const obs = window.__obstaculos([layer, mq && mq.closest('.obra-mq')]);
   const hits = [];
@@ -91,21 +113,40 @@ const rastoJs = `window.__rastoTapa = function () {
   let longe = 0;
   const m = mq && mq.classList.contains('on') ? mq.querySelector('svg').getBoundingClientRect() : null;
   if (m) for (const b of vistos) longe = Math.max(longe, Math.hypot((b.l + b.r) / 2 - (m.left + m.right) / 2, (b.t + b.b) / 2 - (m.top + m.bottom) / 2));
-  return { n: vistos.length, hits: hits.slice(0, 4), longe };
+  return { n: vistos.length, hits: hits.slice(0, 4), longe, borda };
 };`;
 
 /* runs in the page: the machine's box on screen, everything it touches, and whether the page got wider than the screen */
-const sample = () => {
+const sample = (M) => {
   const de = document.documentElement;
   const larga = de.scrollWidth > de.clientWidth + 0.5;
-  const rasto = window.__rastoTapa();
+  const rasto = window.__rastoTapa(M);
   const mq = document.querySelector('.mq');
-  if (!mq || !mq.classList.contains('on') || getComputedStyle(mq).visibility === 'hidden') return { vis: false, larga, y: scrollY, rasto };
+  if (!mq || !mq.classList.contains('on') || getComputedStyle(mq).visibility === 'hidden') return { vis: false, on: false, larga, y: scrollY, rasto };
   const svg = mq.querySelector('svg');
-  const r = svg.getBoundingClientRect();
   const vw = de.clientWidth, vh = innerHeight;
+  /* 2/12: under something in its lane (faded out): what is there, around its box */
+  if (mq.classList.contains('sob')) {
+    const m = mq.getBoundingClientRect();
+    const zona = { l: m.left, r: m.right, t: m.top - 90, b: m.bottom + 90 };
+    const tipos = new Set();
+    for (const o of window.__obstaculos([mq.closest('.obra-mq'), document.querySelector('.obra-rasto')])) {
+      if (Math.min(zona.r, o.r) - Math.max(zona.l, o.l) > 0.5 && Math.min(zona.b, o.b) - Math.max(zona.t, o.t) > 0.5) tipos.add(o.tipo);
+    }
+    /* the planner also counts what is see-through right now (a carousel card waiting off to the side, a line about to
+       fade in): on phones that is a reason too */
+    if (!tipos.size) {
+      for (const el of document.querySelectorAll('main *, footer, footer *')) {
+        if (el.closest('.obra-mq, .obra-rasto')) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width >= 1 && b.height >= 1 && Math.min(zona.r, b.right) - Math.max(zona.l, b.left) > 0.5 && Math.min(zona.b, b.bottom) - Math.max(zona.t, b.top) > 0.5 && !el.children.length) { tipos.add('escondido'); break; }
+      }
+    }
+    return { vis: false, on: true, sob: true, tipos: [...tipos], cx: (m.left + m.right) / 2, larga, y: scrollY, rasto };
+  }
+  const r = svg.getBoundingClientRect();
   const box = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
-  if (box.r - box.l < 1 || box.b - box.t < 1) return { vis: false, larga, y: scrollY, rasto };
+  if (box.r - box.l < 1 || box.b - box.t < 1) return { vis: false, on: true, cx: (r.left + r.right) / 2, larga, y: scrollY, rasto };
   const obs = window.__obstaculos([mq.closest('.obra-mq'), document.querySelector('.obra-rasto')]);
   const hits = [];
   for (const o of obs) {
@@ -114,11 +155,14 @@ const sample = () => {
     if (w > 0.5 && h > 0.5) hits.push({ quem: o.quem, tipo: o.tipo, txt: o.txt, w: +w.toFixed(1), h: +h.toFixed(1) });
   }
   const cortada = r.left < -0.5 || r.right > vw + 0.5;
-  return { vis: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada, rasto };
+  /* 1/12 (Tomás: «não é para sair do ecrã»): seen at all, it must be seen whole, inside the screen */
+  /* 2/12: and at least M px from every edge of the screen */
+  const fora = r.left < M - 0.5 || r.right > vw - M + 0.5 || r.top < M - 0.5 || r.bottom > vh - M + 0.5;
+  return { vis: true, on: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada, fora, rasto };
 };
 
 /* runs in the page during a gesture: every frame, the machine's place and scroll; every second frame, the full check */
-const gravar = () => {
+const gravar = (M) => {
   window.__fr = [];
   window.__gravar = true;
   let k = 0;
@@ -137,9 +181,15 @@ const gravar = () => {
   const ler = (t) => {
     if (!window.__gravar) return;
     const mq = document.querySelector('.mq');
-    const on = !!mq && mq.classList.contains('on');
+    const sob = !!mq && mq.classList.contains('sob');
+    const on = !!mq && mq.classList.contains('on') && !sob;
     const r = mq?.querySelector('svg')?.getBoundingClientRect();
-    const f = { t, y: scrollY, on, x: r ? (r.left + r.right) / 2 : 0, cy: r ? (r.top + r.bottom) / 2 : 0 };
+    const f = { t, y: scrollY, on, sob, x: r ? (r.left + r.right) / 2 : 0, cy: r ? (r.top + r.bottom) / 2 : 0 };
+    if (on && r) {
+      const vw = document.documentElement.clientWidth, vh = innerHeight;
+      const dentro = r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
+      if (dentro && (r.left < M - 0.5 || r.right > vw - M + 0.5 || r.top < M - 0.5 || r.bottom > vh - M + 0.5)) f.fora = [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
+    }
     if (on && (k++ & 1) === 0) {
       const vw = document.documentElement.clientWidth, vh = innerHeight;
       const box = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
@@ -152,7 +202,7 @@ const gravar = () => {
         }
       }
     }
-    if ((k & 1) === 0) { const ra = window.__rastoTapa(); f.rn = ra.n; f.rhits = ra.hits; f.rlonge = ra.longe; }
+    if ((k & 1) === 0) { const ra = window.__rastoTapa(M); f.rn = ra.n; f.rhits = ra.hits; f.rlonge = ra.longe; f.rborda = ra.borda; }
     window.__fr.push(f);
   };
   requestAnimationFrame(tick);
@@ -162,8 +212,8 @@ const relatorio = [];
 let falhou = false;
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
-  for (const W of larguras) {
-    const H = ALTURA[W] ?? Math.round(W * 0.62);
+  for (const [W, H] of tamanhos) {
+    const MARGEM = margemPara(W);
     const phone = W <= 768;
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone, reducedMotion: 'no-preference' });
     /* never let a mailto:, tel:, sms: or WhatsApp link, window.open or a form leave the page: in a headed browser that
@@ -192,23 +242,38 @@ try {
     const settle = async () => { await frames(2); await page.waitForFunction(() => window.__maquina?.parada(), null, { timeout: 4000 }).catch(() => {}); };
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 
-    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], saltos: [], tremer: [], redimensionar: [], rastoVisto: 0, rastoFalhas: [], rastoLonge: 0, rastoFica: null };
+    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], fora: [], saltos: [], tremer: [], redimensionar: [], rastoVisto: 0, rastoFalhas: [], rastoBorda: [], sob: 0, sobSemRazao: [], escondida: [], lateral: [], rastoLonge: 0, rastoFica: null };
     const rastoConta = (ra, etiqueta, y) => {
       if (!ra || !ra.n) return;
       out.rastoVisto++;
       out.rastoLonge = Math.max(out.rastoLonge, Math.round(ra.longe));
       if (ra.hits.length) out.rastoFalhas.push({ etiqueta, scrollY: Math.round(y), tapa: ra.hits.slice(0, 3) });
+      if (ra.borda) out.rastoBorda.push({ etiqueta, scrollY: Math.round(y), n: ra.borda });
     };
+    let lastX = null;
     const check = async (etiqueta, parada = false) => {
-      const s = await page.evaluate(sample);
+      const s = await page.evaluate(sample, MARGEM);
       out.amostras++;
       if (s.larga) out.larga++;
       rastoConta(s.rasto, etiqueta, s.y);
+      if (s.on && Number.isFinite(s.cx)) {
+        if (lastX !== null && Math.abs(s.cx - lastX) > LATERAL * W) out.lateral.push({ etiqueta, scrollY: s.y, de: Math.round(lastX), para: Math.round(s.cx) });
+        lastX = s.cx;
+      }
+      if (s.sob) {
+        out.sob++;
+        /* under: allowed only where something is really there (wide screens: a photograph, a video or a card) */
+        const ok = W >= 1024 ? s.tipos.some((t) => t === 'media' || t === 'box') : s.tipos.length > 0;
+        if (!ok) out.sobSemRazao.push({ etiqueta, scrollY: s.y, tipos: s.tipos });
+        return;
+      }
+      if (!s.on) { out.escondida.push({ etiqueta, scrollY: s.y }); return; }
       if (!s.vis) return;
       out.visiveis++;
       out.lados.add(s.cx < W / 2 ? 'esquerda' : 'direita');
       if (s.hits.length) out.falhas.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)], tapa: s.hits.slice(0, 3) });
       if (parada && s.cortada) out.cortadaParada.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)] });
+      if (s.fora) out.fora.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)] });
     };
 
     /* 1. down, in small steps: two frames in (the machine still moving) and, every sixth step, at rest */
@@ -235,7 +300,7 @@ try {
     /* 2. real gestures, frame by frame */
     await page.evaluate((y) => scrollTo(0, y), 0);
     await settle();
-    await page.evaluate(gravar);
+    await page.evaluate(gravar, MARGEM);
     const gesto = async (dy, speed) => cdp.send('Input.synthesizeScrollGesture', {
       x: Math.round(W / 2), y: Math.round(H * 0.55), yDistance: -Math.round(dy), speed, gestureSourceType: phone ? 'touch' : 'mouse', preventFling: false,
     });
@@ -252,10 +317,11 @@ try {
       out.falhas.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(f.y), maquina: [Math.round(f.x), Math.round(f.cy)], tapa: f.hits.slice(0, 3),
         vizinhos: fr.slice(Math.max(0, i - 3), i + 3).map((g) => `${Math.round(g.y)}${g.on ? '' : ' fora'}@${Math.round(g.x)},${Math.round(g.cy)}`) });
     });
-    fr.forEach((f, i) => { if (f.rn) rastoConta({ n: f.rn, hits: f.rhits, longe: f.rlonge }, `gesto, fotograma ${i}`, f.y); });
+    fr.forEach((f, i) => { if (f.fora) out.fora.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(f.y), maquina: f.fora }); });
+    fr.forEach((f, i) => { if (f.rn) rastoConta({ n: f.rn, hits: f.rhits, longe: f.rlonge, borda: f.rborda }, `gesto, fotograma ${i}`, f.y); });
     /* the trail fades: 2.4 s after the last gesture nothing of it is left on screen */
     await page.waitForTimeout(1800);
-    out.rastoFica = await page.evaluate(() => window.__rastoTapa().n);
+    out.rastoFica = await page.evaluate(() => window.__rastoTapa(0).n);
     for (let i = 1; i < fr.length; i++) {
       const p = fr[i - 1], q = fr[i];
       if (!p.on || !q.on) continue;
@@ -273,6 +339,10 @@ try {
       if (umSentido && l.every((v) => Math.abs(v) > 1.5) && Math.sign(l[0]) !== Math.sign(l[1]) && Math.sign(l[1]) !== Math.sign(l[2])) out.tremer.push({ scrollY: Math.round(d.y), pernas: l.map((v) => +v.toFixed(1)),
         vizinhos: fr.slice(Math.max(0, i - 6), i + 4).map((g) => `${Math.round(g.y)}${g.on ? '' : ' fora'}@${Math.round(g.x)},${Math.round(g.cy)}`) });
     }
+    for (let i = 1; i < fr.length; i++) {
+      const p = fr[i - 1], q = fr[i];
+      if ((p.on || p.sob) && (q.on || q.sob) && Math.abs(q.x - p.x) > LATERAL * W) out.lateral.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(q.y), de: Math.round(p.x), para: Math.round(q.x) });
+    }
     out.quadrosGesto = fr.length;
 
     /* 3. resize the window and back (wide screens): out of sight or clear right after, clear once planned again */
@@ -282,7 +352,7 @@ try {
         await settle();
         await page.setViewportSize({ width: w2, height: h2 });
         await frames(2);
-        const logo = await page.evaluate(sample);
+        const logo = await page.evaluate(sample, margemPara(w2));
         if (logo.vis && logo.hits.length) out.redimensionar.push({ quando: 'logo a seguir', largura: w2, tapa: logo.hits.slice(0, 2) });
         await page.waitForTimeout(700);
         await settle();
@@ -290,22 +360,27 @@ try {
           await page.evaluate((y) => scrollTo(0, y), Math.round((await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)) * f));
           await frames(2);
           await settle();
-          const s = await page.evaluate(sample);
+          const s = await page.evaluate(sample, margemPara(w2));
           if (s.vis && s.hits.length) out.redimensionar.push({ quando: 'depois do novo plano', largura: w2, scrollY: s.y, tapa: s.hits.slice(0, 2) });
+          if (s.vis && s.fora) out.redimensionar.push({ quando: 'depois do novo plano', largura: w2, scrollY: s.y, tapa: [`a menos de ${MARGEM} px da borda`] });
         }
       }
     }
 
     const lados = [...out.lados];
     const pct = out.amostras ? out.visiveis / out.amostras : 0;
-    const minimo = modo === 'vias' ? 0.6 : 0.2;
+    const minimo = 0.25;
     const motivos = [];
     if (out.falhas.length) motivos.push(`${out.falhas.length} amostras a tapar conteúdo`);
     if (!out.visiveis) motivos.push('a máquina nunca apareceu');
     else if (pct < minimo) motivos.push(`à vista só em ${(pct * 100).toFixed(0)} % (mínimo ${minimo * 100} %)`);
-    if (modo === 'vias' && lados.length < 2) motivos.push('nunca trocou de lado');
+    if (out.lateral.length) motivos.push(`andou de lado (mais de ${LATERAL * 100} % do ecrã) em ${out.lateral.length} amostras`);
+    if (out.escondida.length) motivos.push(`desapareceu sem ir por baixo de nada em ${out.escondida.length} amostras`);
+    if (out.sobSemRazao.length) motivos.push(`foi por baixo sem nada por cima em ${out.sobSemRazao.length} amostras`);
     if (out.larga) motivos.push(`página mais larga do que o ecrã em ${out.larga} amostras`);
     if (out.cortadaParada.length) motivos.push(`parada cortada pela borda do ecrã em ${out.cortadaParada.length} amostras`);
+    if (out.fora.length) motivos.push(`a menos de ${MARGEM} px de uma borda do ecrã em ${out.fora.length} amostras`);
+    if (out.rastoBorda.length) motivos.push(`rasto a menos de ${MARGEM} px da borda em ${out.rastoBorda.length} amostras`);
     if (out.saltos.length) motivos.push(`${out.saltos.length} saltos num só fotograma`);
     if (out.tremer.length) motivos.push(`a tremer em ${out.tremer.length} fotogramas`);
     if (out.redimensionar.length) motivos.push(`${out.redimensionar.length} amostras a tapar ao redimensionar`);
@@ -318,10 +393,15 @@ try {
     if (bloqueados.length) motivos.push(`tentou abrir ${bloqueados.length} contactos (bloqueados): ${bloqueados.slice(0, 2).join(' | ')}`);
     const ok = !motivos.length;
     if (!ok) falhou = true;
-    console.log(`${ok ? 'PASSA' : 'CHUMBA'} ${W}x${H} ${modo}: ${out.amostras} amostras, à vista em ${(pct * 100).toFixed(0)} %, lados ${lados.join('+') || 'nenhum'}, ${out.quadrosGesto} fotogramas de gestos, rasto em ${out.rastoVisto} amostras (até ${out.rastoLonge} px da máquina)${motivos.length ? ' · ' + motivos.join(' · ') : ''}`);
+    console.log(`${ok ? 'PASSA' : 'CHUMBA'} ${W}x${H} ${modo}: ${out.amostras} amostras, à vista em ${(pct * 100).toFixed(0)} %, por baixo em ${(out.sob / Math.max(1, out.amostras) * 100).toFixed(0)} %, lados ${lados.join('+') || 'nenhum'}, ${out.quadrosGesto} fotogramas de gestos, rasto em ${out.rastoVisto} amostras (até ${out.rastoLonge} px da máquina)${motivos.length ? ' · ' + motivos.join(' · ') : ''}`);
     for (const f of out.falhas.slice(0, 4)) console.log(`   scroll ${f.scrollY} (${f.etiqueta}), máquina em ${f.maquina}: ${f.tapa.map((h) => typeof h === 'string' ? h : `${h.tipo} ${h.quem}${h.txt ? ` «${h.txt}»` : ''} ${h.w}x${h.h}`).join('; ')}`);
     for (const f of out.rastoFalhas.slice(0, 4)) console.log(`   rasto: scroll ${f.scrollY} (${f.etiqueta}): ${f.tapa.join('; ')}`);
     for (const f of out.cortadaParada.slice(0, 3)) console.log(`   parada cortada: scroll ${f.scrollY}, máquina em ${f.maquina}`);
+    for (const f of out.lateral.slice(0, 3)) console.log(`   de lado: scroll ${f.scrollY} (${f.etiqueta}), x ${f.de} -> ${f.para}`);
+    for (const f of out.escondida.slice(0, 3)) console.log(`   escondida: scroll ${f.scrollY} (${f.etiqueta})`);
+    for (const f of out.sobSemRazao.slice(0, 3)) console.log(`   por baixo de nada: scroll ${f.scrollY} (${f.etiqueta}) ${f.tipos.join(',')}`);
+    for (const f of out.rastoBorda.slice(0, 3)) console.log(`   rasto na borda: scroll ${f.scrollY} (${f.etiqueta}), ${f.n} marcas`);
+    for (const f of out.fora.slice(0, 3)) console.log(`   perto da borda: scroll ${f.scrollY} (${f.etiqueta}), máquina em ${f.maquina}`);
     for (const f of out.saltos.slice(0, 3)) console.log(`   salto: scroll ${f.scrollY}, ${f.ecra} px no ecrã e ${f.pagina} px na página em ${f.ms} ms`);
     for (const f of out.tremer.slice(0, 3)) console.log(`   tremer: scroll ${f.scrollY}, ${f.pernas.join(' / ')} px`);
     for (const f of out.redimensionar.slice(0, 3)) console.log(`   redimensionar (${f.quando}, ${f.largura}): ${JSON.stringify(f.tapa)}`);

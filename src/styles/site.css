@@ -90,32 +90,37 @@ html.calm .bar-bg,html.calm .menu-painel,html.calm .menu-item,html.calm .nav-u{t
    the section to --p (linear) and --e (eased); the window, the background and the two halves of the title are drawn from them.
    29/11: nothing is pinned. The section is one screen tall and scrolls away like any other; the window opens while it
    goes (the progress is how far the hero has left the screen), so the page never stops under the finger. */
-main > .xh{--p:0;--e:0;--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:100svh;padding:0;background:var(--deep)}
+main > .xh{--p:0;--e:0;--o:0;--go-room:clamp(28px,6svh,56px);--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:100svh;padding:0;background:var(--deep)}
 .xh-pin{position:relative;height:100svh;overflow:hidden;color:#fff}
 /* every layer that --p/--e change on each scroll frame is its own compositing layer and changes only opacity or transform,
    so scrolling through the hero (both ways) repaints nothing: on an iPhone a full-screen repaint per frame is the stutter */
-.xh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:calc(1 - var(--e));transform:scale(calc(1 + var(--e) * .08));will-change:opacity,transform}
+.xh-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:calc(1 - var(--o));transform:scale(calc(1 + var(--o) * .08));will-change:opacity,transform}
 /* the background film arrives over its own first frame (the poster image underneath), so the swap does not show */
 /* a light shade only: the film keeps its colour; darker at the top for the bar and behind the title and buttons */
-.xh-pin::before{content:"";position:absolute;inset:0;z-index:1;opacity:calc(1 - var(--e));will-change:opacity;
+.xh-pin::before{content:"";position:absolute;inset:0;z-index:1;opacity:calc(1 - var(--o));will-change:opacity;
   background:radial-gradient(58% 40% at 50% 50%,rgba(7,20,40,.42),rgba(7,20,40,0) 72%),linear-gradient(180deg,rgba(7,20,40,.55) 0,rgba(7,20,40,.14) 24%,rgba(7,20,40,.12) 58%,rgba(7,20,40,.62) 100%)}
 .xh-win{position:absolute;inset:0;z-index:2;
-  clip-path:inset(calc((100% - var(--h0)) / 2 * (1 - var(--e))) calc((100% - var(--w0)) / 2 * (1 - var(--e))) round calc(var(--r0) * (1 - var(--e))));
+  clip-path:inset(calc((100% - var(--h0)) / 2 * (1 - var(--o))) calc((100% - var(--w0)) / 2 * (1 - var(--o))) round calc(var(--r0) * (1 - var(--o))));
   transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);will-change:opacity,transform}
-.xh-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--deep);transform:scale(calc(1.14 - var(--e) * .14))}
+.xh-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--deep);transform:scale(calc(1.14 - var(--o) * .14))}
 /* the shade over the film: a fixed gradient (the open window) plus the extra shade of the framed window, faded out with --e */
 .xh-win::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,20,40,.26) 0,rgba(7,20,40,.06) 50%,rgba(7,20,40,.55) 100%)}
 .xh-win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,20,40,.11) 0,rgba(7,20,40,.21) 50%,rgba(7,20,40,0) 100%);opacity:calc(1 - var(--e));will-change:opacity}
 /* the end of the hero melts into the paper of the next section */
 .xh-pin::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:var(--melt);z-index:3;background:linear-gradient(0deg,var(--paper),rgba(246,243,238,0));opacity:var(--e);will-change:opacity;pointer-events:none}
+/* 1/12 (Tomás): no hard cut between the film and the band below. The last third of the hero fades into the band's own
+   navy (--ink-n) along an eased curve of many stops, so no edge of the fade can be seen; always on, in both states.
+   It sits over the film (z 2, after the window) and under the title, the meta line and the buttons. */
+.xh-fade{position:absolute;left:0;right:0;bottom:-1px;height:clamp(180px,34%,420px);z-index:2;pointer-events:none;
+  background:linear-gradient(0deg,#0b1626 0%,rgba(11,22,38,.987) 8.1%,rgba(11,22,38,.951) 15.5%,rgba(11,22,38,.896) 22.5%,rgba(11,22,38,.825) 29%,rgba(11,22,38,.741) 35.3%,rgba(11,22,38,.648) 41.2%,rgba(11,22,38,.55) 47.1%,rgba(11,22,38,.45) 52.9%,rgba(11,22,38,.352) 58.8%,rgba(11,22,38,.259) 64.7%,rgba(11,22,38,.175) 71%,rgba(11,22,38,.104) 77.5%,rgba(11,22,38,.049) 84.5%,rgba(11,22,38,.013) 91.9%,rgba(11,22,38,0) 100%)}
 .xh-copy{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;padding:0 var(--pad);pointer-events:none;transition:opacity 1s var(--ease) .35s,transform 1.3s var(--ease) .35s}
 .xh-title{font-size:clamp(33px,9vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:400;text-shadow:0 2px 30px rgba(7,20,40,.4)}
 .xh-title > *{display:block;white-space:nowrap;will-change:translate,opacity}
 .xh-a{translate:calc(var(--p) * -62vw) 0}
 .xh-b{translate:calc(var(--p) * 62vw) 0}
 .xh-title > *,.xh-meta > *{opacity:calc(1 - var(--p) * 1.7)}
-.xh-meta{position:absolute;z-index:3;left:50%;top:calc(50% + var(--h0) / 2 + 14px);width:max(var(--w0),300px);translate:-50% 0;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity 1s var(--ease) .55s}
-.xh-go{position:absolute;z-index:4;left:0;right:0;top:calc(50% + var(--h0) / 2 + 48px);display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad);transition:opacity .45s var(--ease) .1s,transform .6s var(--ease)}
+.xh-meta{position:absolute;z-index:3;left:50%;top:min(calc(50% + var(--h0) / 2 + 14px),calc(100% - var(--go-room) - 46px - 34px));width:max(var(--w0),300px);translate:-50% 0;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity 1s var(--ease) .55s}
+.xh-go{position:absolute;z-index:4;left:0;right:0;top:min(calc(50% + var(--h0) / 2 + 48px),calc(100% - var(--go-room) - 46px));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad);transition:opacity .45s var(--ease) .1s,transform .6s var(--ease)}
 .xh.run .xh-go{opacity:0;transform:translateY(10px);pointer-events:none;transition-delay:0s}
 .xh-end{position:absolute;z-index:4;left:max(var(--pad),calc((100% - var(--max)) / 2));right:var(--pad);bottom:calc(var(--melt) + 20px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .8s}
 .xh-end span{font-size:clamp(22px,5.6vw,34px);line-height:1.12;letter-spacing:-.035em;max-width:15em;text-shadow:0 2px 24px rgba(7,20,40,.55)}
@@ -627,8 +632,8 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
     --win-bot:calc(76px + 10svh + env(safe-area-inset-bottom, 0px));
   }
   .xh-win{
-    -webkit-clip-path:inset(calc(var(--win-top) * (1 - var(--e))) calc(var(--win-side) * (1 - var(--e))) calc(var(--win-bot) * (1 - var(--e))) calc(var(--win-side) * (1 - var(--e))) round calc(var(--r0) * (1 - var(--e))));
-    clip-path:inset(calc(var(--win-top) * (1 - var(--e))) calc(var(--win-side) * (1 - var(--e))) calc(var(--win-bot) * (1 - var(--e))) calc(var(--win-side) * (1 - var(--e))) round calc(var(--r0) * (1 - var(--e))));
+    -webkit-clip-path:inset(calc(var(--win-top) * (1 - var(--o))) calc(var(--win-side) * (1 - var(--o))) calc(var(--win-bot) * (1 - var(--o))) calc(var(--win-side) * (1 - var(--o))) round calc(var(--r0) * (1 - var(--o))));
+    clip-path:inset(calc(var(--win-top) * (1 - var(--o))) calc(var(--win-side) * (1 - var(--o))) calc(var(--win-bot) * (1 - var(--o))) calc(var(--win-side) * (1 - var(--o))) round calc(var(--r0) * (1 - var(--o))));
     transform:none;
   }
   html.opening:not(.titled) .xh-win{transform:none}
@@ -773,7 +778,7 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
 .foot,.cta,.pj-wait{background:var(--ink-n)}
 .pj-k,.also-k{border-bottom-color:var(--ink)}
 
-/* selected commissions and institutional clients: names set in type on the dark band under the hero, in a hairline grid */
+/* our clients and project portfolio (Ricardo, 1/12): names set in type on the dark band under the hero, in a hairline grid */
 main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;background:var(--ink-n);color:var(--cr)}
 .trust-head{display:flex;flex-direction:column;min-width:0}
 .trust-k{display:flex;align-items:center;gap:14px;font-size:10.5px;line-height:1.4;letter-spacing:.24em;text-transform:uppercase;color:rgba(243,239,231,.6)}
@@ -813,17 +818,22 @@ main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;backgro
   .tw > a:hover .tw-go{opacity:.75;transform:none}
 }
 @media (min-width:900px){
-  main > .trust{grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:clamp(48px,6vw,104px);align-items:center;padding-top:96px;padding-bottom:104px}
-  main > .trust{align-items:stretch}
-  .trust-head{justify-content:space-between;gap:36px}
+  /* 1/12 (Tomás: «ocupa demasiado espaço»): about 60 % of the old height. Smaller paragraph, cells that sit low, less
+     padding; the head no longer stretches the grid to its own height */
+  main > .trust{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,5vw,88px);align-items:center;padding-top:60px;padding-bottom:64px}
+  .trust-head{gap:20px}
   .trust-p,.trust-sig{margin-top:0}
-  .trust-mark{width:124px}
+  .trust-p{max-width:21em;font-size:clamp(19px,1.45vw,23px);line-height:1.28}
+  .trust-sig{padding-top:18px;font-size:12px}
+  .trust-sig small{font-size:11.5px}
+  .trust-mark{width:104px}
   .trust-list{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tw > a,.tw > div{min-height:168px;gap:16px}
-  .tw-name{font-size:19px}
+  .tw > a,.tw > div{min-height:116px;gap:12px;padding:18px 10px 16px}
+  /* grows to 19px with the cells: at 19px from 900px, HEALY HOUSE and BEACON POINT ran past the edge of their cell until ~1030px */
+  .tw-name{font-size:clamp(16px,2.25vw - 4.3px,19px)}
   .tw-kind{font-size:10px}
 }
-@media (min-width:1500px){ .tw > a,.tw > div{min-height:190px} .tw-name{font-size:22px} }
+@media (min-width:1500px){ .tw > a,.tw > div{min-height:132px} .tw-name{font-size:21px} }
 
 /* what we do, on stone: the index on the left, and beside it a deep panel that shows the work behind the service
    pointed at. On phones the panel is replaced by one line of reference under each service. */
@@ -1002,13 +1012,13 @@ html.calm .os-row,html.calm .os-bar i{transition:none}
 
   main > .xh{--run:40svh}
 
-  main > .trust{gap:18px;padding-top:28px;padding-bottom:30px}
-  .trust-sig{margin-top:18px;padding-top:16px;gap:14px;font-size:11.5px}
-  .trust-sig-t{padding-left:14px}
-  .trust-sig small{font-size:11.5px}
-  .trust-mark{width:84px}
-  .trust-p{margin-top:16px;font-size:22px}
-  .tw > a,.tw > div{min-height:64px;gap:6px;padding:10px 8px}
+  main > .trust{gap:16px;padding-top:24px;padding-bottom:26px}
+  .trust-sig{margin-top:14px;padding-top:12px;gap:12px;font-size:10.5px}
+  .trust-sig-t{padding-left:12px}
+  .trust-sig small{margin-top:3px;font-size:11px}
+  .trust-mark{width:72px}
+  .trust-p{margin-top:12px;font-size:18px;line-height:1.24}
+  .tw > a,.tw > div{min-height:56px;gap:5px;padding:9px 8px 8px}
   .tw-name{font-size:14px}
   .tw-kind{font-size:8.5px}
   .tw-go{top:8px;right:8px;width:12px;height:12px}
@@ -1598,3 +1608,90 @@ html.calm .ox-block{animation:none}
   .find-copy > .find-card{grid-column:2;grid-row:1 / span 2;margin-top:0}
 }
 @media (min-width:900px){ .find-copy{grid-template-rows:auto auto 1fr;align-items:start} .find-copy > .find-h{margin-top:-8px} .find-copy > .find-card{grid-row:1 / span 3} }
+
+/* ---------- what we do · services (2/12, the Oktra pattern chosen by Tomás) ----------
+   Wide: the services in big type on the left, one photograph and the service's line on the right; the row pointed at or
+   focused turns amber and steps 24px right, and the photograph and line cross-fade (every panel sits in the right-hand
+   column, over the others). Phones: full-width rows that open in place, one at a time (WhatWeDo.tsx). */
+.what{--acc:#a8650a}
+.what .sv-k{margin-top:36px}
+.sv{list-style:none;margin:0;padding:0}
+.sv-h{margin:0;font:inherit}
+.sv-b{display:flex;align-items:center;gap:16px;width:100%;margin:0;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:400;text-align:left;letter-spacing:-.03em;cursor:pointer;
+  transition:color .35s var(--ease),transform .5s var(--ease)}
+.sv-b:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
+.sv-t{min-width:0}
+.sv-soon{flex:0 0 auto;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.sv-arw{flex:0 0 auto;display:inline-flex;color:var(--acc)}
+.sv-arw svg,.sv-q svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.is-on .sv-b{color:var(--acc)}
+.sv-m{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;background:var(--deep)}
+.sv-m img{display:block;width:100%;height:100%;object-fit:cover}
+.sv-big{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--cr);font-size:clamp(64px,9vw,128px);font-weight:300;letter-spacing:-.05em}
+.sv-x{margin:16px 0 0;max-width:34em;font-size:16px;line-height:1.55;color:var(--ink)}
+.sv-q{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding-bottom:3px;border-bottom:1px solid currentColor;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
+.sv-q svg{width:15px;height:15px}
+.sv-q:hover{color:var(--acc)}
+.what .wwd-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:40px}
+.what .wwd-go p{margin:0}
+
+@media (min-width:769px){
+  .what{container-type:inline-size}
+  /* the panels are laid over each other: the list keeps at least the height of a panel (16:10 photo + line + link) */
+  .sv{position:relative;margin-top:26px;padding-right:calc(41% + clamp(36px,4vw,72px));min-height:calc(41cqw * .625 + 120px)}
+  .sv-b{flex-wrap:wrap;column-gap:14px;font-size:clamp(26px,2.6vw,42px);line-height:1.12;padding:4px 0}
+  .sv-soon{order:3}
+  .is-on .sv-b{transform:translateX(24px)}
+  .sv-arw{font-size:.62em;opacity:0;transform:translateX(-8px);transition:opacity .35s var(--ease),transform .5s var(--ease)}
+  .is-on .sv-arw{opacity:1;transform:none}
+  .sv-p{position:absolute;top:8px;right:0;width:41%;opacity:0;visibility:hidden;transition:opacity .55s var(--ease),visibility 0s .55s}
+  .is-on .sv-p{opacity:1;visibility:visible;transition-delay:0s}
+}
+@media (max-width:768px){
+  .what .sv-k{margin-top:24px}
+  .sv{margin-top:6px;border-bottom:1px solid var(--line)}
+  .sv-i{position:relative;border-top:1px solid var(--line)}
+  .sv-i::before{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--acc);transition:width .45s var(--ease)}
+  .sv-i.is-on::before{width:56px}
+  .sv-b{justify-content:space-between;min-height:60px;padding:12px 0;font-size:clamp(22px,6.2vw,27px);line-height:1.15}
+  .sv-t{flex:1 1 auto}
+  .sv-arw{font-size:20px;color:var(--ink);transform:rotate(0);transition:transform .45s var(--ease),color .35s var(--ease)}
+  .is-on .sv-arw{color:var(--acc);transform:rotate(90deg)}
+  .sv-p{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s var(--ease),opacity .35s var(--ease),visibility 0s .45s}
+  .is-on .sv-p{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+  .sv-pi{min-height:0;overflow:hidden}
+  .is-on .sv-pi{padding-bottom:20px}
+  .sv-m{border-radius:8px}
+  .sv-x{margin-top:12px;font-size:15px}
+  .what .wwd-go{margin-top:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sv-b,.sv-arw,.sv-p,.sv-i::before{transition:none !important}
+}
+
+/* a calha da máquina (2/12, Tomás: «arranja espaço para ela passar de lado»): below 900 px the sections keep their
+   content 16 px further from the left edge (36 px instead of 20), so the machine (20 px wide, 8 px from the edge,
+   src/obra/rota.ts) drives down the left side with 8 px of air to the text. Home page only (the one with the .xh hero, where the
+   machine is). The hero and anything full-width stay as they are: there it drives under. */
+@media (max-width:899px){
+  main:has(> .xh) > section:not(.xh), body:has(main > .xh) footer.foot{padding-left:calc(var(--pad) + 16px)}
+}
+/* wide screens up to 1439 px: the gutter is only the 40 px padding, too narrow for the machine 24 px from the edge.
+   The right side gets 16 px more (56 px), the machine's lane there (22 px wide, 24 px from the edge, 10 px of air) */
+@media (min-width:1024px) and (max-width:1439px){
+  main:has(> .xh) > section:not(.xh), body:has(main > .xh) footer.foot{padding-right:calc(var(--pad) + 16px)}
+}
+
+/* 2/12 (Tomás: «esta secção não devia estar a ocupar tanto espaço»): the «Also built or refurbished» list made compact.
+   A tight single list on phones; on wide screens three columns (five names in two rows), 26 px names in ~60 px rows,
+   the number small beside each, thin dividers */
+.also{padding-top:32px;padding-bottom:48px}
+.also-k{padding-bottom:12px}
+.also li{gap:12px;padding:11px 0;font-size:18px;letter-spacing:-.015em;line-height:1.2;border-bottom-width:1px}
+.also li span{font-size:10.5px;letter-spacing:.14em}
+@media (min-width:900px){
+  .also{padding-top:64px;padding-bottom:72px}
+  .also-k{padding-bottom:14px}
+  .also ol{grid-template-columns:repeat(3,1fr);column-gap:40px}
+  .also li{gap:14px;padding:16px 0;font-size:26px;letter-spacing:-.025em}
+}

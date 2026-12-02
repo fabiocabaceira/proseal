@@ -5,7 +5,11 @@ import { armFilm, isCalm } from '../../lib/site';
 /* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. 29/11: nothing is pinned, the page always
    runs. The section is one screen tall and scrolls away normally; how far it has left the screen (complete at 60 %)
    drives --p (linear) and --e (eased) in CSS, which open the window from its frame to the full screen, fade the
-   background photo and part the two halves of the title (site.css, "1. hero"). */
+   background photo and part the two halves of the title (site.css, "1. hero").
+
+   1/12 (Tomás): the window is the first arrival only. Once the visitor has scrolled the hero away (--p reached 1),
+   --o holds at 1 for the rest of the visit: coming back up, the film plays full-bleed under the title, and the window
+   never closes back into its frame. The title, the buttons and the closing line still follow --p both ways. */
 const FIM = 0.6;
 type Stage = '' | 'run' | 'done';
 
@@ -25,6 +29,11 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
   const p = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : Math.min(1, v / FIM)));
   const e = useTransform(p, (v) => v * v * (3 - 2 * v));
+  const opened = useRef(false);
+  const o = useTransform(e, (v) => {
+    if (v >= 0.999) opened.current = true;
+    return opened.current ? 1 : v;
+  });
 
   useMotionValueEvent(p, 'change', (v) => {
     const next = stageAt(shown.current, v);
@@ -55,7 +64,7 @@ export default function Hero() {
       ref={section}
       className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}`}
       id="top"
-      style={{ '--p': p, '--e': e } as Record<string, unknown>}
+      style={{ '--p': p, '--e': e, '--o': o } as Record<string, unknown>}
     >
       <div className="xh-pin">
         <img
@@ -80,9 +89,10 @@ export default function Hero() {
             preload="none"
             poster="img/hero-bg-poster-m.webp"
             data-poster-wide="img/hero-bg-poster-1920.webp"
-            aria-label="The Rock and the Bay of Gibraltar, followed by photographs of ProSeal sites and of the restored iron roof at Gun Wharf"
+            aria-label="Aerial views of the Rock of Gibraltar, the town and the bay, and the marina, then ProSeal projects: The Villas Beacon Point, an excavator and the crew at work on Buena Vista Villa, the pool at Beaulieu House, and back to the Rock"
           />
         </div>
+        <div className="xh-fade" aria-hidden="true" />
         <div className="xh-copy">
           <h1 className="xh-title">
             <span className="xh-a">Building the future,</span>{' '}
