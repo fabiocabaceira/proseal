@@ -117,3 +117,21 @@ npm run test:scroll
 `tools/scroll-nunca-preso.mjs` chumba se houver `position: sticky` fora da barra de cima, se uma secção de `main`
 tiver mais de 24 px vazios além do conteúdo, ou se, a descer a página em passos de 240 px, algum bloco grande
 andar menos de metade do passo (preso ao ecrã por CSS ou por script). Testado contra a versão antiga, presa: chumba.
+
+## 2/12/2026: só a descer, numa faixa (Tomás)
+
+«eu pedi para a retroescavadora não sair para fora do site e estar sempre dentro dos limites A IR PARA BAIXO».
+As faixas a atravessar a página entre secções acabaram, em todos os ecrãs.
+
+- A máquina só desce a página (e recua, de frente para baixo, quando se sobe), numa faixa vertical, sem rodar nem
+  atravessar. No ecrã fica à altura da linha de cruzeiro; na página anda com o scroll.
+- Computador (1024 px e mais): faixa na margem livre (à direita nesta página), máquina inteira a pelo menos 24 px de
+  cada borda. Entre 1024 e 1439 px as secções da home ganham 16 px de margem à direita (56 px) para lhe dar a faixa.
+- Telemóvel e tablet (abaixo de 1024): máquina pequena (20 px de largura, 38 de comprimento) encostada à esquerda, a
+  8 px da borda. Abaixo de 900 px as secções da home passam de 20 para 36 px de margem à esquerda (+16 px).
+- Onde há alguma coisa na faixa (o filme do hero, fotografias a toda a largura, o carrossel), ela «vai por baixo»:
+  encolhe um pouco, escurece e desvanece em 0,24 s, continua a andar, e volta a aparecer abaixo.
+- Prova (npm run test:maquina): 11 tamanhos (os 7 de sempre e 1274x620, 1280x640, 1440x700, 1366x600). Chumba se andar
+  de lado mais de 15 % do ecrã, se desaparecer sem ir por baixo de nada, se for por baixo sem nada por cima (no
+  computador só vale foto, vídeo ou cartão), se ficar a menos de 24 px (computador) ou 8 px (telemóvel) de uma borda,
+  ou se tapar texto ou botões.

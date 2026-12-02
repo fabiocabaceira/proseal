@@ -109,17 +109,19 @@ export function montarMaquina(): () => void {
     mq.style.width = `${w}px`;
     mq.style.height = `${h}px`;
     mq.style.transformOrigin = `${MQ_CX * p.k}px ${MQ_CY * p.k}px`;
-    wrap.classList.toggle('doc', p.modo === 'faixas' || calm);
+    wrap.classList.toggle('doc', calm);
     hostTop = host.getBoundingClientRect().top + scrollY;
     rasto?.escala(p.k);
   };
 
-  const place = (x: number, y: number, a: number, show: boolean) => {
+  const place = (x: number, y: number, a: number, show: boolean, under = false) => {
     if (!plano) return;
     const k = plano.k;
     const tf = `translate3d(${(x - MQ_CX * k).toFixed(1)}px,${(y - MQ_CY * k).toFixed(1)}px,0) rotate(${a.toFixed(4)}rad)`;
     if (tf !== lastTf) { mq.style.transform = tf; lastTf = tf; }
     if (show !== shown) { shown = show; cls('on', show); }
+    /* 2/12: under something in the lane, it fades and sinks as if it drove under it, and keeps going */
+    cls('sob', show && under);
   };
 
   const at = (p: Plano, i: number) => {
@@ -135,9 +137,7 @@ export function montarMaquina(): () => void {
   /* reduced motion: parked at the end of the route, in the document, still */
   const parkStill = (p: Plano) => {
     let i = p.n - 1;
-    if (p.modo === 'faixas') {
-      for (let j = p.n - 1; j > 0; j--) if (Math.abs(p.x[j] - p.W / 2) < DS) { i = j; break; }
-    }
+    while (i > 0 && p.sob[i]) i--;
     const q = at(p, i);
     place(q.x, q.y - hostTop, q.a, true);
   };
@@ -164,7 +164,7 @@ export function montarMaquina(): () => void {
     /* in a margin the machine rides with the page: it keeps its place on the screen as the page moves, so a wheel
        notch or a lagging frame never makes it bob up and back down. Only what is left over (a crossing, the drive out
        of one) is eased. Never past the target. */
-    if (p.modo === 'vias' && lastS !== null && S !== lastS) {
+    if (lastS !== null && S !== lastS) {
       let c = (S - lastS) / DS;
       const gap = alvo - s;
       if (Math.sign(c) === Math.sign(gap)) {
@@ -177,7 +177,7 @@ export function montarMaquina(): () => void {
     step = Math.max(-VMAX * dt, Math.min(VMAX * dt, step));
     let ns = s + step / DS;
 
-    if (p.modo === 'vias') {
+    {
       /* never under the bar or the dock: keep the pivot inside the free band of the screen */
       const ext = Math.max(MQ_CY, MQ_L - MQ_CY) * k + 6;
       const xNow = p.x[Math.max(0, Math.min(p.n - 1, Math.round(ns)))];
@@ -209,16 +209,10 @@ export function montarMaquina(): () => void {
     }
 
     const q = at(p, s);
-    const sy = p.modo === 'vias' ? q.y - S : q.y - hostTop;
+    const sy = q.y - S;
     const screenY = q.y - S;
     const ext = Math.max(MQ_CY, MQ_L - MQ_CY) * k;
     let show = q.x + ext > 0 && q.x - ext < p.W && screenY + ext > -40 && screenY - ext < vh + 40;
-    if (p.modo === 'faixas') {
-      /* in a band: only while the band is clear of the bar and of the dock bar at the bottom */
-      const half = (MQ_W / 2) * k + 4;
-      const floor = dock ? Math.min(vh, dock.top) : vh;
-      if (screenY - half < barH || screenY + half > floor) show = false;
-    }
 
     /* facing: turn round on the spot after a real reversal, where a full turn fits; otherwise reverse */
     const want = facing < 0 ? Math.PI : 0;
@@ -235,33 +229,27 @@ export function montarMaquina(): () => void {
 
     /* the page changed size and the new plan waits for the scroll to rest: out of sight until then */
     if (stale) show = false;
-    /* phones: never on the way down from one band to the next */
-    if (show && (!p.vista[Math.floor(s)] || !p.vista[Math.min(p.n - 1, Math.ceil(s))])) show = false;
-    /* 1/12 (Tomás: «não é para sair do ecrã»): it is only ever seen whole, inside the screen, below the top bar. Where
-       the route would take it past an edge (the page carries it up under the bar, or down past the bottom at the start)
-       it goes out of sight before it touches the edge, and never drives out through the side */
-    if (show) {
-      const [bx0, bx1, by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
-      if (bx0 < 1 || bx1 > p.W - 1 || by0 < barH + 2 || by1 > vh - 2) show = false;
-    }
     querVer = show ? querVer + 1 : 0;
     if (show && !shown && querVer < 2) show = false;
-    /* last guard: never shown while its turned box meets the dock, or, on phones, the bar */
-    if (show) {
+    /* 2/12: something in the lane (sob), or, which the lane should never allow, its box nearer an edge of the screen
+       than p.borda, under the bar or on the dock: it goes under, out of sight, and keeps driving */
+    let under = !!(p.sob[Math.floor(s)] || p.sob[Math.min(p.n - 1, Math.ceil(s))]);
+    if (show && !under) {
       const [bx0, bx1, by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
-      if (dock && bx1 > dock.left && bx0 < dock.right && by1 > dock.top && by0 < dock.bottom) show = false;
-      if (p.modo === 'faixas' && by0 < barH + 4) show = false;
+      if (bx0 < p.borda || bx1 > p.W - p.borda || by0 < Math.max(barH + 2, p.borda) || by1 > vh - p.borda) under = true;
+      if (dock && bx1 > dock.left && bx0 < dock.right && by1 > dock.top && by0 < dock.bottom) under = true;
     }
-    const wasShown = shown;
-    place(q.x, sy, q.a + flip, show);
+    const wasSeen = shown && !mq.classList.contains('sob');
+    place(q.x, sy, q.a + flip, show, under);
+    const seen = show && !under;
     if (rasto) {
       /* the prints the tracks left this frame, on the route between where it was and where it is now */
-      if (show && wasShown && moved) {
+      if (seen && wasSeen && moved) {
         const f = flip;
         const sa = s0, sb = s;
         rasto.andar((u) => { const r = at(p, sa + (sb - sa) * u); return { x: r.x, y: r.y - hostTop, a: r.a + f }; },
           moved, Math.sign(moved) * (Math.cos(flip) >= 0 ? 1 : -1));
-      } else if (!show) rasto.andar(() => ({ x: 0, y: 0, a: 0 }), 0, 0);
+      } else if (!seen) rasto.andar(() => ({ x: 0, y: 0, a: 0 }), 0, 0);
       rasto.seguir(hostTop - S, dock, q.x, q.y - hostTop);
     }
     const off = ((((treadDist / k) % MQ_PASSO) + MQ_PASSO) % MQ_PASSO).toFixed(2);
@@ -278,7 +266,7 @@ export function montarMaquina(): () => void {
     cls('re', vel > 20 && lastDir !== 0 && lastDir !== facing);
     if (vel < 4) { if (!quietSince) quietSince = t; } else quietSince = 0;
     cls('parada', !!quietSince && t - quietSince > 700);
-    if (peak > 280 && vel < 30 && t - trava > 900 && show) {
+    if (peak > 280 && vel < 30 && t - trava > 900 && seen) {
       trava = t;
       peak = 0;
       cls('trava', false);
@@ -371,6 +359,12 @@ export function montarMaquina(): () => void {
     velha: () => stale,
     modo: () => plano?.modo ?? null,
     plano: () => plano && { modo: plano.modo, k: plano.k, n: plano.n, keyS: plano.keyS, keyI: plano.keyI, cruise: plano.cruise,
+      /* where it goes under, as [from, to] in document px of the pivot */
+      sobRuns: Array.from(plano.sob).reduce((acc: number[][], v, i) => {
+        if (v && (!i || !plano!.sob[i - 1])) acc.push([Math.round(plano!.y[i]), Math.round(plano!.y[i])]);
+        if (v) acc[acc.length - 1][1] = Math.round(plano!.y[i]);
+        return acc;
+      }, []),
       xs: [...new Set(Array.from(plano.x, (v) => Math.round(v)))].slice(0, 40),
       /* the route's corners, for the proofs: [x, y] wherever the line changes direction, plus both ends */
       cantos: Array.from(plano.x).flatMap((x, i, xs) => {

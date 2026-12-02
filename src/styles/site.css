@@ -1668,3 +1668,30 @@ html.calm .ox-block{animation:none}
 @media (prefers-reduced-motion:reduce){
   .sv-b,.sv-arw,.sv-p,.sv-i::before{transition:none !important}
 }
+
+/* a calha da máquina (2/12, Tomás: «arranja espaço para ela passar de lado»): below 900 px the sections keep their
+   content 16 px further from the left edge (36 px instead of 20), so the machine (20 px wide, 8 px from the edge,
+   src/obra/rota.ts) drives down the left side with 8 px of air to the text. Home page only (the one with the .xh hero, where the
+   machine is). The hero and anything full-width stay as they are: there it drives under. */
+@media (max-width:899px){
+  main:has(> .xh) > section:not(.xh), body:has(main > .xh) footer.foot{padding-left:calc(var(--pad) + 16px)}
+}
+/* wide screens up to 1439 px: the gutter is only the 40 px padding, too narrow for the machine 24 px from the edge.
+   The right side gets 16 px more (56 px), the machine's lane there (22 px wide, 24 px from the edge, 10 px of air) */
+@media (min-width:1024px) and (max-width:1439px){
+  main:has(> .xh) > section:not(.xh), body:has(main > .xh) footer.foot{padding-right:calc(var(--pad) + 16px)}
+}
+
+/* 2/12 (Tomás: «esta secção não devia estar a ocupar tanto espaço»): the «Also built or refurbished» list made compact.
+   A tight single list on phones; on wide screens three columns (five names in two rows), 26 px names in ~60 px rows,
+   the number small beside each, thin dividers */
+.also{padding-top:32px;padding-bottom:48px}
+.also-k{padding-bottom:12px}
+.also li{gap:12px;padding:11px 0;font-size:18px;letter-spacing:-.015em;line-height:1.2;border-bottom-width:1px}
+.also li span{font-size:10.5px;letter-spacing:.14em}
+@media (min-width:900px){
+  .also{padding-top:64px;padding-bottom:72px}
+  .also-k{padding-bottom:14px}
+  .also ol{grid-template-columns:repeat(3,1fr);column-gap:40px}
+  .also li{gap:14px;padding:16px 0;font-size:26px;letter-spacing:-.025em}
+}
