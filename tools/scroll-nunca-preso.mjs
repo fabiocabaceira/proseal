@@ -12,7 +12,8 @@
         not move with the page (it moved less than half the step; a film that scales a little while it goes still moves with the page, a pinned stage
         does not move at all; tall strips rolling inside a small window, like the counters' digit reels, are not blocks: held on screen by CSS or by script).
    The machine's own layers (.obra-mq, .obra-rasto) are left out: they are not content. mailto:, tel:, WhatsApp and forms
-   are blocked; Chrome is always closed. */
+   are blocked; Chrome is always closed.
+     4. (1/12) a button of the hero is cut by the band below or covered, on arrival or after coming back up (see below). */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
@@ -128,9 +129,51 @@ try {
     console.log(`${motivos.length ? 'CHUMBA' : 'PASSA'} ${W}x${H}${motivos.length ? ' · ' + motivos.join(' · ') : ': nada preso, nenhuma secção com altura a mais'}`);
     await ctx.close();
   }
+
+  /* 4. (1/12, Tomás) the hero's buttons are never cut by the band below: on the first arrival and again after going down
+     past the hero and back up (the film then stays full-bleed). Every hero button that is shown must sit whole inside the
+     hero and the screen, at least 12 px above the hero's bottom edge, and be the thing on top at its middle (the next
+     section, or anything else, may not cover it). Checked also on short and landscape screens, where it used to fail. */
+  const ecras = opt('--hero', '375x667,390x844,430x932,844x390,932x430,768x1024,1024x600,1280x720,1280x800,1440x900,1920x1080').split(',').map((v) => v.split('x').map(Number));
+  for (const [W, H] of ecras) {
+    const phone = W <= 768;
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone, reducedMotion: 'no-preference' });
+    await ctx.addInitScript(() => { window.open = () => null; document.addEventListener('click', (e) => e.preventDefault(), true); });
+    const page = await ctx.newPage();
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.documentElement.classList.contains('titled'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1400);
+    const ver = (quando) => page.evaluate((quando) => {
+      const hero = document.querySelector('main > .xh');
+      if (!hero) return [];
+      const hb = hero.getBoundingClientRect().bottom;
+      const mal = [];
+      for (const a of hero.querySelectorAll('.xh-go a, .xh-end a')) {
+        const cs = getComputedStyle(a);
+        const grupo = getComputedStyle(a.parentElement);
+        if (cs.display === 'none' || grupo.display === 'none' || grupo.visibility === 'hidden' || parseFloat(grupo.opacity) < 0.5) continue;
+        const r = a.getBoundingClientRect();
+        if (r.width < 1) continue;
+        const nome = `«${a.textContent.trim()}» (${quando})`;
+        if (r.bottom > hb - 12 || r.bottom > innerHeight - 4 || r.top < 0) { mal.push(`${nome} cortado: fundo ${Math.round(r.bottom)}, hero acaba em ${Math.round(hb)}`); continue; }
+        const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (topo && !a.contains(topo) && !topo.closest('#dock, .dock')) mal.push(`${nome} tapado por ${topo.tagName.toLowerCase()}.${String(topo.className).split(' ')[0]}`);
+      }
+      return mal;
+    }, quando);
+    const mal = await ver('à chegada');
+    for (let y = 0; y <= H * 1.6; y += 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(16); }
+    for (let y = Math.round(H * 1.6); y >= 0; y -= 60) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(16); }
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(1300);
+    mal.push(...await ver('ao voltar acima'));
+    if (mal.length) falhou = true;
+    console.log(`${mal.length ? 'CHUMBA' : 'PASSA'} hero ${W}x${H}${mal.length ? ' · ' + mal.slice(0, 3).join(' · ') : ': botões do hero inteiros, à chegada e ao voltar'}`);
+    await ctx.close();
+  }
 } finally {
   await browser.close();
   stopServer();
 }
-console.log(falhou ? 'Há scroll preso: ver acima.' : 'Nenhuma animação prende o scroll.');
+console.log(falhou ? 'Há scroll preso ou botões do hero cortados: ver acima.' : 'Nenhuma animação prende o scroll, e os botões do hero nunca ficam cortados.');
 process.exit(falhou ? 1 : 0);

@@ -92,6 +92,7 @@ export default function Hero() {
             aria-label="Aerial views of the Rock of Gibraltar, the town and the bay, and the marina, then ProSeal projects: The Villas Beacon Point, Buena Vista Villa under construction and Beaulieu House, and back to the Rock"
           />
         </div>
+        <div className="xh-fade" aria-hidden="true" />
         <div className="xh-copy">
           <h1 className="xh-title">
             <span className="xh-a">Building the future,</span>{' '}

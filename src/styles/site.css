@@ -90,7 +90,7 @@ html.calm .bar-bg,html.calm .menu-painel,html.calm .menu-item,html.calm .nav-u{t
    the section to --p (linear) and --e (eased); the window, the background and the two halves of the title are drawn from them.
    29/11: nothing is pinned. The section is one screen tall and scrolls away like any other; the window opens while it
    goes (the progress is how far the hero has left the screen), so the page never stops under the finger. */
-main > .xh{--p:0;--e:0;--o:0;--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:100svh;padding:0;background:var(--deep)}
+main > .xh{--p:0;--e:0;--o:0;--go-room:clamp(28px,6svh,56px);--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:clamp(56px,9svh,110px);height:100svh;padding:0;background:var(--deep)}
 .xh-pin{position:relative;height:100svh;overflow:hidden;color:#fff}
 /* every layer that --p/--e change on each scroll frame is its own compositing layer and changes only opacity or transform,
    so scrolling through the hero (both ways) repaints nothing: on an iPhone a full-screen repaint per frame is the stutter */
@@ -108,14 +108,19 @@ main > .xh{--p:0;--e:0;--o:0;--w0:66vw;--h0:50svh;--run:90svh;--r0:18px;--melt:c
 .xh-win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,20,40,.11) 0,rgba(7,20,40,.21) 50%,rgba(7,20,40,0) 100%);opacity:calc(1 - var(--e));will-change:opacity}
 /* the end of the hero melts into the paper of the next section */
 .xh-pin::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:var(--melt);z-index:3;background:linear-gradient(0deg,var(--paper),rgba(246,243,238,0));opacity:var(--e);will-change:opacity;pointer-events:none}
+/* 1/12 (Tomás): no hard cut between the film and the band below. The last third of the hero fades into the band's own
+   navy (--ink-n) along an eased curve of many stops, so no edge of the fade can be seen; always on, in both states.
+   It sits over the film (z 2, after the window) and under the title, the meta line and the buttons. */
+.xh-fade{position:absolute;left:0;right:0;bottom:-1px;height:clamp(180px,34%,420px);z-index:2;pointer-events:none;
+  background:linear-gradient(0deg,#0b1626 0%,rgba(11,22,38,.987) 8.1%,rgba(11,22,38,.951) 15.5%,rgba(11,22,38,.896) 22.5%,rgba(11,22,38,.825) 29%,rgba(11,22,38,.741) 35.3%,rgba(11,22,38,.648) 41.2%,rgba(11,22,38,.55) 47.1%,rgba(11,22,38,.45) 52.9%,rgba(11,22,38,.352) 58.8%,rgba(11,22,38,.259) 64.7%,rgba(11,22,38,.175) 71%,rgba(11,22,38,.104) 77.5%,rgba(11,22,38,.049) 84.5%,rgba(11,22,38,.013) 91.9%,rgba(11,22,38,0) 100%)}
 .xh-copy{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;padding:0 var(--pad);pointer-events:none;transition:opacity 1s var(--ease) .35s,transform 1.3s var(--ease) .35s}
 .xh-title{font-size:clamp(33px,9vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:400;text-shadow:0 2px 30px rgba(7,20,40,.4)}
 .xh-title > *{display:block;white-space:nowrap;will-change:translate,opacity}
 .xh-a{translate:calc(var(--p) * -62vw) 0}
 .xh-b{translate:calc(var(--p) * 62vw) 0}
 .xh-title > *,.xh-meta > *{opacity:calc(1 - var(--p) * 1.7)}
-.xh-meta{position:absolute;z-index:3;left:50%;top:calc(50% + var(--h0) / 2 + 14px);width:max(var(--w0),300px);translate:-50% 0;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity 1s var(--ease) .55s}
-.xh-go{position:absolute;z-index:4;left:0;right:0;top:calc(50% + var(--h0) / 2 + 48px);display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad);transition:opacity .45s var(--ease) .1s,transform .6s var(--ease)}
+.xh-meta{position:absolute;z-index:3;left:50%;top:min(calc(50% + var(--h0) / 2 + 14px),calc(100% - var(--go-room) - 46px - 34px));width:max(var(--w0),300px);translate:-50% 0;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity 1s var(--ease) .55s}
+.xh-go{position:absolute;z-index:4;left:0;right:0;top:min(calc(50% + var(--h0) / 2 + 48px),calc(100% - var(--go-room) - 46px));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad);transition:opacity .45s var(--ease) .1s,transform .6s var(--ease)}
 .xh.run .xh-go{opacity:0;transform:translateY(10px);pointer-events:none;transition-delay:0s}
 .xh-end{position:absolute;z-index:4;left:max(var(--pad),calc((100% - var(--max)) / 2));right:var(--pad);bottom:calc(var(--melt) + 20px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .8s}
 .xh-end span{font-size:clamp(22px,5.6vw,34px);line-height:1.12;letter-spacing:-.035em;max-width:15em;text-shadow:0 2px 24px rgba(7,20,40,.55)}
