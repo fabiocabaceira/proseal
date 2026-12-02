@@ -820,7 +820,8 @@ main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;backgro
   .trust-mark{width:124px}
   .trust-list{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tw > a,.tw > div{min-height:168px;gap:16px}
-  .tw-name{font-size:19px}
+  /* grows to 19px with the cells: at 19px from 900px, HEALY HOUSE and BEACON POINT ran past the edge of their cell until ~1030px */
+  .tw-name{font-size:clamp(16px,2.25vw - 4.3px,19px)}
   .tw-kind{font-size:10px}
 }
 @media (min-width:1500px){ .tw > a,.tw > div{min-height:190px} .tw-name{font-size:22px} }
