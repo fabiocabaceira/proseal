@@ -235,11 +235,14 @@ export function montarMaquina(): () => void {
 
     /* the page changed size and the new plan waits for the scroll to rest: out of sight until then */
     if (stale) show = false;
-    /* wide screens: mostly under the top bar counts as out of sight (at the end of a straight stretch the machine may
-       leave under the bar and be brought back down in one step: it must not flash there) */
-    if (show && p.modo === 'vias') {
-      const [, , by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
-      if (by1 - Math.max(by0, barH) < (by1 - by0) * 0.5) show = false;
+    /* phones: never on the way down from one band to the next */
+    if (show && (!p.vista[Math.floor(s)] || !p.vista[Math.min(p.n - 1, Math.ceil(s))])) show = false;
+    /* 1/12 (Tomás: «não é para sair do ecrã»): it is only ever seen whole, inside the screen, below the top bar. Where
+       the route would take it past an edge (the page carries it up under the bar, or down past the bottom at the start)
+       it goes out of sight before it touches the edge, and never drives out through the side */
+    if (show) {
+      const [bx0, bx1, by0, by1] = caixaRodada(q.x, screenY, q.a + flip, k);
+      if (bx0 < 1 || bx1 > p.W - 1 || by0 < barH + 2 || by1 > vh - 2) show = false;
     }
     querVer = show ? querVer + 1 : 0;
     if (show && !shown && querVer < 2) show = false;
@@ -368,7 +371,13 @@ export function montarMaquina(): () => void {
     velha: () => stale,
     modo: () => plano?.modo ?? null,
     plano: () => plano && { modo: plano.modo, k: plano.k, n: plano.n, keyS: plano.keyS, keyI: plano.keyI, cruise: plano.cruise,
-      xs: [...new Set(Array.from(plano.x, (v) => Math.round(v)))].slice(0, 40) },
+      xs: [...new Set(Array.from(plano.x, (v) => Math.round(v)))].slice(0, 40),
+      /* the route's corners, for the proofs: [x, y] wherever the line changes direction, plus both ends */
+      cantos: Array.from(plano.x).flatMap((x, i, xs) => {
+        if (i === 0 || i === xs.length - 1) return [[Math.round(x), Math.round(plano!.y[i])]];
+        const a = Math.abs(xs[i] - xs[i - 1]) > 0.2, b = Math.abs(xs[i + 1] - xs[i]) > 0.2;
+        return a !== b ? [[Math.round(x), Math.round(plano!.y[i])]] : [];
+      }) },
   };
 
   const stopTitled = onTitled(() => {

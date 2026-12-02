@@ -6,8 +6,10 @@
    section boundary where it can, keep the side inside a section, and leave the screen only when neither margin is free.
 
    Phones ("faixas"): there is no margin, so the machine lives in the bands between sections. As a band comes up the
-   screen the machine drives across it, from one edge of the screen to the other, and the next band takes it back the
-   other way. Between bands it is off screen, so it never sits over text, a photograph, a button or a form.
+   screen the machine drives across it, from one side to the other, and the next band takes it back the other way.
+   Since 1/12 (Tomás: «não é para sair do ecrã») it never drives out through the side of the screen: it turns back a
+   little inside each edge, and goes from one band to the next down that edge out of sight (those samples are marked
+   not to be shown), so it never sits over text, a photograph, a button or a form, and is never seen cut by an edge.
 
    The route is a polyline with rounded corners, sampled every DS px into a table of (x, y, heading). Scroll maps to a
    position along it through a few keys: in a margin the machine keeps level with a cruise line on the screen, and each
@@ -29,6 +31,8 @@ export interface Plano {
   a: Float32Array;
   /** a full turn fits around this sample */
   turn: Uint8Array;
+  /** the machine may be seen at this sample (phones: 0 on the way down from one band to the next) */
+  vista: Uint8Array;
   n: number;
   /** scroll position -> sample index, piecewise linear, both increasing */
   keyS: number[];
@@ -43,6 +47,11 @@ export interface Plano {
 export const DS = 2;
 const FOLGA_VIAS = 8;
 const FOLGA_FAIXAS = 7;
+/** the machine is never seen closer than this to the left or right edge of the screen */
+export const BORDA = 8;
+/** 1/12 (Tomás: «tem de ser ligeiramente maior»): about 19 % larger than the 29/11 machine */
+const K_VIAS = 1.25;
+const K_FAIXAS: [number, number, number] = [0.76, 0.92, 440]; // min, max, width per unit
 
 interface Ponto {
   x: number;
@@ -171,7 +180,7 @@ export function planear(raiz: Element, vh: number): Plano | null {
   const margem = Math.min(mL, mR);
   const vias = margem - 2 * FOLGA_VIAS >= MQ_W * 0.52;
   const modo: Modo = vias ? 'vias' : 'faixas';
-  const k = vias ? Math.min(1.05, (margem - 2 * FOLGA_VIAS) / MQ_W) : Math.min(0.78, Math.max(0.64, W / 520));
+  const k = vias ? Math.min(K_VIAS, (margem - 2 * FOLGA_VIAS) / MQ_W) : Math.min(K_FAIXAS[1], Math.max(K_FAIXAS[0], W / K_FAIXAS[2]));
   const folga = vias ? FOLGA_VIAS : FOLGA_FAIXAS;
   const g = new Grelha(obs, W, H, folga);
   const hw = (MQ_W / 2) * k;
@@ -316,21 +325,47 @@ export function planear(raiz: Element, vh: number): Plano | null {
     });
     pts.push({ x: xs[seq[seq.length - 1]], y: y1 });
     raio.push(0);
+    /* phones: in each band from a little inside one edge to a little inside the other, then down that edge (out of
+       sight) to the next band, which goes back the other way */
+    const R = Math.hypot(Math.max(MQ_CX, MQ_W - MQ_CX), Math.max(MQ_CY, MQ_L - MQ_CY)) * k;
+    const xE = R + BORDA;
+    const xD = W - R - BORDA;
     if (!vias) {
-      /* on phones the route starts at the left edge of the first band and ends past the last one */
-      pts[0] = { x: xs[2], y: y0 };
+      pts.length = 0;
+      raio.length = 0;
+      faixas.forEach((f, j) => {
+        const [a, b] = j % 2 ? [xD, xE] : [xE, xD];
+        pts.push({ x: a, y: f.c }, { x: b, y: f.c });
+        raio.push(0, 0);
+      });
     }
     const t = tracar(pts, raio);
+    const PAD = 6;
+    const vista = new Uint8Array(t.n);
+    if (vias) vista.fill(1);
+    else faixas.forEach((_, j) => {
+      for (let i = Math.ceil((t.ini[2 * j] + PAD) / DS); i <= Math.floor((t.ini[2 * j + 1] - PAD) / DS) && i < t.n; i++) vista[i] = 1;
+    });
 
     /* check every sample with the turned box, facing along the route and facing back (it reverses when the visitor
        scrolls up where there is no room to turn, and the pivot is not in the middle of the box) */
     let bad = -1;
     for (let i = 0; i < t.n && bad < 0; i += 2) {
+      if (!vista[i]) continue;
       for (const a of [t.a[i], t.a[i] + Math.PI]) {
         const [bx0, bx1, by0, by1] = caixaRodada(t.x[i], t.y[i], a, k);
         if (bx1 < 0 || bx0 > W) continue;
         if (!g.livre(bx0, bx1, by0, by1)) { bad = i; break; }
       }
+    }
+    if (bad >= 0 && !vias) {
+      /* phones: drop the band where it failed */
+      const yb = t.y[bad];
+      let best = 0;
+      faixas.forEach((f, q) => { if (Math.abs(f.c - yb) < Math.abs(faixas[best].c - yb)) best = q; });
+      faixas.splice(best, 1);
+      if (!faixas.length) return null;
+      continue;
     }
     if (bad >= 0) {
       /* strike out the crossing nearest to the failure, or give up on the margins near it */
@@ -365,56 +400,37 @@ export function planear(raiz: Element, vh: number): Plano | null {
       }
       add(y1 - cruise, t.L);
     } else {
-      /* phones: the machine is in each band for as long as the band is in sight. It drives in from the edge while the
-         band is still under the contact bar at the bottom (out of sight), stands whole at that edge as the band comes
-         up, crosses as the band rises, reaches the other edge as the band goes under the top bar, and drives out of
-         sight there. So it is never seen cut by the edge of the screen, except where two bands share the screen. */
+      /* phones: the machine is in each band for as long as the band is in sight. It waits a little inside one edge
+         while the band is still under the contact bar at the bottom (out of sight), crosses as the band rises, and
+         stops a little inside the other edge as the band goes under the top bar. Then it goes down that edge, out of
+         sight, to the next band. Where two bands share the screen it stays in the first until half way between them
+         and then shows in the next one: it is never seen leaving or coming back through the side of the screen. */
       const half = (MQ_W / 2) * k + 4;
       const dockEl = document.getElementById('dock');
       const floor = vh - (dockEl ? dockEl.offsetHeight + 6 : 0);
-      const tras = MQ_CY * k + 6;
-      const frente = (MQ_L - MQ_CY) * k + 6;
-      const ENTRA = Math.max(24, Math.round(vh * 0.05));
-      const jan = cruz.map((cz) => {
-        const a = seq[cz.j], b = seq[cz.j + 1];
-        const x0 = xs[a];
-        const dir = Math.sign(xs[b] - x0);
-        const L0 = t.ini[cz.i], L1 = t.ini[cz.i + 1];
-        const xIn = dir > 0 ? tras : W - tras;
-        const xOut = dir > 0 ? W - frente : frente;
-        return { L0, L1, lIn: L0 + Math.abs(xIn - x0), lOut: L0 + Math.abs(xOut - x0), sIn: cz.c - (floor - half), sOut: cz.c - (bar + half), entra: ENTRA, sai: ENTRA };
-      });
-      /* two bands on the screen at once: the machine stays in the first until half way between them, then changes
-         band within a few pixels of scroll, so it never comes to rest half in and half out of the screen */
-      for (let q = 1; q < jan.length; q++) {
-        const A = jan[q - 1], Bj = jan[q];
-        if (A.sOut + A.sai > Bj.sIn - Bj.entra) {
-          const mid = (A.sOut + Bj.sIn) / 2;
-          A.sOut = Math.min(A.sOut, mid - 3);
-          Bj.sIn = Math.max(Bj.sIn, mid + 3);
-          A.sai = 1;
-          Bj.entra = 1;
-        }
-      }
+      const jan = faixas.map((f, j) => ({ lIn: t.ini[2 * j] + PAD, lOut: t.ini[2 * j + 1] - PAD, sIn: f.c - (floor - half), sOut: f.c - (bar + half) }));
       for (const w of jan) {
         if (w.sOut - w.sIn < vh * 0.12) { const m = (w.sIn + w.sOut) / 2; w.sIn = m - vh * 0.06; w.sOut = m + vh * 0.06; }
       }
-      if (jan.length) add(jan[0].sIn - jan[0].entra - 1, 0);
+      for (let q = 1; q < jan.length; q++) {
+        const A = jan[q - 1], Bj = jan[q];
+        if (A.sOut > Bj.sIn - 2) {
+          const mid = (A.sOut + Bj.sIn) / 2;
+          A.sOut = Math.min(A.sOut, mid - 1);
+          Bj.sIn = Math.max(Bj.sIn, mid + 1);
+        }
+      }
       for (const w of jan) {
-        add(w.sIn - w.entra, w.L0);
         add(w.sIn, w.lIn);
         add(w.sOut, w.lOut);
-        add(w.sOut + w.sai, w.L1);
       }
-      add((keyS[keyS.length - 1] ?? 0) + 1, t.L);
     }
 
     /* where a full turn fits */
-    const R = Math.hypot(Math.max(MQ_CX, MQ_W - MQ_CX), Math.max(MQ_CY, MQ_L - MQ_CY)) * k;
     const turn = new Uint8Array(t.n);
-    for (let i = 0; i < t.n; i++) turn[i] = g.livre(t.x[i] - R, t.x[i] + R, t.y[i] - R, t.y[i] + R) ? 1 : 0;
+    for (let i = 0; i < t.n; i++) turn[i] = vista[i] && t.x[i] - R >= BORDA && t.x[i] + R <= W - BORDA && g.livre(t.x[i] - R, t.x[i] + R, t.y[i] - R, t.y[i] + R) ? 1 : 0;
 
-    return { modo, k, x: t.x, y: t.y, a: t.a, turn, n: t.n, keyS, keyI, cruise, W, H, vh };
+    return { modo, k, x: t.x, y: t.y, a: t.a, turn, vista, n: t.n, keyS, keyI, cruise, W, H, vh };
   }
   return null;
 }

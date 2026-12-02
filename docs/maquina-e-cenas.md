@@ -14,6 +14,12 @@ com o scroll, como o barco D60 no site da De Antonio. Zero créditos de IA.
   do formulário no fim.
 - **No telemóvel e no tablet** não há margens: atravessa só as faixas entre secções, de uma borda à outra, e
   desaparece quando não há espaço.
+- **Nunca sai do ecrã (1/12, pedido do Tomás):** «muitas vezes sai para fora do ecrã e na secção a seguir volta pelo
+  lado». Agora só se vê inteira, dentro do ecrã e abaixo da barra de cima. No telemóvel vira um pouco antes de cada
+  borda e passa à faixa seguinte por essa borda, sem se ver; quando a página a levaria para fora (para baixo da barra,
+  ou para baixo do ecrã no início), desaparece antes de tocar na borda e volta a aparecer com um fade curto, no sítio.
+  A prova (`test:maquina`) chumba se alguma vez for vista cortada por qualquer borda (esquerda, direita, cima, baixo).
+- **Tamanho (1/12):** cerca de 19 % maior: até 1,25 no computador (limitada pela margem livre) e 0,76 a 0,92 no telemóvel.
 - **Desenho v3 (29/11, pedido do Tomás):** uma mini-escavadora de lagartas a sério, vista de cima: lagartas com
   sapatas e pontas redondas na roda motriz e na roda guia, roletes, lâmina à frente, casa com o contrapeso redondo
   atrás (com o filete azul da marca), capô com grelhas e escape, cabine com vidro fumado e reflexo, braço em três
@@ -101,7 +107,8 @@ nítido.
 ## Nenhuma animação prende o scroll (29/11, pedido do Tomás)
 
 Nada de secções presas (sticky) nem de altura a mais só para gastar scroll. O hero tem um ecrã de altura e a janela
-abre enquanto ele sai do ecrã (completa a 60 %); a cena «How we work» corre com o desenho, sem prender.
+abre enquanto ele sai do ecrã (completa a 60 %); só na primeira chegada: depois de o hero sair uma vez, ao voltar
+acima o filme passa no hero inteiro, sem fechar outra vez na janela (1/12, pedido do Tomás); a cena «How we work» corre com o desenho, sem prender.
 
 ```
 npm run test:scroll

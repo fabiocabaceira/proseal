@@ -25,7 +25,11 @@
 
    Honesty (29/11, verifier): the proof was fed planted content on purpose (text, an image, a painted box, a
    half-transparent button, a box with url(), text in ::before, an outline, and the machine moved onto a title) and
-   failed every time; something at opacity 0 does not count, because nobody sees it. */
+   failed every time; something at opacity 0 does not count, because nobody sees it.
+
+   Inside the screen (1/12, Tomás: «não é para sair do ecrã»): at every sample and every frame of the gestures, a
+   machine that is seen at all must be seen whole: its box may not cross any edge of the screen (left, right, top or
+   bottom) by more than half a pixel. Before 1/12 it drove out through the side on phones and came back in the next band. */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -114,7 +118,9 @@ const sample = () => {
     if (w > 0.5 && h > 0.5) hits.push({ quem: o.quem, tipo: o.tipo, txt: o.txt, w: +w.toFixed(1), h: +h.toFixed(1) });
   }
   const cortada = r.left < -0.5 || r.right > vw + 0.5;
-  return { vis: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada, rasto };
+  /* 1/12 (Tomás: «não é para sair do ecrã»): seen at all, it must be seen whole, inside the screen */
+  const fora = cortada || r.top < -0.5 || r.bottom > vh + 0.5;
+  return { vis: true, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, hits, y: scrollY, larga, cortada, fora, rasto };
 };
 
 /* runs in the page during a gesture: every frame, the machine's place and scroll; every second frame, the full check */
@@ -140,6 +146,11 @@ const gravar = () => {
     const on = !!mq && mq.classList.contains('on');
     const r = mq?.querySelector('svg')?.getBoundingClientRect();
     const f = { t, y: scrollY, on, x: r ? (r.left + r.right) / 2 : 0, cy: r ? (r.top + r.bottom) / 2 : 0 };
+    if (on && r) {
+      const vw = document.documentElement.clientWidth, vh = innerHeight;
+      const dentro = r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
+      if (dentro && (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5)) f.fora = [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)];
+    }
     if (on && (k++ & 1) === 0) {
       const vw = document.documentElement.clientWidth, vh = innerHeight;
       const box = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(vw, r.right), b: Math.min(vh, r.bottom) };
@@ -192,7 +203,7 @@ try {
     const settle = async () => { await frames(2); await page.waitForFunction(() => window.__maquina?.parada(), null, { timeout: 4000 }).catch(() => {}); };
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 
-    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], saltos: [], tremer: [], redimensionar: [], rastoVisto: 0, rastoFalhas: [], rastoLonge: 0, rastoFica: null };
+    const out = { largura: W, altura: H, modo, amostras: 0, visiveis: 0, lados: new Set(), falhas: [], larga: 0, cortadaParada: [], fora: [], saltos: [], tremer: [], redimensionar: [], rastoVisto: 0, rastoFalhas: [], rastoLonge: 0, rastoFica: null };
     const rastoConta = (ra, etiqueta, y) => {
       if (!ra || !ra.n) return;
       out.rastoVisto++;
@@ -209,6 +220,7 @@ try {
       out.lados.add(s.cx < W / 2 ? 'esquerda' : 'direita');
       if (s.hits.length) out.falhas.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)], tapa: s.hits.slice(0, 3) });
       if (parada && s.cortada) out.cortadaParada.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)] });
+      if (s.fora) out.fora.push({ etiqueta, scrollY: s.y, maquina: [Math.round(s.cx), Math.round(s.cy)] });
     };
 
     /* 1. down, in small steps: two frames in (the machine still moving) and, every sixth step, at rest */
@@ -252,6 +264,7 @@ try {
       out.falhas.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(f.y), maquina: [Math.round(f.x), Math.round(f.cy)], tapa: f.hits.slice(0, 3),
         vizinhos: fr.slice(Math.max(0, i - 3), i + 3).map((g) => `${Math.round(g.y)}${g.on ? '' : ' fora'}@${Math.round(g.x)},${Math.round(g.cy)}`) });
     });
+    fr.forEach((f, i) => { if (f.fora) out.fora.push({ etiqueta: `gesto, fotograma ${i}`, scrollY: Math.round(f.y), maquina: f.fora }); });
     fr.forEach((f, i) => { if (f.rn) rastoConta({ n: f.rn, hits: f.rhits, longe: f.rlonge }, `gesto, fotograma ${i}`, f.y); });
     /* the trail fades: 2.4 s after the last gesture nothing of it is left on screen */
     await page.waitForTimeout(1800);
@@ -306,6 +319,7 @@ try {
     if (modo === 'vias' && lados.length < 2) motivos.push('nunca trocou de lado');
     if (out.larga) motivos.push(`página mais larga do que o ecrã em ${out.larga} amostras`);
     if (out.cortadaParada.length) motivos.push(`parada cortada pela borda do ecrã em ${out.cortadaParada.length} amostras`);
+    if (out.fora.length) motivos.push(`vista a sair do ecrã (cortada por uma borda) em ${out.fora.length} amostras`);
     if (out.saltos.length) motivos.push(`${out.saltos.length} saltos num só fotograma`);
     if (out.tremer.length) motivos.push(`a tremer em ${out.tremer.length} fotogramas`);
     if (out.redimensionar.length) motivos.push(`${out.redimensionar.length} amostras a tapar ao redimensionar`);
@@ -322,6 +336,7 @@ try {
     for (const f of out.falhas.slice(0, 4)) console.log(`   scroll ${f.scrollY} (${f.etiqueta}), máquina em ${f.maquina}: ${f.tapa.map((h) => typeof h === 'string' ? h : `${h.tipo} ${h.quem}${h.txt ? ` «${h.txt}»` : ''} ${h.w}x${h.h}`).join('; ')}`);
     for (const f of out.rastoFalhas.slice(0, 4)) console.log(`   rasto: scroll ${f.scrollY} (${f.etiqueta}): ${f.tapa.join('; ')}`);
     for (const f of out.cortadaParada.slice(0, 3)) console.log(`   parada cortada: scroll ${f.scrollY}, máquina em ${f.maquina}`);
+    for (const f of out.fora.slice(0, 3)) console.log(`   fora do ecrã: scroll ${f.scrollY} (${f.etiqueta}), máquina em ${f.maquina}`);
     for (const f of out.saltos.slice(0, 3)) console.log(`   salto: scroll ${f.scrollY}, ${f.ecra} px no ecrã e ${f.pagina} px na página em ${f.ms} ms`);
     for (const f of out.tremer.slice(0, 3)) console.log(`   tremer: scroll ${f.scrollY}, ${f.pernas.join(' / ')} px`);
     for (const f of out.redimensionar.slice(0, 3)) console.log(`   redimensionar (${f.quando}, ${f.largura}): ${JSON.stringify(f.tapa)}`);
