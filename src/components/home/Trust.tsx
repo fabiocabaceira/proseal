@@ -14,7 +14,7 @@ interface Client {
 const CLIENTS = [
   { id: 'turicum', main: 'Turicum', post: 'Private Bank', kind: 'Commercial', href: 'works.html#turicum-private-bank' },
   { id: 'gibmed', main: 'GibMed', post: 'Clinic ICC', kind: 'Healthcare', href: 'works.html#gibmed-clinic-icc' },
-  { id: 'lancashire', main: 'Lancashire', post: 'House', kind: 'Luxury residence', href: 'works.html#lancashire-house' },
+  { id: 'lancashire', main: 'Lancashire', post: 'House', kind: 'Luxury residential house', href: 'works.html#lancashire-house' },
   { id: 'buena-vista', main: 'Buena Vista', post: 'Villa', kind: 'Luxury residential villa', href: 'works.html#buena-vista-villa' },
   { id: 'healy', main: 'Healy House', kind: 'Luxury private residence', href: 'works.html#healy-house' },
   { id: 'beacon', pre: 'The Villas', main: 'Beacon Point', kind: 'Residential development', href: 'works.html#beacon-point' },

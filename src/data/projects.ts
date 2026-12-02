@@ -146,7 +146,7 @@ export const PROJECTS: readonly Project[] = [
   {
     slug: 'lancashire-house',
     name: 'Lancashire House',
-    kind: 'Luxury residence',
+    kind: 'Luxury residential house',
     place: 'Gibraltar',
     status: 'Current project',
     text: [
@@ -154,7 +154,7 @@ export const PROJECTS: readonly Project[] = [
       'The project combines extensive work on an established high-end home with new-build construction on the same site.',
     ],
     facts: [
-      { icon: 'house', label: 'Type', value: 'Luxury residence' },
+      { icon: 'house', label: 'Type', value: 'Luxury residential house' },
       { icon: 'pin', label: 'Location', value: 'South District' },
       { icon: 'crane', label: 'Status', value: 'New residence under construction' },
       { icon: 'tools', label: 'Our work', value: 'Alterations and new build' },

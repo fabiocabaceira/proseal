@@ -773,7 +773,7 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
 .foot,.cta,.pj-wait{background:var(--ink-n)}
 .pj-k,.also-k{border-bottom-color:var(--ink)}
 
-/* selected commissions and institutional clients: names set in type on the dark band under the hero, in a hairline grid */
+/* our clients and project portfolio (Ricardo, 1/12): names set in type on the dark band under the hero, in a hairline grid */
 main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;background:var(--ink-n);color:var(--cr)}
 .trust-head{display:flex;flex-direction:column;min-width:0}
 .trust-k{display:flex;align-items:center;gap:14px;font-size:10.5px;line-height:1.4;letter-spacing:.24em;text-transform:uppercase;color:rgba(243,239,231,.6)}
