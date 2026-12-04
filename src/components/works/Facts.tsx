@@ -8,8 +8,8 @@ export function FactSheet({ facts, name }: { readonly facts: readonly Fact[]; re
     <dl className="pj-sheet" aria-label={`${name}: key facts`}>
       {facts.map((f) => (
         <div key={f.label}>
-          <span className="pj-ico"><Icon name={f.icon} /></span>
-          <dt>{f.label}</dt>
+          {/* the icon sits inside the <dt> so the list holds only dt/dd pairs; the <dt> itself steps out of the grid (display: contents) */}
+          <dt><span className="pj-ico"><Icon name={f.icon} /></span><span className="pj-dt">{f.label}</span></dt>
           <dd>{f.value}</dd>
         </div>
       ))}

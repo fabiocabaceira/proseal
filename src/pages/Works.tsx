@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import Gallery, { PhotosToFollow } from '../components/works/Gallery';
 import { pad2 } from '../components/home/ring';
 import { FactSheet, FeatureChips, ReadMore } from '../components/works/Facts';
-import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, PROJECTS, SITE_PHOTOS } from '../data/projects';
+import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, MORE_WORK, PROJECTS, SITE_PHOTOS } from '../data/projects';
 
 export default function WorksPage(): JSX.Element {
   return (
@@ -87,6 +87,27 @@ export default function WorksPage(): JSX.Element {
             <Gallery photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2)} · Works carried out`, name: 'Gun Wharf' }} />
           </div>
         </article>
+        {/* more of our work: named projects from Ricardo's photo folders, text limited to what the photographs show */}
+        {MORE_WORK.map((set, i) => (
+          <article className="pj has-cover" id={set.id} key={set.id}>
+            <div className="pj-copy">
+              <p className="pj-n">
+                <span>{pad2(PROJECTS.length + 3 + i)}</span>
+                Built by ProSeal
+              </p>
+              <h3 className="pj-name">{set.title}</h3>
+              <p className="pj-p">{set.text}</p>
+              {set.features && (
+                <ReadMore>
+                  <FeatureChips features={set.features} name={set.title} />
+                </ReadMore>
+              )}
+            </div>
+            <div className="pj-media">
+              <Gallery photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 3 + i)} · Built by ProSeal`, name: set.title }} />
+            </div>
+          </article>
+        ))}
       </section>
 
       <section className="pj-group" id="site-photography" aria-labelledby="from-sites">

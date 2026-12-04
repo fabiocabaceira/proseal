@@ -15,10 +15,10 @@ interface Print {
 const PRINTS = [
   { slug: 'gunwharf-arch', alt: 'Stone arch and repainted iron roof trusses at Gun Wharf', place: 'Gun Wharf', caption: 'The iron roof, restored', work: 'Restoration', where: 'HM Naval Base', href: 'works.html#gun-wharf' },
   { slug: 'lgfs-a', alt: 'New light-gauge steel framing standing inside the Gun Wharf building', place: 'Gun Wharf', caption: 'New light-gauge steel framing', work: 'Steel framing', where: 'HM Naval Base', href: 'works.html#gun-wharf' },
-  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'New-build housing', caption: 'Beneath the Rock', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#new-build-housing' },
+  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'Buena Vista Villas', caption: 'Beneath the Rock', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
   { slug: 'slates', alt: 'A roofer laying slate around roof windows already in place, with the bay behind', place: 'Roofing', caption: 'Slate laid by hand', work: 'Roofing', where: 'Gibraltar', href: 'works.html#roofing' },
-  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'New-build housing', caption: 'The site from above', work: 'New build', where: 'Gibraltar', href: 'works.html#new-build-housing' },
-  { slug: 'frame-1', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof', place: 'New-build housing', caption: 'Timber frames going up', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#new-build-housing' },
+  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'Buena Vista Villas', caption: 'The site from above', work: 'New build', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
+  { slug: 'frame-1', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof', place: 'Buena Vista Villas', caption: 'Timber frames going up', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
 ] as const satisfies readonly Print[];
 
 const COUNT = PRINTS.length;

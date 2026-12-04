@@ -181,7 +181,21 @@ export const PROJECTS: readonly Project[] = [
       { icon: 'bricks', text: 'Major alterations to the existing house' },
       { icon: 'newhouse', text: 'New luxury residence within the grounds' },
     ],
-    photos: [],
+    /* Ricardo, «Photos for website 3», 3/12/2026: site photographs, then two computer-generated views of the design */
+    photos: [
+      { img: 'projects/lancashire-house/blockwork-bay', caption: 'On site · new block walls above the bay', alt: 'New concrete block walls rising on the site, with steel bars standing up and the bay and the coast beyond' },
+      { img: 'projects/lancashire-house/slab-bay', caption: 'On site · a new concrete floor, looking out to the bay', alt: 'A new concrete slab overhead and scaffolding at the edge, with workers and the bay beyond' },
+      { img: 'projects/lancashire-house/rebar-crew', caption: 'On site · fixing steel for the foundations', alt: 'Workers in hard hats fixing steel reinforcement in timber formwork, with the existing walls behind' },
+      { img: 'projects/lancashire-house/rebar-formwork', caption: 'On site · steel and formwork ready for concrete', alt: 'Steel reinforcement in yellow formwork seen from above, ready for the concrete' },
+      { img: 'projects/lancashire-house/courtyard', caption: 'On site · the works under scaffolding', alt: 'The house under scaffolding, with workers in the courtyard and palms beside it' },
+      { img: 'projects/lancashire-house/scaffold', caption: 'On site · scaffolding along the house', alt: 'Scaffolding with red netting along the side of the house, above new concrete steps' },
+      { img: 'projects/lancashire-house/steel-frame', caption: 'On site · light-gauge steel framing', alt: 'Light-gauge steel wall frames standing on the site, with steel sections stacked in front' },
+      { img: 'projects/lancashire-house/first-fix', caption: 'Inside · walls and pipework before the finishes', alt: 'A room with block walls, new pipework and a concealed toilet frame fixed to the wall' },
+      { img: 'projects/lancashire-house/services', caption: 'Inside · services in the ceiling', alt: 'A bare room with ducts, pipes and cables run across the ceiling' },
+      { img: 'projects/lancashire-house/render-1', caption: 'The design · computer-generated view', alt: 'Computer-generated view of the house from above, with a green roof, a pool and terraced gardens' },
+      { img: 'projects/lancashire-house/render-2', caption: 'The design · computer-generated view', alt: 'Computer-generated view of the house and its pools from a neighbouring property' },
+    ],
+    credit: 'The last two images are computer-generated views of the design; the rest are photographs from the site.',
   },
   {
     slug: 'gibmed-clinic-icc',
@@ -282,23 +296,6 @@ export interface PhotoSet {
 
 export const SITE_PHOTOS: readonly PhotoSet[] = [
   {
-    id: 'new-build-housing',
-    title: 'New-build housing',
-    text: 'These timber-frame houses rise from the slab inside scaffolding, with every stage of construction visible along one street.',
-    features: [
-      { icon: 'frame', text: 'Timber-frame construction' },
-      { icon: 'layers', text: 'Every stage on one street' },
-    ],
-    photos: [
-      { img: 'site-view', caption: 'The site from above', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind' },
-      { img: 'rock', caption: 'Beneath the Rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind' },
-      { img: 'terrace', caption: 'One street, every stage', alt: 'A row of new houses at different stages of construction along the same street' },
-      { img: 'frame-1', caption: 'Timber frames going up', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof' },
-      { img: 'frame-2', caption: 'Materials lifted to the roof', alt: 'A lorry-mounted crane lifting materials to a roof as it is boarded' },
-      { img: 'frame-3', caption: 'Under scaffolding', alt: 'A three-storey house under scaffolding' },
-    ],
-  },
-  {
     id: 'roofing',
     title: 'Roofing and waterproofing',
     text: 'We lay natural slate by hand and install waterproofing systems from our partner manufacturers in Germany and the UK.',
@@ -314,4 +311,81 @@ export const SITE_PHOTOS: readonly PhotoSet[] = [
 ];
 
 /* further work without photographs on the site */
-export const ALSO_BUILT: readonly string[] = ['The Island', 'The Sails', 'Beaulieu House', '1 Rosia Parade', 'Rock Cottage'];
+export const ALSO_BUILT: readonly string[] = ['The Island', 'The Sails', '1 Rosia Parade', 'Rock Cottage'];
+
+/* more of our work, from the folders Ricardo sent on 1/12 and 3/12/2026 («Photos to website 1», «Photos for website 2» and 3).
+   Each folder carries the project's name; none of these is in the company profile, so the text only says what the photographs show. */
+export const MORE_WORK: readonly PhotoSet[] = [
+  {
+    id: 'buena-vista-villas',
+    title: 'Buena Vista Villas',
+    text: 'Homes at Buena Vista built by ProSeal: timber-frame houses rising from the slab inside scaffolding, photographed on site from 2012 to 2014, and the finished interiors.',
+    features: [
+      { icon: 'frame', text: 'Timber-frame construction' },
+      { icon: 'layers', text: 'Every stage on one street' },
+    ],
+    photos: [
+      { img: 'rock', caption: 'Beneath the Rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind' },
+      { img: 'projects/buena-vista-villas/march-2014', caption: 'March 2014 · the houses taking shape below the Rock', alt: 'New houses with slate roofs and solar panels on a hillside below the Rock, with the bay behind' },
+      { img: 'terrace', caption: 'One street, every stage', alt: 'A row of new houses at different stages of construction along the same street' },
+      { img: 'frame-1', caption: 'Timber frames going up', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof' },
+      { img: 'frame-2', caption: 'Materials lifted to the roof', alt: 'A lorry-mounted crane lifting materials to a roof as it is boarded' },
+      { img: 'frame-3', caption: 'Under scaffolding', alt: 'A three-storey house under scaffolding' },
+      { img: 'projects/buena-vista-villas/december-2012', caption: 'December 2012 · steel frames across the site', alt: 'The site from above with steel frames going up, and the town and the bay beyond' },
+      { img: 'projects/buena-vista-villas/february-2013', caption: 'February 2013 · roofs on, frames rising beside them', alt: 'Houses with their roofs on beside new steel frames and a crane, with the bay behind' },
+      { img: 'projects/buena-vista-villas/facade', caption: 'On site · the frame of a new block', alt: 'A worker in a hi-vis vest in front of a three-storey block with its steel frame and boards exposed' },
+      { img: 'projects/buena-vista-villas/green-roof', caption: 'On site · a green roof, with the crane behind', alt: 'A planted green roof on a white building, with a tower crane and the sea behind' },
+      { img: 'site-view', caption: 'The site from above', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind' },
+      { img: 'projects/buena-vista-villas/entrance', caption: 'Finished · an entrance', alt: 'The stone-clad entrance of a finished white house, with two stone spheres on the paving' },
+      { img: 'projects/buena-vista-villas/pool', caption: 'Finished · a pool above the sea', alt: 'A small pool on a terrace with timber decking, looking down to the sea' },
+      { img: 'projects/buena-vista-villas/kitchen', caption: 'Finished · a kitchen with a view of the bay', alt: 'A kitchen island with pendant lights in front of tall windows looking out to the bay' },
+      { img: 'projects/buena-vista-villas/bedroom', caption: 'Finished · full-height glazing to the sea', alt: 'A bedroom with timber flooring and full-height glazing looking out to the sea' },
+      { img: 'projects/buena-vista-villas/stair', caption: 'Finished · the stairwell', alt: 'A stairwell seen from above, with a glass balustrade and a cluster of glass pendant lights' },
+    ],
+  },
+  {
+    id: 'beaulieu-house',
+    title: 'Beaulieu House',
+    text: 'A private house with an infinity pool looking out to sea, a grand staircase and a vaulted wine cellar.',
+    photos: [
+      { img: 'projects/beaulieu-house/pool-house', caption: 'The house and the pool', alt: 'A white house with arched doors behind a long pool lined with white sun loungers, with the hillside behind' },
+      { img: 'projects/beaulieu-house/infinity-pool', caption: 'The infinity pool, looking out to sea', alt: 'An infinity pool edged in pale stone, running out towards the sea and the coast beyond' },
+      { img: 'projects/beaulieu-house/garden-path', caption: 'The garden path', alt: 'A stone path through the garden under a large tree, leading to the house' },
+      { img: 'projects/beaulieu-house/terrace', caption: 'A terrace under a louvred roof', alt: 'A terrace with a louvred roof and a wrought-iron balustrade, open to the sea' },
+      { img: 'projects/beaulieu-house/staircase', caption: 'The main staircase', alt: 'A curved staircase with a black iron balustrade under a large chandelier' },
+      { img: 'projects/beaulieu-house/bathroom', caption: 'The master bathroom', alt: 'A bathroom with a freestanding metal bath, a walk-in shower and a long vanity unit' },
+      { img: 'projects/beaulieu-house/wine-cellar', caption: 'The wine cellar', alt: 'A wine cellar with a vaulted brick ceiling, brick columns and wine racks along the walls' },
+    ],
+  },
+  {
+    id: 'bourne-place',
+    title: 'Bourne Place building',
+    text: 'A period building on a Gibraltar street, from the worn facade to the restored one, with a new steel-framed floor built on its roof.',
+    photos: [
+      { img: 'projects/bourne-place/facade-after', caption: 'After · the restored facade', alt: 'A long yellow facade with dark green shutters and white mouldings, restored' },
+      { img: 'projects/bourne-place/facade-before', caption: 'Before · the facade on the street', alt: 'The old facade on a narrow street, with worn render and broken windows' },
+      { img: 'projects/bourne-place/window-before', caption: 'Before · a window opening', alt: 'An empty window opening in a weathered facade' },
+      { img: 'projects/bourne-place/works-street', caption: 'During the works · from the street', alt: 'Workers in hi-vis vests in front of the building, with blocks, a mixer and scaffolding' },
+      { img: 'projects/bourne-place/roof-steel', caption: 'During the works · new steel on the roof', alt: 'New steel beams and columns going up on the roof, with scaffolding along the edge' },
+      { img: 'projects/bourne-place/top-floor', caption: 'During the works · the new top floor', alt: 'A worker cutting materials on the new top floor, under the new steel roof' },
+      { img: 'projects/bourne-place/studwork', caption: 'During the works · walls and insulation', alt: 'A worker on a stepladder inside a room of steel studs with insulation boards between them' },
+      { img: 'projects/bourne-place/arch-door', caption: 'After · the arched entrance', alt: 'A new white sectional door set in an arched opening with a white surround' },
+      { img: 'projects/bourne-place/window-after', caption: 'After · a restored window', alt: 'A white window with dark green shutters and a grey sill on a white facade' },
+    ],
+  },
+  {
+    id: 'freemantle-house',
+    title: 'Freemantle House',
+    text: 'Contemporary homes with glass balconies and sliding doors, fitted kitchens and a courtyard garden, from the works to the finished rooms.',
+    photos: [
+      { img: 'projects/freemantle-house/terrace', caption: 'Finished · sliding doors to the terrace', alt: 'A white house with dark sliding glass doors and glass balconies along a paved terrace' },
+      { img: 'projects/freemantle-house/works-front', caption: 'During the works · the front', alt: 'The front of a new house with glass balconies, with building materials on the ground' },
+      { img: 'projects/freemantle-house/street', caption: 'From the street', alt: 'The new houses seen from the street, with a site hoarding in front' },
+      { img: 'projects/freemantle-house/kitchen', caption: 'Finished · the kitchen', alt: 'A kitchen with dark grey units, an island and a polished marble floor' },
+      { img: 'projects/freemantle-house/living', caption: 'Finished · the living room', alt: 'A bright living room with a polished floor and sliding doors to the terrace' },
+      { img: 'projects/freemantle-house/pool-dusk', caption: 'Finished · the garden at dusk', alt: 'A raised planter, a lawn and a lit pool in the garden at dusk' },
+      { img: 'projects/freemantle-house/works-planter', caption: 'During the works · a curved planter', alt: 'A curved planter being built in the courtyard, with paving around it' },
+      { img: 'projects/freemantle-house/courtyard', caption: 'Finished · the courtyard', alt: 'A paved courtyard with an olive tree in a round white planter' },
+    ],
+  },
+];

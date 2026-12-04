@@ -7,13 +7,14 @@ import { pad2 } from '../home/ring';
 
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 
-function Shot({ p, sizes, cover }: { readonly p: Photo; readonly sizes: string; readonly cover?: Cover }): JSX.Element {
+/* `wait`: a slide further along the row keeps its file until the visitor moves the row, so a page of galleries loads one or two photographs each */
+function Shot({ p, sizes, cover, wait = false }: { readonly p: Photo; readonly sizes: string; readonly cover?: Cover; readonly wait?: boolean }): JSX.Element {
   return (
     <a className="shot" href={`img/${p.img}-1600.webp`} data-cap={p.caption} draggable={false}>
       <span className="shot-img">
         <img
-          src={`img/${p.img}-900.webp`}
-          srcSet={`img/${p.img}-900.webp 900w, img/${p.img}-1600.webp 1600w`}
+          src={wait ? undefined : `img/${p.img}-900.webp`}
+          srcSet={wait ? undefined : `img/${p.img}-900.webp 900w, img/${p.img}-1600.webp 1600w`}
           sizes={sizes}
           alt={p.alt}
           loading="lazy"
@@ -38,8 +39,10 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
   const row = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
   const [end, setEnd] = useState(photos.length < 2);
+  const [armed, setArmed] = useState(false);
 
   const onScroll = () => {
+    if (!armed) setArmed(true);
     const el = row.current;
     const first = el?.firstElementChild;
     if (!el || !(first instanceof HTMLElement)) return;
@@ -49,6 +52,7 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
   };
 
   const go = (dir: 1 | -1) => {
+    if (!armed) setArmed(true);
     const el = row.current;
     const first = el?.firstElementChild;
     if (!el || !(first instanceof HTMLElement)) return;
@@ -58,10 +62,10 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
 
   return (
     <div className={`sl${tall ? ' sl-tall' : ''}`} role="region" aria-roledescription="carousel" aria-label={label}>
-      <ul className="sl-row" ref={row} onScroll={onScroll} tabIndex={0}>
+      <ul className="sl-row" ref={row} onScroll={onScroll} onPointerEnter={() => setArmed(true)} onTouchStart={() => setArmed(true)} onFocus={() => setArmed(true)} tabIndex={0}>
         {photos.map((p, i) => (
           <li className="sl-i" key={p.img} aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
-            <Shot p={p} sizes={tall ? '(min-width:900px) 340px, 90vw' : '(min-width:900px) 680px, 100vw'} cover={i === 0 ? cover : undefined} />
+            <Shot p={p} sizes={tall ? '(min-width:900px) 340px, 90vw' : '(min-width:900px) 680px, 100vw'} cover={i === 0 ? cover : undefined} wait={!armed && i > (tall ? 2 : 1)} />
           </li>
         ))}
       </ul>
