@@ -296,6 +296,20 @@ export interface PhotoSet {
 
 export const SITE_PHOTOS: readonly PhotoSet[] = [
   {
+    id: 'electrical',
+    title: 'Electrical installations',
+    text: 'From the distribution boards to cable trays, risers and solar panels on the roof: electrical work by ProSeal Electrics.',
+    photos: [
+      { img: 'electrical/solar-sea', caption: 'Solar panels on a roof above the bay', alt: 'A row of black solar panels on a roof, with the bay and the coast behind' },
+      { img: 'electrical/board', caption: 'A distribution board, wired and labelled', alt: 'An open distribution board with rows of breakers and neatly dressed cables' },
+      { img: 'electrical/trays', caption: 'Cable trays across a ceiling', alt: 'Galvanised cable trays and conduits running across a concrete ceiling' },
+      { img: 'electrical/riser', caption: 'An electrician at the main riser', alt: 'An electrician on a stepladder beside a bank of heavy cables and meters in a plant room' },
+      { img: 'electrical/studwork', caption: 'Cabling through the studwork', alt: 'Coils of cable hanging from the ceiling between steel studs, ready for the walls' },
+      { img: 'electrical/trays-ceiling', caption: 'Trays and conduits in a commercial space', alt: 'Cable trays, red pipework and lights fixed under a concrete ceiling' },
+      { img: 'electrical/roof-isolators', caption: 'Isolators on the roof', alt: 'A row of grey isolator switches mounted on a roof upstand, with the sea behind' },
+    ],
+  },
+  {
     id: 'roofing',
     title: 'Roofing and waterproofing',
     text: 'We lay natural slate by hand and install waterproofing systems from our partner manufacturers in Germany and the UK.',
@@ -371,6 +385,23 @@ export const MORE_WORK: readonly PhotoSet[] = [
       { img: 'projects/bourne-place/studwork', caption: 'During the works · walls and insulation', alt: 'A worker on a stepladder inside a room of steel studs with insulation boards between them' },
       { img: 'projects/bourne-place/arch-door', caption: 'After · the arched entrance', alt: 'A new white sectional door set in an arched opening with a white surround' },
       { img: 'projects/bourne-place/window-after', caption: 'After · a restored window', alt: 'A white window with dark green shutters and a grey sill on a white facade' },
+    ],
+  },
+  {
+    id: 'city-mill-lane',
+    title: '3 City Mill Lane',
+    text: 'The refurbishment of a corner building: the facade repainted with new shutters, and the rooms inside refitted with new kitchens, bathrooms and floors.',
+    photos: [
+      { img: 'projects/city-mill-lane/facade-after', caption: 'After · the refurbished facade', alt: 'A four-storey corner building with a pale grey facade and green shutters above shops' },
+      { img: 'projects/city-mill-lane/facade-before', caption: 'Before · the corner building', alt: 'The same corner building before the works, with a peach facade and brown shutters' },
+      { img: 'projects/city-mill-lane/works-lift', caption: 'During the works · a lift on the lane', alt: 'Workers on a scissor lift against the facade, on a narrow cobbled lane' },
+      { img: 'projects/city-mill-lane/works-street', caption: 'During the works · from the street', alt: 'Workers in hi-vis vests and a red van in front of the building as the facade is painted' },
+      { img: 'projects/city-mill-lane/side-after', caption: 'After · the side on the lane', alt: 'The repainted side of the building along a narrow lane' },
+      { img: 'projects/city-mill-lane/kitchen', caption: 'Inside · a new kitchen under arched windows', alt: 'A white fitted kitchen with built-in ovens and two arched windows, with timber-effect flooring' },
+      { img: 'projects/city-mill-lane/living', caption: 'Inside · a living room with a slatted wall', alt: 'A room with timber-effect flooring, a slatted timber wall and a glass door to a balcony' },
+      { img: 'projects/city-mill-lane/galley', caption: 'Inside · a galley kitchen', alt: 'A narrow white kitchen with a sink and hob, leading to a glass door' },
+      { img: 'projects/city-mill-lane/bathroom', caption: 'Inside · a new bathroom', alt: 'A bathroom with a bath, a toilet and a white vanity unit, with large grey floor tiles' },
+      { img: 'projects/city-mill-lane/stairs', caption: 'Inside · the stairs', alt: 'A narrow staircase with dark treads between white walls' },
     ],
   },
   {
