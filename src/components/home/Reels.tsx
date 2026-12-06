@@ -224,11 +224,12 @@ export default function Reels() {
   };
 
   /* 6/12 (Tomás): the plan of a ProSeal house (project 221058, level with the living room, kitchen and pool), only
-     walls, doors, windows and stairs, drawn in light ink behind the films, as the yacht drawing on the Pantiera site */
+     walls, doors, windows and stairs, drawn in light ink in full view beside the films (under them on the phone), as the yacht drawing on the Pantiera site */
   const drawn = useInView(box, 0.25, true);
 
   return (
-    <div className="reels-row">
+    <div className={drawn ? 'reels-row drawn' : 'reels-row'}>
+      <div className="reels-planta" aria-hidden="true" data-fundo="" />
       <div className="reels-copy">
         <h2 className="h">
           Our work,{" "}
@@ -252,7 +253,7 @@ export default function Reels() {
         </ol>
       </div>
       <div
-        className={drawn ? 'reels drawn' : 'reels'}
+        className="reels"
         data-reels=""
         tabIndex={0}
         aria-roledescription="carousel"
@@ -275,7 +276,6 @@ export default function Reels() {
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - t0.y) * 1.2) move(dx < 0 ? 1 : -1);
         }}
       >
-        <div className="reels-planta" aria-hidden="true" data-fundo="" />
         <ul
           className="reels-palco"
           data-reels-palco=""

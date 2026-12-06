@@ -1696,43 +1696,45 @@ html.calm .ox-block{animation:none}
   .also li{gap:14px;padding:16px 0;font-size:26px;letter-spacing:-.025em}
 }
 
-/* 6/12 (Tomás): the plan of a ProSeal house in light ink behind the films (as the yacht drawing on the Pantiera site).
-   Only walls, doors, windows and stairs; it draws itself from left to right once, when the carousel comes into view. */
-.reels{position:relative}
+/* 6/12 (Tomás): the plan of a ProSeal house in light ink, in full view (as the yacht drawing on the Pantiera site),
+   small and turned on a slant. Only walls, doors, windows and stairs; it draws itself once, when the films come in.
+   The machine may drive over it (data-fundo). The list of the three films is never above the films: beside them.
+   Wide (1100 px and up): three columns, the plan on the left, the films in the middle, the title, line and list on the
+   right. 769 to 1099: the films on the left, the text on the right, no plan. Phone: the plan between the text and the
+   films, the list hidden as before. */
+.reels-row{position:relative}
 .reels-palco,.reels-painel{position:relative;z-index:1}
-/* phone: the drawing sits between the text and the films, its lower third behind the cards */
-@media (max-width:899px){ .reels{padding-top:calc(min(124vw,700px) * 600 / 1600 * .62)} }
-.reels-planta{position:absolute;z-index:0;pointer-events:none;left:50%;top:0;width:min(124vw,700px);aspect-ratio:1600/600;
-  translate:-50% 0;background:var(--navy);opacity:.3;
+.reels-planta{position:relative;z-index:0;pointer-events:none;justify-self:center;width:min(84vw,520px);aspect-ratio:1600/600;
+  margin:18px 0 calc(min(84vw,520px) * -.04);rotate:-8deg;background:var(--navy);opacity:.42;
   -webkit-mask:url(/img/planta-casa-1600.webp) center/contain no-repeat;mask:url(/img/planta-casa-1600.webp) center/contain no-repeat}
-@media (min-width:900px){
-  .reels-planta{top:calc(var(--rw) * 16 / 18);translate:-50% -50%;width:min(1400px,150%);opacity:.24}
+@media (max-width:899px){
+  .reels-row{display:flex;flex-direction:column}
+  .reels-row .reels-copy{order:1}
+  .reels-row .reels-planta{order:2}
+  .reels-row .reels{order:3}
+}
+@media (min-width:769px) and (max-width:1099px){
+  .reels-row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:48px;align-items:center}
+  .reels-row .reels-copy{grid-column:2;grid-row:1}
+  .reels-row .reels{--rw:clamp(160px,21vw,220px);grid-column:1;grid-row:1;margin-top:0}
+  .reels-row .reels-planta{display:none}
+}
+@media (min-width:1100px){
+  .reels-row{--rw:clamp(200px,14vw,280px);grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,4.4fr);column-gap:clamp(28px,3vw,56px);align-items:center}
+  .reels-row .reels{--rw:inherit;grid-column:2;grid-row:1;margin-top:0}
+  .reels-row .reels-copy{grid-column:3;grid-row:1}
+  .reels-row .reels-planta{grid-column:1;grid-row:1;justify-self:end;align-self:center;width:calc(var(--rw) * 16 / 9 * 1.02);max-width:none;margin:0 -14% 0 0;
+    rotate:-58deg;opacity:.5}
+  .reels-row .h{font-size:clamp(34px,2.7vw,52px)}
 }
 @media (prefers-reduced-motion:no-preference){
-  html:not(.calm) .reels-planta{clip-path:inset(0 100% 0 0);transition:clip-path 2.2s cubic-bezier(.65,0,.35,1) .2s}
-  html:not(.calm) .reels.drawn .reels-planta{clip-path:inset(0 0 0 0)}
+  html:not(.calm) .reels-planta{clip-path:inset(0 100% 0 0);transition:clip-path 2.4s cubic-bezier(.65,0,.35,1) .2s}
+  html:not(.calm) .reels-row.drawn .reels-planta{clip-path:inset(0 0 0 0)}
 }
-
-/* 6/12 (Tomás): the hero on the phone. A scroll cue at the foot; and once the film has opened, coming back up, the
-   title sits low and to the left over the darker foot of the film, with the place above it, not in the middle */
-.xh-kick,.xh-cue{display:none}
-@media (max-width:899px){
-  .xh-cue{display:grid;justify-items:center;gap:8px;position:absolute;z-index:4;left:50%;bottom:26px;translate:-50% 0;margin:0;
-    font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.82);opacity:calc(1 - var(--p) * 3);pointer-events:none}
-  .xh-cue i{display:block;width:1px;height:34px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0));transform-origin:50% 0}
-  @media (prefers-reduced-motion:no-preference){ .xh-cue i{animation:xh-cue 1.9s cubic-bezier(.65,0,.35,1) infinite} }
-  .xh.seen .xh-copy{place-content:end start;text-align:left;padding:0 var(--pad) 196px}
-  .xh.seen .xh-cue{bottom:96px}
-  .xh.seen .xh-copy::before{display:none}
-  .xh.seen .xh-title{font-size:clamp(34px,10.6vw,46px);line-height:1.02}
-  .xh.seen .xh-kick{display:block;margin:0 0 14px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.8);opacity:calc(1 - var(--p) * 1.7)}
-  .xh.seen .xh-kick::before{content:"";display:inline-block;width:28px;height:1px;margin-right:12px;vertical-align:middle;background:currentColor}
-}
-@keyframes xh-cue{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 /* 6/12 (Tomás: «a escavadora desaparece e tem perfeitamente espaço»): on the phone the side films reached past the
    screen edge, over the machine's lane, so it drove under them. They are now cut at the content's edges */
-@media (max-width:899px){ .reels-palco{overflow-x:clip} }
+@media (max-width:768px){ .reels-palco{overflow-x:clip} }
 
 /* 6/12 (Tomás, phone): «ocupa demasiado espaço em comprimento». Our clients: the line shorter and smaller, the
    ProSeal signature out (the bar already says it), the six names in low cells. What we do: lower rows, a wide
