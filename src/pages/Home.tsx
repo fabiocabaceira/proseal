@@ -41,7 +41,7 @@ export default function HomePage() {
           </div>
           <div>
             <dt><Contador from={2018} to={2027} /></dt>
-            <dd>Property maintenance, launching in 2027</dd>
+            <dd>Property maintenance launch</dd>
           </div>
         </dl>
       </section>

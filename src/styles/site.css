@@ -1758,3 +1758,15 @@ html.calm .ox-block{animation:none}
 
   .os::before{display:none}
 }
+
+/* 6/12 (Tomás: «encurta essa parte»): on phones the line and the three figures take half the room: a smaller line,
+   no rule above it, figures in one tight row, and no empty space under them */
+@media (max-width:768px){
+  .intro{padding-bottom:30px}
+  .intro-after{margin-top:22px;padding-top:0;border-top:0}
+  .intro-after .lead{font-size:16px;line-height:1.35}
+  .facts{margin-top:16px;gap:8px}
+  .facts > div{padding-top:10px}
+  .facts dt{font-size:26px}
+  .facts dd{margin-top:4px;font-size:11.5px;line-height:1.25}
+}
