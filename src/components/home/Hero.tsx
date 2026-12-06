@@ -25,6 +25,9 @@ export default function Hero() {
   const film = useRef<HTMLVideoElement>(null);
   const shown = useRef<Stage>('');
   const [stage, setStage] = useState<Stage>('');
+  /* 6/12 (Tomás): once the film has opened, coming back up on the phone the title sits low and to the left, with the
+     place and a scroll cue, instead of two lines floating in the middle of the film */
+  const [seen, setSeen] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
   const p = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : Math.min(1, v / FIM)));
@@ -33,6 +36,10 @@ export default function Hero() {
   const o = useTransform(e, (v) => {
     if (v >= 0.999) opened.current = true;
     return opened.current ? 1 : v;
+  });
+
+  useMotionValueEvent(o, 'change', (v) => {
+    if (v >= 1 && !seen) setSeen(true);
   });
 
   useMotionValueEvent(p, 'change', (v) => {
@@ -62,7 +69,7 @@ export default function Hero() {
   return (
     <motion.section
       ref={section}
-      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}`}
+      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}${seen ? ' seen' : ''}`}
       id="top"
       style={{ '--p': p, '--e': e, '--o': o } as Record<string, unknown>}
     >
@@ -94,6 +101,7 @@ export default function Hero() {
         </div>
         <div className="xh-fade" aria-hidden="true" />
         <div className="xh-copy">
+          <p className="xh-kick" aria-hidden="true">Gibraltar, since 2002</p>
           <h1 className="xh-title">
             <span className="xh-a">Building the future,</span>{' '}
             <em className="xh-b">restoring the past.</em>
@@ -103,6 +111,7 @@ export default function Hero() {
           <span className="xh-a">Gibraltar, since 2002</span>
           <span className="xh-b">Scroll</span>
         </p>
+        <p className="xh-cue" aria-hidden="true"><span>Scroll</span><i /></p>
         <p className="xh-go">
           <a className="pill" href="works.html" data-cta="hero-works">See our projects</a>
           <a className="pill ghost" href="quote.html" data-cta="hero-quote">Request a quote</a>

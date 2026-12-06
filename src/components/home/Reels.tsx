@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { isCalm } from '../../lib/site';
 import { pad2, ringOffset, wrapIndex } from './ring';
+import { useInView } from '../../hooks/home/useInView';
 
 interface Reel {
   readonly id: string;
@@ -222,6 +223,10 @@ export default function Reels() {
     readSound();
   };
 
+  /* 6/12 (Tomás): the plan of a ProSeal house (project 221058, level with the living room, kitchen and pool), only
+     walls, doors, windows and stairs, drawn in light ink behind the films, as the yacht drawing on the Pantiera site */
+  const drawn = useInView(box, 0.25, true);
+
   return (
     <div className="reels-row">
       <div className="reels-copy">
@@ -247,7 +252,7 @@ export default function Reels() {
         </ol>
       </div>
       <div
-        className="reels"
+        className={drawn ? 'reels drawn' : 'reels'}
         data-reels=""
         tabIndex={0}
         aria-roledescription="carousel"
@@ -270,6 +275,7 @@ export default function Reels() {
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - t0.y) * 1.2) move(dx < 0 ? 1 : -1);
         }}
       >
+        <div className="reels-planta" aria-hidden="true" data-fundo="" />
         <ul
           className="reels-palco"
           data-reels-palco=""

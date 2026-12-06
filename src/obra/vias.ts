@@ -49,6 +49,8 @@ export function obstaculosDoc(excluir: Element | null): Caixa[] {
   const visit = (el: Element, clip: Caixa, sticky: [number, number] | null) => {
     if (excluir && (el === excluir || excluir.contains(el))) return;
     if (SKIP.has(el.tagName)) return;
+    /* faint drawings behind the content (the house plan under the films): the machine may drive over them */
+    if (el.hasAttribute('data-fundo')) return;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.position === 'fixed') return;
     const r = el.getBoundingClientRect();

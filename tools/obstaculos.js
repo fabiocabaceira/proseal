@@ -45,6 +45,7 @@ window.__obstaculos = function obstaculos(excluir) {
   const visit = (el, clip) => {
     if (fora.some((x) => el === x || x.contains(el))) return;
     if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'TEMPLATE' || el.tagName === 'NOSCRIPT') return;
+    if (el.hasAttribute('data-fundo')) return; // faint drawings behind the content (the house plan under the films)
     const cs = getComputedStyle(el);
     if (cs.display === 'none') return;
     const seen = el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : cs.visibility !== 'hidden';
