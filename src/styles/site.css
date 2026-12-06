@@ -1728,9 +1728,14 @@ html.calm .ox-block{animation:none}
      buttons under them, centred in the left column */
   /* 6/12 later (Tomás: «aumenta a escala e mete a passar … para fora da lateral esquerda»): bigger, its right edge
      slips under the films and its left edge runs off the screen. Rotated, the drawn width is .375 of --pw; the box is
-     pinned to the column's right edge and shifted so the drawing's right edge lands 60px past it. */
-  .reels-row .reels-planta{--pw:calc(var(--rw) * 16 / 9 * 2.3);grid-column:1;grid-row:1;justify-self:end;align-self:center;width:var(--pw);max-width:none;margin:0;
-    translate:calc(var(--pw) * .3125 + 60px) 0;rotate:-90deg;opacity:.5}
+     pinned to the column's right edge and shifted so the drawing's right edge lands 210px past it, under the side film. */
+  .reels-row .reels-planta{--pw:calc(var(--rw) * 16 / 9 * 4);grid-column:1;grid-row:1;justify-self:end;align-self:center;width:var(--pw);max-width:none;margin:0;
+    translate:calc(var(--pw) * .3125 + 210px) 0;rotate:-90deg;opacity:.5;
+    /* only the middle of the long side shows, fading out above and below, so it stays as tall as the films */
+    -webkit-mask:url(/img/planta-casa-1600.webp) center/contain no-repeat,linear-gradient(90deg,transparent 30%,#000 40%,#000 60%,transparent 70%);
+    -webkit-mask-composite:source-in;
+    mask:url(/img/planta-casa-1600.webp) center/contain no-repeat,linear-gradient(90deg,transparent 30%,#000 40%,#000 60%,transparent 70%);
+    mask-composite:intersect}
   .reels-row .h{font-size:clamp(34px,2.7vw,52px)}
 }
 @media (prefers-reduced-motion:no-preference){
