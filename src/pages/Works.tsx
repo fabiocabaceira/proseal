@@ -39,7 +39,7 @@ export default function WorksPage(): JSX.Element {
               )}
             </div>
             <div className="pj-media">
-              {p.photos.length > 0 ? <Gallery photos={p.photos} label={`Images of ${p.name}`} tall={p.slug === 'buena-vista-villa'} cover={{ kicker: `${pad2(i + 1)} · ${p.status}`, name: p.name }} /> : <PhotosToFollow name={p.name} />}
+              {p.photos.length > 0 ? <Gallery photos={p.photos} label={`Images of ${p.name}`} tall cover={{ kicker: `${pad2(i + 1)} · ${p.status}`, name: p.name }} /> : <PhotosToFollow name={p.name} />}
               {p.credit && <p className="pj-credit">{p.credit}</p>}
             </div>
           </article>
@@ -66,7 +66,7 @@ export default function WorksPage(): JSX.Element {
             </p>
           </div>
           <div className="pj-media">
-            <Gallery photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(PROJECTS.length + 1)} · In development`, name: 'The Villas Beacon Point' }} />
+            <Gallery tall photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(PROJECTS.length + 1)} · In development`, name: 'The Villas Beacon Point' }} />
             <p className="pj-credit">Site photographs by ProSeal; the last three images are renders, courtesy of the developer.</p>
           </div>
         </article>
@@ -87,7 +87,7 @@ export default function WorksPage(): JSX.Element {
               )}
             </div>
             <div className="pj-media">
-              <Gallery photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 2 + i)} · Built by ProSeal`, name: set.title }} />
+              <Gallery tall photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 2 + i)} · Built by ProSeal`, name: set.title }} />
             </div>
           </article>
         ))}
@@ -106,7 +106,7 @@ export default function WorksPage(): JSX.Element {
             </ReadMore>
           </div>
           <div className="pj-media">
-            <Gallery photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2 + MORE_WORK.length)} · Works carried out`, name: 'Gun Wharf' }} />
+            <Gallery tall photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2 + MORE_WORK.length)} · Works carried out`, name: 'Gun Wharf' }} />
           </div>
         </article>
       </section>
@@ -126,7 +126,7 @@ export default function WorksPage(): JSX.Element {
               )}
             </div>
             <div className="pj-media">
-              <Gallery photos={set.photos} label={`Site photography: ${set.title.toLowerCase()}`} cover={{ kicker: 'Site photography', name: set.title }} />
+              <Gallery tall photos={set.photos} label={`Site photography: ${set.title.toLowerCase()}`} cover={{ kicker: 'Site photography', name: set.title }} />
             </div>
           </article>
         ))}
