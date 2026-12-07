@@ -1781,3 +1781,11 @@ html.calm .ox-block{animation:none}
   .facts dt{font-size:26px}
   .facts dd{margin-top:4px;font-size:11.5px;line-height:1.25}
 }
+
+/* 7/12 (Tomás: «na versão mobile desapareceu a escavadora»): two blocks still reached into the machine's lane on the
+   home page, so it drove under them and vanished: the «How we work» drawing (full-bleed band) and the quote card (its
+   section keeps a 20 px padding with !important). Both now start at 36 px like the rest of the content. */
+@media (max-width:899px){
+  main:has(> .xh) > .ask.aq{padding-left:calc(var(--pad) + 16px) !important}
+  main:has(> .xh) .obra-fig{margin-left:0;margin-right:0;border-radius:14px;border:1px solid rgba(16,48,88,.08)}
+}
