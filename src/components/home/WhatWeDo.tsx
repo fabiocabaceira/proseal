@@ -39,8 +39,6 @@ const SERVICES = [
     img: 'services/electrical', alt: 'Solar panels installed on a flat roof, with the sea beyond' },
   { id: 'pools', title: 'Swimming pools', text: 'Built as an integral part of the home, such as the private infinity pool at Healy House.', job: 'Swimming pool',
     img: 'services/pools', alt: 'A tiled pool on a terrace with a glass balustrade, looking out over the sea' },
-  { id: 'roofing', title: 'Roofing and waterproofing', text: 'Natural slate laid by hand, and waterproofing systems from partner manufacturers in Germany and the UK.', job: 'Roofing or waterproofing',
-    img: 'slates', alt: 'A roofer laying slate around roof windows already in place, with the bay behind' },
   { id: 'management', title: 'Project and construction management', text: 'Estimating and cost control, and the coordination of specialist subcontractors and trades.', job: 'Project management',
     img: 'projects/beacon-point/site-rock', alt: 'A ProSeal site with a tower crane and the Rock of Gibraltar behind' },
   { id: 'maintenance', title: 'Property maintenance', text: 'An independent property maintenance service. Details will be published closer to the launch.', big: '2027' },

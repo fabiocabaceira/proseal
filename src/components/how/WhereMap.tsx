@@ -17,7 +17,7 @@ const PLACES: readonly Place[] = [
   { id: 'office', name: 'City Mill Lane', note: 'Our office', label: 'Office', x: 152.7, y: 159.3, side: 'start' },
   { id: 'quay', name: 'Queensway Quay', note: 'The Island, The Sails', label: 'Queensway Quay', x: 118.5, y: 180, side: 'end' },
   { id: 'rosia', name: 'Rosia', note: '1 Rosia Parade', label: 'Rosia', x: 151.2, y: 290.7, side: 'end' },
-  { id: 'south', name: 'South District', note: 'Healy House, Buena Vista Villa', label: 'South District', x: 189.7, y: 362.7, side: 'start' },
+  { id: 'south', name: 'South District', note: 'Healy House, Buena Vista Villas', label: 'South District', x: 189.7, y: 362.7, side: 'start' },
   { id: 'europa', name: 'Europa Point', note: 'The Villas Beacon Point, in development', label: 'Europa Point', x: 211.5, y: 425.7, side: 'start' },
 ];
 

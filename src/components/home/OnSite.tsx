@@ -13,12 +13,13 @@ interface Print {
 }
 
 const PRINTS = [
-  { slug: 'gunwharf-arch', alt: 'Stone arch and repainted iron roof trusses at Gun Wharf', place: 'Gun Wharf', caption: 'The iron roof, restored', work: 'Restoration', where: 'HM Naval Base', href: 'works.html#gun-wharf' },
-  { slug: 'lgfs-a', alt: 'New light-gauge steel framing standing inside the Gun Wharf building', place: 'Gun Wharf', caption: 'New light-gauge steel framing', work: 'Steel framing', where: 'HM Naval Base', href: 'works.html#gun-wharf' },
-  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'Buena Vista Villas', caption: 'Beneath the Rock', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
-  { slug: 'slates', alt: 'A roofer laying slate around roof windows already in place, with the bay behind', place: 'Roofing', caption: 'Slate laid by hand', work: 'Roofing', where: 'Gibraltar', href: 'works.html#roofing' },
-  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'Buena Vista Villas', caption: 'The site from above', work: 'New build', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
-  { slug: 'frame-1', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof', place: 'Buena Vista Villas', caption: 'Timber frames going up', work: 'Timber frame', where: 'Gibraltar', href: 'works.html#buena-vista-villas' },
+  /* 7/12 (Fábio): Beaulieu House and the Bourne Place building in front; Gun Wharf and roofing out */
+  { slug: 'projects/beaulieu-house/infinity-pool', alt: 'An infinity pool edged in pale stone, running out towards the sea and the coast beyond', place: 'Beaulieu House', caption: 'The infinity pool, looking out to sea', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
+  { slug: 'projects/bourne-place/facade-after', alt: 'A long yellow facade with dark green shutters and white mouldings, restored', place: 'Bourne Place building', caption: 'The restored facade', work: 'Restoration', where: 'Gibraltar', href: 'works.html#bourne-place' },
+  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'Buena Vista Villas', caption: 'Beneath the Rock', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
+  { slug: 'projects/beaulieu-house/staircase', alt: 'A curved staircase with a black iron balustrade under a large chandelier', place: 'Beaulieu House', caption: 'The main staircase', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
+  { slug: 'projects/bourne-place/roof-steel', alt: 'New steel beams and columns going up on the roof, with scaffolding along the edge', place: 'Bourne Place building', caption: 'A new steel-framed floor on the roof', work: 'Steel framing', where: 'Gibraltar', href: 'works.html#bourne-place' },
+  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'Buena Vista Villas', caption: 'The site from above', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
 ] as const satisfies readonly Print[];
 
 const COUNT = PRINTS.length;

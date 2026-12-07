@@ -96,7 +96,7 @@ export default function Hero() {
             preload="none"
             poster="img/hero-bg-poster-m.webp"
             data-poster-wide="img/hero-bg-poster-1920.webp"
-            aria-label="Aerial views of the Rock of Gibraltar, the town and the bay, and the marina, then ProSeal projects: The Villas Beacon Point, an excavator and the crew at work on Buena Vista Villa, the pool at Beaulieu House, and back to the Rock"
+            aria-label="Aerial views of the Rock of Gibraltar, the town and the bay, and the marina, then ProSeal projects: The Villas Beacon Point, an excavator and the crew at work on Buena Vista Villas, the pool at Beaulieu House, and back to the Rock"
           />
         </div>
         <div className="xh-fade" aria-hidden="true" />

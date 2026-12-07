@@ -16,7 +16,7 @@ type Field = keyof Values;
 type Errors = Partial<Record<Field, string>>;
 type Dir = 'forward' | 'back';
 
-const JOBS = ['New build', 'Refurbishment or restoration', 'Commercial or healthcare', 'Electrical installation', 'Swimming pool', 'Roofing or waterproofing', 'Project management', 'Something else'] as const;
+const JOBS = ['New build', 'Refurbishment or restoration', 'Commercial or healthcare', 'Electrical installation', 'Swimming pool', 'Project management', 'Something else'] as const;
 const STEPS: readonly (readonly Field[])[] = [['job'], ['place', 'details'], ['name', 'phone', 'email']];
 const LAST = STEPS.length - 1;
 const REQUIRED: Errors = {

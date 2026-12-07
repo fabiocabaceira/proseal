@@ -70,29 +70,12 @@ export default function WorksPage(): JSX.Element {
             <p className="pj-credit">Site photographs by ProSeal; the last three images are renders, courtesy of the developer.</p>
           </div>
         </article>
-        <article className="pj has-cover" id="gun-wharf">
-          <div className="pj-copy">
-            <p className="pj-n">
-              <span>{pad2(PROJECTS.length + 2)}</span>
-              Works carried out
-            </p>
-            <h3 className="pj-name">Gun Wharf</h3>
-            <FactSheet facts={GUN_WHARF_FACTS} name="Gun Wharf" />
-            <p className="pj-p">ProSeal’s work on this historic building has included repainting the iron roof trusses, opening up the roof lights and installing new light-gauge steel framing inside.</p>
-            <ReadMore>
-              <FeatureChips features={GUN_WHARF_FEATURES} name="Gun Wharf" />
-            </ReadMore>
-          </div>
-          <div className="pj-media">
-            <Gallery photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2)} · Works carried out`, name: 'Gun Wharf' }} />
-          </div>
-        </article>
         {/* more of our work: named projects from Ricardo's photo folders, text limited to what the photographs show */}
         {MORE_WORK.map((set, i) => (
           <article className="pj has-cover" id={set.id} key={set.id}>
             <div className="pj-copy">
               <p className="pj-n">
-                <span>{pad2(PROJECTS.length + 3 + i)}</span>
+                <span>{pad2(PROJECTS.length + 2 + i)}</span>
                 Built by ProSeal
               </p>
               <h3 className="pj-name">{set.title}</h3>
@@ -104,10 +87,28 @@ export default function WorksPage(): JSX.Element {
               )}
             </div>
             <div className="pj-media">
-              <Gallery photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 3 + i)} · Built by ProSeal`, name: set.title }} />
+              <Gallery photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 2 + i)} · Built by ProSeal`, name: set.title }} />
             </div>
           </article>
         ))}
+        {/* 7/12 (Fábio): Gun Wharf out of the featured works, after the rest */}
+        <article className="pj has-cover" id="gun-wharf">
+          <div className="pj-copy">
+            <p className="pj-n">
+              <span>{pad2(PROJECTS.length + 2 + MORE_WORK.length)}</span>
+              Works carried out
+            </p>
+            <h3 className="pj-name">Gun Wharf</h3>
+            <FactSheet facts={GUN_WHARF_FACTS} name="Gun Wharf" />
+            <p className="pj-p">ProSeal’s work on this historic building has included repainting the iron roof trusses, opening up the roof lights and installing new light-gauge steel framing inside.</p>
+            <ReadMore>
+              <FeatureChips features={GUN_WHARF_FEATURES} name="Gun Wharf" />
+            </ReadMore>
+          </div>
+          <div className="pj-media">
+            <Gallery photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2 + MORE_WORK.length)} · Works carried out`, name: 'Gun Wharf' }} />
+          </div>
+        </article>
       </section>
 
       <section className="pj-group" id="site-photography" aria-labelledby="from-sites">
