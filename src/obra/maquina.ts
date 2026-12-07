@@ -27,6 +27,7 @@ const TAU = 0.075; // seconds: how long the machine takes to close most of the g
 const VMAX = 9000; // px/s along the route: the ceiling, only against jumps (a link to #quote, a hard fling)
 const GIRO = 6.5; // rad/s for a turn on the spot
 const PASSO_RASTO = 1.8; // track plates drawn every MQ_PASSO units: past half a plate per frame the eye reads them backwards
+const ESPERA_MAX = 450; // ms the machine may stay hidden after the page changed size, even if the scroll never rests
 const QUIETO = 170; // ms without a scroll event before a new plan may run (a plan reads the whole page: never mid-scroll)
 
 /* is the route straight down (one margin, no crossing) between two samples? Then the machine can ride with the page */
@@ -317,17 +318,23 @@ export function montarMaquina(): () => void {
      machine stays out of sight (stale) rather than risk standing on something that moved. */
   let pend = 0;
   const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback;
+  /* 7/12 (Tomás: «quando se chega ao what we do a máquina desaparece e depois não volta»): on a phone the finger and the
+     momentum keep the scroll going for seconds, and the page kept changing size under it (panels opening), so the plan
+     waited for a rest that never came and the machine stayed hidden. It now waits for a rest at most ESPERA_MAX ms. */
+  let staleDesde = 0;
+  const cansou = () => performance.now() - staleDesde > ESPERA_MAX;
   const quando = () => {
     if (dead) return;
-    if (performance.now() - lastScrollT < QUIETO) { pend = window.setTimeout(quando, QUIETO); return; }
+    if (performance.now() - lastScrollT < QUIETO && !cansou()) { pend = window.setTimeout(quando, QUIETO); return; }
     const go = () => {
       if (dead) return;
-      if (performance.now() - lastScrollT < QUIETO) { pend = window.setTimeout(quando, QUIETO); return; }
+      if (performance.now() - lastScrollT < QUIETO && !cansou()) { pend = window.setTimeout(quando, QUIETO); return; }
       plan();
     };
-    if (ric) ric(go, { timeout: 400 }); else go();
+    if (ric && !cansou()) ric(go, { timeout: 400 }); else go();
   };
   const replan = () => {
+    if (!stale) staleDesde = performance.now();
     stale = true;
     rasto?.limpar();
     kick();

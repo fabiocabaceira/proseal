@@ -10,7 +10,11 @@ import { pad2 } from './ring';
    One markup serves both: every row is a button (aria-expanded, aria-controls) and its panel sits in the same item. On
    wide screens the panels are laid over each other in the right-hand column (site.css, "what we do · services"); on
    phones they open in place. Nothing is pinned; with reduced motion the swap is instant. The copy is the company's own
-   (unchanged from the previous version of this section); every photograph is from a ProSeal site. */
+   (unchanged from the previous version of this section); every photograph is from a ProSeal site.
+
+   7/12: pointing opens a service only on wide screens. In the phone layout a row is an accordion and opening one changes
+   the height of the page: a mouse passing over the rows while scrolling (a narrow window, the iPhone frame) kept the page
+   changing size, and the machine stayed hidden. There a row opens on a tap or a click only. */
 
 interface Service {
   readonly id: string;
@@ -68,7 +72,7 @@ export default function WhatWeDo() {
                 id={`sv-b-${s.id}`}
                 aria-expanded={i === on}
                 aria-controls={`sv-p-${s.id}`}
-                onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOn(i); }}
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse' && matchMedia('(min-width: 769px)').matches) setOn(i); }}
                 onFocus={() => setOn(i)}
                 onClick={() => setOn(i)}
               >
