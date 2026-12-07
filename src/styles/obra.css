@@ -42,7 +42,7 @@ main{position:relative}
 .mq.re .mq-beacon{animation:mq-pisca .55s steps(2,jump-none) infinite}
 @keyframes mq-pisca{50%{opacity:.15}}
 
-.mq-vivo{transform-box:view-box;transform-origin:26px 49px;transition:transform .3s ease-out}
+/* 7/12: the sway is an SVG attribute set by maquina.ts (rotate about 26 49), smoothed there; no CSS transition */
 .mq:not(.on) *{animation-play-state:paused}
 
 /* the trail: prints of the two track beds, one plate mark across each, laid by src/obra/rasto.ts and faded by it
@@ -50,7 +50,7 @@ main{position:relative}
 .obra-rasto{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:39;--k:1;
   --rs-bed:rgba(86,66,44,.10);--rs-mark:rgba(70,52,34,.30)}
 .rs{position:absolute;left:0;top:0;width:calc(38px*var(--k));height:calc(4px*var(--k));
-  margin:calc(-2px*var(--k)) 0 0 calc(-19px*var(--k));visibility:hidden;will-change:opacity;
+  margin:calc(-2px*var(--k)) 0 0 calc(-19px*var(--k));visibility:hidden;
   background:
     linear-gradient(var(--rs-mark) 0 0) calc(.7px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,
     linear-gradient(var(--rs-mark) 0 0) calc(29.2px*var(--k)) calc(.9px*var(--k))/calc(8.1px*var(--k)) calc(2.1px*var(--k)) no-repeat,

@@ -1790,3 +1790,16 @@ html.calm .ox-block{animation:none}
   main:has(> .xh) > .ask.aq{padding-left:calc(var(--pad) + 16px) !important}
   main:has(> .xh) .obra-fig{margin-left:0;margin-right:0;border-radius:14px;border:1px solid rgba(16,48,88,.08)}
 }
+
+/* 7/12 (Tomás): coming back up. The first arrival is unchanged (title and buttons in the middle, over the framed film).
+   Once the film has opened to the full screen (.seen, set by Hero.tsx when --o reaches 1), the title comes back from the
+   sides to the lower left, with the buttons under it, on the line of the page's own margin, so the film is the hero and
+   nothing floats in the middle. The switch happens while the title is out of sight, so it never jumps on screen. */
+.xh.seen .xh-copy{place-content:end start;text-align:left;padding:0 max(var(--pad),calc((100% - var(--max)) / 2)) calc(var(--go-room) + 46px + 26px)}
+.xh.seen .xh-meta{display:none}
+.xh.seen .xh-go{top:auto;bottom:var(--go-room);justify-content:flex-start;padding:0 max(var(--pad),calc((100% - var(--max)) / 2))}
+@media (max-width:899px){
+  .xh.seen .xh-copy{padding:0 var(--pad) calc(76px + 6svh + env(safe-area-inset-bottom,0px))}
+  .xh.seen .xh-copy::before{display:none}
+  .xh.seen .xh-title{font-size:clamp(30px,9vw,40px)}
+}

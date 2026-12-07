@@ -17,7 +17,10 @@ import { MQ_LAGARTA, MQ_PASSO } from './maquina-svg';
 
 const VIDA = 1500; // ms: a print's whole life
 const COMPRIMENTO = 210; // px of road the trail may cover at most
-const MAX_PRINTS = 72;
+const MAX_PRINTS = 36;
+/* 7/12 (Tomás: «todo o scroll mais suave»): one print every second plate pitch, not every one. Each print is an
+   animation of its own; half as many halves the trail's cost per frame, and at this size the marks still read as tracks */
+const CADA = 2;
 
 interface Print {
   el: HTMLDivElement;
@@ -75,7 +78,7 @@ export function montarRasto(host: HTMLElement): Rasto {
     p.vivo = true;
     p.escondido = false;
     p.el.style.visibility = 'visible';
-    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(3)}rad)`;
+    p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(3)}rad)`;
     const an = p.el.animate([{ opacity: 1 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0 }], { duration: VIDA, easing: 'linear', fill: 'forwards' });
     an.onfinish = () => { if (p.anim === an) apagar(p); };
     p.anim = an;
@@ -91,7 +94,7 @@ export function montarRasto(host: HTMLElement): Rasto {
   return {
     escala(nk) {
       k = nk;
-      cap = Math.max(16, Math.min(MAX_PRINTS, Math.ceil(COMPRIMENTO / (MQ_PASSO * k))));
+      cap = Math.max(16, Math.min(MAX_PRINTS, Math.ceil(COMPRIMENTO / (MQ_PASSO * CADA * k))));
       layer.style.setProperty('--k', String(k));
       for (const p of prints) apagar(p);
       for (const p of prints.splice(cap)) p.el.remove();
@@ -99,7 +102,7 @@ export function montarRasto(host: HTMLElement): Rasto {
       acc = 0;
     },
     andar(em, moved, dirLocal) {
-      const step = MQ_PASSO * k;
+      const step = MQ_PASSO * CADA * k;
       const m = Math.abs(moved);
       /* a jump (catching up out of sight) is not driving: no prints */
       if (!m) { acc = 0; return; }

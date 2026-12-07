@@ -59,6 +59,7 @@ export function montarMaquina(): () => void {
   const vivo = mq.querySelector<SVGGElement>('.mq-vivo');
   let sway = 0;
   let lastSway = '';
+  let lastOff = '';
 
   let plano: Plano | null = null;
   let vh = alturaEcra();
@@ -253,14 +254,15 @@ export function montarMaquina(): () => void {
       } else if (!seen) rasto.andar(() => ({ x: 0, y: 0, a: 0 }), 0, 0);
       rasto.seguir(hostTop - S, dock, q.x, q.y - hostTop);
     }
-    const off = ((((treadDist / k) % MQ_PASSO) + MQ_PASSO) % MQ_PASSO).toFixed(2);
-    for (const tr of treads) tr.style.transform = `translateY(${off}px)`;
+    const off = ((((treadDist / k) % MQ_PASSO) + MQ_PASSO) % MQ_PASSO).toFixed(1);
+    /* 7/12: an SVG attribute, not a style: a style change on an SVG part recalculates style every frame; and only when it changes */
+    if (off !== lastOff) { lastOff = off; for (const tr of treads) tr.setAttribute('transform', `translate(0 ${off})`); }
 
     /* the arm sways a little with the drive, by the road run, and settles when it stops */
     const swayAlvo = vel > 40 ? Math.sin(treadDist / (k * 13)) * 1.6 * Math.min(1, vel / 500) : 0;
     sway += (swayAlvo - sway) * Math.min(1, dt * 9);
-    const sw = Math.abs(sway) < 0.02 ? '' : `rotate(${sway.toFixed(2)}deg)`;
-    if (vivo && sw !== lastSway) { vivo.style.transform = sw; lastSway = sw; }
+    const sw = Math.abs(sway) < 0.02 ? '' : `rotate(${sway.toFixed(1)} 26 49)`;
+    if (vivo && sw !== lastSway) { if (sw) vivo.setAttribute('transform', sw); else vivo.removeAttribute('transform'); lastSway = sw; }
 
     /* life */
     cls('anda', vel > 40);
@@ -282,7 +284,7 @@ export function montarMaquina(): () => void {
       lastT = 0;
       vel = 0;
       sway = 0;
-      if (vivo && lastSway) { vivo.style.transform = ''; lastSway = ''; }
+      if (vivo && lastSway) { vivo.removeAttribute('transform'); lastSway = ''; }
       cls('anda', false);
       cls('re', false);
       if (!mq.classList.contains('parada')) later(() => { if (!raf && !dead) cls('parada', true); }, 700);
