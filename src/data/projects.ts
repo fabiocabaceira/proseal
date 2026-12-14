@@ -30,7 +30,7 @@ export interface Project {
   readonly name: string;
   readonly kind: string;
   readonly place: string;
-  readonly status: string;
+  readonly status: 'Completed project' | 'Ongoing project';
   readonly text: readonly string[];
   readonly facts: readonly Fact[];
   readonly features: readonly Feature[];
@@ -39,22 +39,22 @@ export interface Project {
   readonly credit?: string;
 }
 
-/* the current projects, as presented by the company */
+/* split as the company divides them: completed, then current */
 export const PROJECTS: readonly Project[] = [
   {
     slug: 'buena-vista-villa',
     name: 'Buena Vista Villas',
     kind: 'Luxury residential villas',
     place: 'Gibraltar',
-    status: 'Current project',
+    status: 'Completed project',
     text: [
-      'ProSeal is building these luxury villas in the South District, one of the company’s principal residential projects.',
-      'They are being built to a high specification, with a strong emphasis on quality, craftsmanship and attention to detail at every stage.',
+      'ProSeal built these luxury villas in the South District, one of the company’s principal residential projects.',
+      'They were built to a high specification, with a strong emphasis on quality, craftsmanship and attention to detail at every stage.',
     ],
     facts: [
       { icon: 'villa', label: 'Type', value: 'Luxury residential villas' },
       { icon: 'pin', label: 'Location', value: 'South District' },
-      { icon: 'crane', label: 'Status', value: 'Under construction' },
+      { icon: 'key', label: 'Status', value: 'Completed' },
       { icon: 'tools', label: 'Our work', value: 'New build' },
     ],
     features: [],
@@ -64,35 +64,35 @@ export const PROJECTS: readonly Project[] = [
       { img: 'projects/buena-vista-villa/aerial', caption: 'Seen from above, with the Rock behind', alt: 'Aerial view of modern white villas with green roofs and pools along a road below the Rock of Gibraltar' },
       { img: 'projects/buena-vista-villa/pool', caption: 'The pool and gardens', alt: 'A curved swimming pool seen from above, surrounded by gardens, parasols and stone walls' },
       { img: 'projects/buena-vista-villa/terrace', caption: 'From the terrace, across the Strait to Africa', alt: 'A terrace with two sun loungers behind floor-to-ceiling glass, looking across the sea to the mountains of Africa' },
-      { img: 'projects/buena-vista-villas/render-terraces', caption: 'The design · terraces above the bay', alt: 'Computer-generated view of white houses with solar panels and terraces, looking over the bay' },
-      { img: 'projects/buena-vista-villas/render-front', caption: 'The design · the front of a house', alt: 'Computer-generated view of a white house with timber panels, trees and a paved drive' },
-      { img: 'projects/buena-vista-villas/entrance', caption: 'Finished · an entrance', alt: 'The stone-clad entrance of a finished white house, with two stone spheres on the paving' },
-      { img: 'projects/buena-vista-villas/pool', caption: 'Finished · a pool above the sea', alt: 'A small pool on a terrace with timber decking, looking down to the sea' },
-      { img: 'projects/buena-vista-villas/kitchen', caption: 'Finished · a kitchen with a view of the bay', alt: 'A kitchen island with pendant lights in front of tall windows looking out to the bay' },
-      { img: 'projects/buena-vista-villas/living', caption: 'Finished · a stone feature wall with a fireplace', alt: 'A living room with a stone-clad wall, a built-in fireplace and a polished marble floor' },
-      { img: 'projects/buena-vista-villas/bedroom', caption: 'Finished · full-height glazing to the sea', alt: 'A bedroom with timber flooring and full-height glazing looking out to the sea' },
-      { img: 'projects/buena-vista-villas/bedroom-2', caption: 'Finished · a bedroom', alt: 'A bedroom with a dark timber bed and headboard and timber flooring' },
-      { img: 'projects/buena-vista-villas/dressing', caption: 'Finished · a dressing area', alt: 'A dark timber partition with a mirror and a floating shelf, on a timber floor' },
-      { img: 'projects/buena-vista-villas/wardrobe', caption: 'Finished · a walk-in wardrobe', alt: 'A walk-in wardrobe with dark timber shelving and a central island of drawers' },
-      { img: 'projects/buena-vista-villas/bath', caption: 'Finished · a freestanding bath', alt: 'A freestanding bath seen through a doorway, with a timber floor in front' },
-      { img: 'projects/buena-vista-villas/basin', caption: 'Finished · a marble washbasin', alt: 'A marble washbasin with a slim chrome tap, against a mosaic wall' },
-      { img: 'projects/buena-vista-villas/stair', caption: 'Finished · the stairwell', alt: 'A stairwell seen from above, with a glass balustrade and a cluster of glass pendant lights' },
-      { img: 'projects/buena-vista-villas/rooflight', caption: 'Finished · a glass rooflight above the sea', alt: 'A glass rooflight set into a terrace, with the sea far below' },
-      { img: 'projects/buena-vista-villas/october-2012', caption: 'October 2012 · the site from above', alt: 'The site from above at the start of the works, with the town and the bay beyond' },
-      { img: 'projects/buena-vista-villas/december-2012', caption: 'December 2012 · steel frames across the site', alt: 'The site from above with steel frames going up, and the town and the bay beyond' },
-      { img: 'projects/buena-vista-villas/december-2012-b', caption: 'December 2012 · frames rising above the bay', alt: 'Steel frames and materials across the site, with the bay and the coast beyond' },
-      { img: 'projects/buena-vista-villas/february-2013', caption: 'February 2013 · roofs on, frames rising beside them', alt: 'Houses with their roofs on beside new steel frames and a crane, with the bay behind' },
-      { img: 'projects/buena-vista-villas/october-2013', caption: 'October 2013 · finished houses beside the next blocks', alt: 'Finished white houses beside blocks still under construction, with the Rock behind' },
-      { img: 'projects/buena-vista-villas/march-2014', caption: 'March 2014 · the houses taking shape below the Rock', alt: 'New houses with slate roofs and solar panels on a hillside below the Rock, with the bay behind' },
-      { img: 'projects/buena-vista-villas/works-rock', caption: 'On site · excavating the rock', alt: 'Workers and a small excavator cutting into the rock, seen from above' },
-      { img: 'projects/buena-vista-villas/works-site', caption: 'On site · the site under the crane', alt: 'The site with a tower crane, frames going up and a block wall in front' },
-      { img: 'projects/buena-vista-villas/works-crane', caption: 'On site · the tower crane over the frames', alt: 'A tower crane above steel frames and scaffolding under a cloudy sky' },
-      { img: 'projects/buena-vista-villas/works-delivery', caption: 'On site · a delivery under the crane', alt: 'A lorry and steel sections on the site, with the frames and the crane behind' },
-      { img: 'projects/buena-vista-villas/works-scaffold-1', caption: 'On site · scaffolding along a block', alt: 'Scaffolding along a new block, with a worker walking below' },
-      { img: 'projects/buena-vista-villas/works-scaffold-2', caption: 'On site · boarded walls behind the scaffolding', alt: 'A new block with boarded walls behind scaffolding, against a blue sky' },
-      { img: 'projects/buena-vista-villas/works-scaffold-house', caption: 'On site · a house under scaffolding', alt: 'A three-storey house with its walls boarded, inside scaffolding' },
-      { img: 'projects/buena-vista-villas/facade', caption: 'On site · the frame of a new block', alt: 'A worker in a hi-vis vest in front of a three-storey block with its steel frame and boards exposed' },
-      { img: 'projects/buena-vista-villas/green-roof', caption: 'On site · a green roof, with the crane behind', alt: 'A planted green roof on a white building, with a tower crane and the sea behind' },
+      { img: 'projects/buena-vista-villa/render-terraces', caption: 'The design · terraces above the bay', alt: 'Computer-generated view of white houses with solar panels and terraces, looking over the bay' },
+      { img: 'projects/buena-vista-villa/render-front', caption: 'The design · the front of a house', alt: 'Computer-generated view of a white house with timber panels, trees and a paved drive' },
+      { img: 'projects/buena-vista-villa/entrance', caption: 'Finished · an entrance', alt: 'The stone-clad entrance of a finished white house, with two stone spheres on the paving' },
+      { img: 'projects/buena-vista-villa/pool-sea', caption: 'Finished · a pool above the sea', alt: 'A small pool on a terrace with timber decking, looking down to the sea' },
+      { img: 'projects/buena-vista-villa/kitchen', caption: 'Finished · a kitchen with a view of the bay', alt: 'A kitchen island with pendant lights in front of tall windows looking out to the bay' },
+      { img: 'projects/buena-vista-villa/living', caption: 'Finished · a stone feature wall with a fireplace', alt: 'A living room with a stone-clad wall, a built-in fireplace and a polished marble floor' },
+      { img: 'projects/buena-vista-villa/bedroom', caption: 'Finished · full-height glazing to the sea', alt: 'A bedroom with timber flooring and full-height glazing looking out to the sea' },
+      { img: 'projects/buena-vista-villa/bedroom-2', caption: 'Finished · a bedroom', alt: 'A bedroom with a dark timber bed and headboard and timber flooring' },
+      { img: 'projects/buena-vista-villa/dressing', caption: 'Finished · a dressing area', alt: 'A dark timber partition with a mirror and a floating shelf, on a timber floor' },
+      { img: 'projects/buena-vista-villa/wardrobe', caption: 'Finished · a walk-in wardrobe', alt: 'A walk-in wardrobe with dark timber shelving and a central island of drawers' },
+      { img: 'projects/buena-vista-villa/bath', caption: 'Finished · a freestanding bath', alt: 'A freestanding bath seen through a doorway, with a timber floor in front' },
+      { img: 'projects/buena-vista-villa/basin', caption: 'Finished · a marble washbasin', alt: 'A marble washbasin with a slim chrome tap, against a mosaic wall' },
+      { img: 'projects/buena-vista-villa/stair', caption: 'Finished · the stairwell', alt: 'A stairwell seen from above, with a glass balustrade and a cluster of glass pendant lights' },
+      { img: 'projects/buena-vista-villa/rooflight', caption: 'Finished · a glass rooflight above the sea', alt: 'A glass rooflight set into a terrace, with the sea far below' },
+      { img: 'projects/buena-vista-villa/october-2012', caption: 'October 2012 · the site from above', alt: 'The site from above at the start of the works, with the town and the bay beyond' },
+      { img: 'projects/buena-vista-villa/december-2012', caption: 'December 2012 · steel frames across the site', alt: 'The site from above with steel frames going up, and the town and the bay beyond' },
+      { img: 'projects/buena-vista-villa/december-2012-b', caption: 'December 2012 · frames rising above the bay', alt: 'Steel frames and materials across the site, with the bay and the coast beyond' },
+      { img: 'projects/buena-vista-villa/february-2013', caption: 'February 2013 · roofs on, frames rising beside them', alt: 'Houses with their roofs on beside new steel frames and a crane, with the bay behind' },
+      { img: 'projects/buena-vista-villa/october-2013', caption: 'October 2013 · finished houses beside the next blocks', alt: 'Finished white houses beside blocks still under construction, with the Rock behind' },
+      { img: 'projects/buena-vista-villa/march-2014', caption: 'March 2014 · the houses taking shape below the Rock', alt: 'New houses with slate roofs and solar panels on a hillside below the Rock, with the bay behind' },
+      { img: 'projects/buena-vista-villa/works-rock', caption: 'On site · excavating the rock', alt: 'Workers and a small excavator cutting into the rock, seen from above' },
+      { img: 'projects/buena-vista-villa/works-site', caption: 'On site · the site under the crane', alt: 'The site with a tower crane, frames going up and a block wall in front' },
+      { img: 'projects/buena-vista-villa/works-crane', caption: 'On site · the tower crane over the frames', alt: 'A tower crane above steel frames and scaffolding under a cloudy sky' },
+      { img: 'projects/buena-vista-villa/works-delivery', caption: 'On site · a delivery under the crane', alt: 'A lorry and steel sections on the site, with the frames and the crane behind' },
+      { img: 'projects/buena-vista-villa/works-scaffold-1', caption: 'On site · scaffolding along a block', alt: 'Scaffolding along a new block, with a worker walking below' },
+      { img: 'projects/buena-vista-villa/works-scaffold-2', caption: 'On site · boarded walls behind the scaffolding', alt: 'A new block with boarded walls behind scaffolding, against a blue sky' },
+      { img: 'projects/buena-vista-villa/works-scaffold-house', caption: 'On site · a house under scaffolding', alt: 'A three-storey house with its walls boarded, inside scaffolding' },
+      { img: 'projects/buena-vista-villa/facade', caption: 'On site · the frame of a new block', alt: 'A worker in a hi-vis vest in front of a three-storey block with its steel frame and boards exposed' },
+      { img: 'projects/buena-vista-villa/green-roof', caption: 'On site · a green roof, with the crane behind', alt: 'A planted green roof on a white building, with a tower crane and the sea behind' },
       { img: 'rock', caption: 'Beneath the Rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind' },
       { img: 'terrace', caption: 'One street, every stage', alt: 'A row of new houses at different stages of construction along the same street' },
       { img: 'frame-1', caption: 'Timber frames going up', alt: 'Two timber-frame houses rising inside scaffolding, with a worker on the roof' },
@@ -109,15 +109,15 @@ export const PROJECTS: readonly Project[] = [
     name: 'Healy House',
     kind: 'Luxury private residence',
     place: 'South District, Gibraltar',
-    status: 'Current project',
+    status: 'Completed project',
     text: [
       'Healy House is a substantial property in the South District that once operated as a nursing home.',
-      'ProSeal is carrying out an extensive refurbishment and modernisation to transform it into a high-end private residence.',
+      'ProSeal carried out an extensive refurbishment and modernisation, transforming it into a high-end private residence.',
     ],
     facts: [
       { icon: 'house', label: 'Type', value: 'Luxury private residence' },
       { icon: 'pin', label: 'Location', value: 'South District' },
-      { icon: 'crane', label: 'Status', value: 'Works in progress' },
+      { icon: 'key', label: 'Status', value: 'Completed' },
       { icon: 'tools', label: 'Our work', value: 'Refurbishment and modernisation' },
     ],
     features: [
@@ -149,7 +149,7 @@ export const PROJECTS: readonly Project[] = [
     name: 'Turicum Private Bank',
     kind: 'Commercial development',
     place: 'Gibraltar',
-    status: 'Current project',
+    status: 'Ongoing project',
     text: [
       'ProSeal has completed a full refurbishment and major alterations to the building, and is now constructing a complete new floor.',
       'The bank has remained fully operational throughout, so every stage is planned, coordinated and communicated to keep the work safe and efficient.',
@@ -185,7 +185,7 @@ export const PROJECTS: readonly Project[] = [
     name: 'Lancashire House',
     kind: 'Luxury residential house',
     place: 'Gibraltar',
-    status: 'Current project',
+    status: 'Ongoing project',
     text: [
       'ProSeal has carried out major alterations to the existing house and, as the development continues, is now building a new luxury residence within its grounds.',
       'The project combines extensive work on an established high-end home with new-build construction on the same site.',
@@ -222,15 +222,15 @@ export const PROJECTS: readonly Project[] = [
     name: 'GibMed Clinic ICC',
     kind: 'Healthcare · specialist clinical facility',
     place: 'Gibraltar',
-    status: 'Current project',
+    status: 'Completed project',
     text: [
-      'ProSeal is transforming GibMed Clinic into a specialist clinical facility, constructing and fitting out highly technical clinical spaces and the infrastructure that supports them.',
-      'The work calls for detailed planning, close coordination with the client and specialist contractors, and careful management of the technical requirements of medical equipment.',
+      'ProSeal transformed GibMed Clinic into a specialist clinical facility, constructing and fitting out highly technical clinical spaces and the infrastructure that supports them.',
+      'The work called for detailed planning, close coordination with the client and specialist contractors, and careful management of the technical requirements of medical equipment.',
     ],
     facts: [
       { icon: 'clinic', label: 'Type', value: 'Specialist clinical facility' },
       { icon: 'pin', label: 'Location', value: 'ICC, Casemates Square' },
-      { icon: 'crane', label: 'Status', value: 'Works in progress' },
+      { icon: 'key', label: 'Status', value: 'Completed' },
       { icon: 'tools', label: 'Our work', value: 'Construction and fit-out' },
     ],
     features: [

@@ -1664,7 +1664,7 @@ html.calm .ox-block{animation:none}
   .is-on .sv-pi{padding-bottom:20px}
   .sv-m{border-radius:8px}
   .sv-x{margin-top:12px;font-size:15px}
-  .what .wwd-go{margin-top:28px}
+  .what .wwd-go{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .sv-b,.sv-arw,.sv-p,.sv-i::before{transition:none !important}

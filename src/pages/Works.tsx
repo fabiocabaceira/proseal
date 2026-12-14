@@ -3,6 +3,37 @@ import Gallery, { PhotosToFollow } from '../components/works/Gallery';
 import { pad2 } from '../components/home/ring';
 import { FactSheet, FeatureChips, ReadMore } from '../components/works/Facts';
 import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, MORE_WORK, PROJECTS, SITE_PHOTOS } from '../data/projects';
+import type { Project } from '../data/projects';
+
+const COMPLETED = PROJECTS.filter((p) => p.status === 'Completed project');
+const ONGOING = PROJECTS.filter((p) => p.status === 'Ongoing project');
+const BEACON_N = PROJECTS.length + 1;
+
+function ProjectArticle({ p, n }: { readonly p: Project; readonly n: number }): JSX.Element {
+  return (
+    <article className={p.photos.length > 0 ? 'pj has-cover' : 'pj'} id={p.slug}>
+      <div className="pj-copy">
+        <p className="pj-n">
+          <span>{pad2(n)}</span>
+          {p.status}
+        </p>
+        <h3 className="pj-name">{p.name}</h3>
+        <FactSheet facts={p.facts} name={p.name} />
+        {p.text.slice(0, 1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
+        {(p.text.length > 1 || p.features.length > 0) && (
+          <ReadMore>
+            {p.text.slice(1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
+            {p.features.length > 0 && <FeatureChips features={p.features} name={p.name} />}
+          </ReadMore>
+        )}
+      </div>
+      <div className="pj-media">
+        {p.photos.length > 0 ? <Gallery photos={p.photos} label={`Images of ${p.name}`} tall cover={{ kicker: `${pad2(n)} · ${p.status}`, name: p.name }} /> : <PhotosToFollow name={p.name} />}
+        {p.credit && <p className="pj-credit">{p.credit}</p>}
+      </div>
+    </article>
+  );
+}
 
 export default function WorksPage(): JSX.Element {
   return (
@@ -14,45 +45,24 @@ export default function WorksPage(): JSX.Element {
         </h1>
         <div className="wk-side">
           <p className="page-lead">
-            A selection of the projects ProSeal is delivering in Gibraltar today, from luxury private residences to a private bank and a specialist clinic. Each project is listed with its essential facts and, where available, its photographs.
+            A selection of ProSeal’s projects in Gibraltar, completed and under way, from luxury private residences to a private bank and a specialist clinic. Each project is listed with its essential facts and, where available, its photographs.
           </p>
         </div>
       </header>
 
-      <section className="pj-group" aria-labelledby="current">
-        <h2 className="pj-k" id="current">Current projects</h2>
-        {PROJECTS.map((p, i) => (
-          <article className={p.photos.length > 0 ? 'pj has-cover' : 'pj'} id={p.slug} key={p.slug}>
-            <div className="pj-copy">
-              <p className="pj-n">
-                <span>{pad2(i + 1)}</span>
-                {p.status}
-              </p>
-              <h3 className="pj-name">{p.name}</h3>
-              <FactSheet facts={p.facts} name={p.name} />
-              {p.text.slice(0, 1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
-              {(p.text.length > 1 || p.features.length > 0) && (
-                <ReadMore>
-                  {p.text.slice(1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
-                  {p.features.length > 0 && <FeatureChips features={p.features} name={p.name} />}
-                </ReadMore>
-              )}
-            </div>
-            <div className="pj-media">
-              {p.photos.length > 0 ? <Gallery photos={p.photos} label={`Images of ${p.name}`} tall cover={{ kicker: `${pad2(i + 1)} · ${p.status}`, name: p.name }} /> : <PhotosToFollow name={p.name} />}
-              {p.credit && <p className="pj-credit">{p.credit}</p>}
-            </div>
-          </article>
-        ))}
+      <section className="pj-group" aria-labelledby="completed">
+        <h2 className="pj-k" id="completed">Completed projects</h2>
+        {COMPLETED.map((p, i) => <ProjectArticle p={p} n={i + 1} key={p.slug} />)}
       </section>
 
-      <section className="pj-group" aria-labelledby="also-by">
-        <h2 className="pj-k" id="also-by">Further projects</h2>
+      <section className="pj-group" aria-labelledby="ongoing">
+        <h2 className="pj-k" id="ongoing">Ongoing projects</h2>
+        {ONGOING.map((p, i) => <ProjectArticle p={p} n={COMPLETED.length + i + 1} key={p.slug} />)}
         <article className="pj has-cover" id="beacon-point">
           <div className="pj-copy">
             <p className="pj-n">
-              <span>{pad2(PROJECTS.length + 1)}</span>
-              In development
+              <span>{pad2(BEACON_N)}</span>
+              Ongoing project
             </p>
             <h3 className="pj-name">The Villas Beacon Point</h3>
             <FactSheet facts={BEACON_FACTS} name="The Villas Beacon Point" />
@@ -66,10 +76,14 @@ export default function WorksPage(): JSX.Element {
             </p>
           </div>
           <div className="pj-media">
-            <Gallery tall photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(PROJECTS.length + 1)} · In development`, name: 'The Villas Beacon Point' }} />
+            <Gallery tall photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(BEACON_N)} · Ongoing project`, name: 'The Villas Beacon Point' }} />
             <p className="pj-credit">Site photographs by ProSeal; the last three images are renders, courtesy of the developer.</p>
           </div>
         </article>
+      </section>
+
+      <section className="pj-group" aria-labelledby="also-by">
+        <h2 className="pj-k" id="also-by">Further projects</h2>
         {/* more of our work: named projects from Ricardo's photo folders, text limited to what the photographs show */}
         {MORE_WORK.map((set, i) => (
           <article className="pj has-cover" id={set.id} key={set.id}>
