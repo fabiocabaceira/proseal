@@ -2,9 +2,9 @@ import { Fragment, useEffect, useRef, useState, type AnimationEvent } from 'reac
 import { track } from '../../lib/site';
 
 const STEPS = [
-  { title: 'Survey and quote', body: 'We visit, measure and price the work in writing.' },
-  { title: 'Build', body: 'Our own staff on site, materials bought direct by our buying department.' },
-  { title: 'Handover', body: 'Keys, and an after build service once you have moved in.' },
+  { title: 'Survey and quote', body: 'We visit the site, take measurements and send you a written quote.' },
+  { title: 'Build', body: 'Our own staff run the site, with trusted specialist subcontractors where the work calls for them. Our buying department purchases materials directly, and we keep you informed on programme and cost throughout.' },
+  { title: 'Handover', body: 'We hand over the completed works, and our aftercare continues after completion.' },
 ] as const;
 
 const FIGS = [
@@ -14,9 +14,20 @@ const FIGS = [
     <path className="s d2" pathLength="1" d="M44 118h112M44 114v8M156 114v8" />
   </>,
   <>
-    <path className="s" pathLength="1" d="M30 120h140M46 120V64l54-34 54 34v56" />
-    <path className="s d2" pathLength="1" d="M46 92h108M78 120V92M122 120V92M100 30v62" />
-    <path className="s d3" pathLength="1" d="M150 20v34M136 34h28" />
+    {/* build, told in order: the ground floor and the scaffolding go up, then the first floor and the crane; the crane
+        lowers a pallet of materials, bought direct, onto the frame; the programme sheet fills bar by bar and is ticked */}
+    <path className="s" pathLength="1" d="M14 128h172" />
+    <path className="s" pathLength="1" d="M62 128v-27h62v27M83 128v-27M103 128v-27" />
+    <path className="s" pathLength="1" d="M124 128V66M140 128V66M124 112h16M124 96h16M124 80h16M124 66h16M124 112l16-16M124 80l16-14" />
+    <path className="s d2" pathLength="1" d="M62 101V74h62v27M83 101V74M103 101V74" />
+    <path className="s d3" pathLength="1" d="M40 128V12M28 22h104M28 22v7h9v-7M40 12L28 22M40 12l92 10" />
+    <path className="ld-cable" d="M112 22v20" />
+    <path className="ld-box" d="M104 42h16v10h-16zM104 47h16" />
+    <path className="s d4" pathLength="1" d="M146 26h38v32h-38z" />
+    <path className="ld-bar b1" d="M152 35h20" />
+    <path className="ld-bar b2" d="M152 42h26" />
+    <path className="ld-bar b3" d="M152 49h12" />
+    <path className="s d5" pathLength="1" d="M170 52l4 4 8-9" />
   </>,
   <>
     <circle className="s" pathLength="1" cx="66" cy="75" r="26" />

@@ -51,14 +51,49 @@ export function onTitled(cb: () => void): () => void {
   return () => mo.disconnect();
 }
 
-/* films: the right size for the screen, and none at all on save-data (the poster stays). False when the film stays off. */
-export function armFilm(v: HTMLVideoElement): boolean {
+/* runs cb once the page has loaded AND painted its largest element (the first largest-contentful-paint entry), two
+   frames later. A film asked for earlier joins the bytes that make the LCP: PageSpeed then counts 1.7 MB of video
+   before the first paint (LCP 5 s or more on a phone). Safari has no LCP entry, so there it waits for the load alone;
+   a 3 s net covers a tab that never reports one. */
+export function afterPaint(cb: () => void): () => void {
+  let loaded = document.readyState === 'complete';
+  let painted = false;
+  let done = false;
+  let po: PerformanceObserver | null = null;
+  const go = () => {
+    if (done || !loaded || !painted) return;
+    done = true;
+    po?.disconnect();
+    clearTimeout(net);
+    requestAnimationFrame(() => requestAnimationFrame(cb));
+  };
+  const onLoad = () => { loaded = true; go(); };
+  if (!loaded) addEventListener('load', onLoad, { once: true });
+  if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('largest-contentful-paint')) {
+    po = new PerformanceObserver((list) => { if (list.getEntries().length) { painted = true; go(); } });
+    po.observe({ type: 'largest-contentful-paint', buffered: true });
+  } else painted = true;
+  const net = setTimeout(() => { painted = true; go(); }, 3000);
+  go();
+  return () => { done = true; po?.disconnect(); clearTimeout(net); removeEventListener('load', onLoad); };
+}
+
+/* films: the right size for the screen, and none at all on save-data or with reduced motion (the poster stays, and it
+   is the film's first frame). The poster is set at once; the film itself is asked for once the opening has put the
+   title up and the page has painted (afterPaint), since the hero's poster paints after the title and is the LCP.
+   ready() runs when the film has its source. Returns a cleanup. */
+export function armFilm(v: HTMLVideoElement, ready: () => void = () => {}): () => void {
   const wide = isWide();
   if (wide && v.dataset.posterWide) v.poster = v.dataset.posterWide;
-  if (isLite()) return false;
-  if (!v.getAttribute('src')) {
-    v.src = (wide && v.dataset.srcWide) || v.dataset.src || '';
-    v.preload = 'auto';
-  }
-  return true;
+  if (isLite() || isCalm()) return () => {};
+  if (v.getAttribute('src')) { ready(); return () => {}; }
+  let stopPaint = () => {};
+  const stopTitle = onTitled(() => {
+    stopPaint = afterPaint(() => {
+      v.src = (wide && v.dataset.srcWide) || v.dataset.src || '';
+      v.preload = 'auto';
+      ready();
+    });
+  });
+  return () => { stopTitle(); stopPaint(); };
 }

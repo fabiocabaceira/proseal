@@ -1,143 +1,136 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { useInView } from '../../hooks/home/useInView';
-import { useTapeGlide } from '../../hooks/home/useTapeGlide';
-import { ringOffset, wrapIndex } from './ring';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { pad2 } from './ring';
+import { FactSheet } from '../works/Facts';
 
 interface Print {
   readonly slug: string;
   readonly alt: string;
   readonly place: string;
   readonly caption: string;
+  readonly work: string;
+  readonly where: string;
+  readonly href: string;
 }
 
 const PRINTS = [
-  { slug: 'gunwharf-arch', alt: 'Stone arch and repainted iron roof trusses at Gun Wharf', place: 'Gun Wharf', caption: 'The iron roof, restored' },
-  { slug: 'lgfs-a', alt: 'New light steel framing standing inside the Gun Wharf building', place: 'Gun Wharf', caption: 'A new steel frame inside' },
-  { slug: 'rock', alt: 'Timber frame house under scaffolding with the Rock of Gibraltar behind', place: 'New houses', caption: 'Under the Rock' },
-  { slug: 'slates', alt: 'Roofer laying slate with roof windows already set, the bay behind', place: 'New houses', caption: 'Slate, laid by hand' },
-  { slug: 'site-view', alt: 'The whole site seen from above, with the bay of Gibraltar behind', place: 'New houses', caption: 'The site from above' },
-  { slug: 'frame-1', alt: 'Two timber frame houses going up inside scaffolding, a worker on the roof', place: 'New houses', caption: 'Frames up' },
+  /* 7/12 (Fábio): Beaulieu House and the Bourne Place building in front; Gun Wharf and roofing out */
+  { slug: 'projects/beaulieu-house/infinity-pool', alt: 'An infinity pool edged in pale stone, running out towards the sea and the coast beyond', place: 'Beaulieu House', caption: 'The infinity pool, looking out to sea', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
+  { slug: 'projects/bourne-place/facade-after', alt: 'A long yellow facade with dark green shutters and white mouldings, restored', place: 'Bourne Place building', caption: 'The restored facade', work: 'Restoration', where: 'Gibraltar', href: 'works.html#bourne-place' },
+  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'Buena Vista Villas', caption: 'Beneath the Rock', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
+  { slug: 'projects/beaulieu-house/staircase', alt: 'A curved staircase with a black iron balustrade under a large chandelier', place: 'Beaulieu House', caption: 'The main staircase', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
+  { slug: 'projects/bourne-place/roof-steel', alt: 'New steel beams and columns going up on the roof, with scaffolding along the edge', place: 'Bourne Place building', caption: 'A new steel-framed floor on the roof', work: 'Steel framing', where: 'Gibraltar', href: 'works.html#bourne-place' },
+  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'Buena Vista Villas', caption: 'The site from above', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
 ] as const satisfies readonly Print[];
 
 const COUNT = PRINTS.length;
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
 
-type CardVars = CSSProperties & Record<`--${string}`, string>;
-
-/* one print in front, the rest fanned behind it: read by the .fan-card rule in site.css */
-function fanned(rel: number, spread: number): CardVars {
-  const a = Math.abs(rel);
-  return {
-    '--x': `${(rel * spread * (1 - a * 0.07)).toFixed(1)}px`,
-    '--y': `${a * 12}px`,
-    '--r': `${rel * 4.5}deg`,
-    '--s': (1 - a * 0.1).toFixed(3),
-    '--z': String(20 - a * 2 - (rel < 0 ? 1 : 0)),
-    '--o': a > 2.5 ? '0' : '1',
-    '--dim': String(Math.min(1, a * 0.5)),
-    pointerEvents: a > 2.5 ? 'none' : undefined,
-  };
-}
-
-/* Pointing at a print behind lifts it; pressing it, the arrows, the keys or a swipe bring another to the front. */
+/* On site, set like a monograph spread: one photograph large, its title block beside it (number, project, what it shows,
+   the work and where), and the whole set below as an index of thumbnails. Swipe or scroll the photograph, use the arrows,
+   or pick a thumbnail. On phones the project's name sits over the bottom of the photograph instead. */
 export default function OnSite() {
-  const section = useRef<HTMLElement>(null);
-  const tapes = useRef<HTMLDivElement>(null);
-  const firstCard = useRef<HTMLLIElement>(null);
-  const touchX = useRef<number | null>(null);
-  const [cur, setCur] = useState(0);
-  const [lifted, setLifted] = useState<number | null>(null);
-  /* how far apart the prints stand, from the width of a print; unknown until it can be measured */
-  const [spread, setSpread] = useState<number | null>(null);
-  const seen = useInView(section, 0);
-  useTapeGlide(section, tapes, seen);
+  const row = useRef<HTMLUListElement>(null);
+  const aim = useRef<number | null>(null);
+  const [active, setActive] = useState(0);
+  const p = PRINTS[active];
 
-  useEffect(() => {
-    const measure = () => {
-      const w = firstCard.current?.offsetWidth ?? 0;
-      setSpread(w * (matchMedia('(min-width:900px)').matches ? 0.5 : 0.3));
-    };
-    measure();
-    addEventListener('resize', measure);
-    return () => removeEventListener('resize', measure);
-  }, []);
+  const onScroll = () => {
+    const el = row.current;
+    if (!el || !el.clientWidth) return;
+    const at = clampTo(Math.round(el.scrollLeft / el.clientWidth), COUNT - 1);
+    if (aim.current !== null) {
+      if (at === aim.current) aim.current = null;
+      return;
+    }
+    setActive(at);
+  };
 
-  const go = (i: number) => {
-    setCur(wrapIndex(i, COUNT));
-    setLifted(null);
+  const go = (to: number) => {
+    const el = row.current;
+    if (!el) return;
+    const k = clampTo(to, COUNT - 1);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');
+    aim.current = k;
+    window.setTimeout(() => { if (aim.current === k) aim.current = null; }, 1200);
+    el.scrollTo({ left: k * el.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+    setActive(k);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
   };
 
   return (
-    <section className={seen ? 'works seen' : 'works'} id="works" ref={section}>
-      <div className="tapes" aria-hidden="true" ref={tapes}>
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="works-copy">
+    <section className="works" id="works">
+      <p className="works-k">
+        <span>From our own sites</span>
+        <span>Gibraltar</span>
+      </p>
+      <div className="works-head">
         <h2 className="h">
           On{" "}
           <em>site.</em>
         </h2>
-        <p className="works-p">Photographs taken on our own sites in Gibraltar.</p>
-        <p className="fan-nav">
-          <button type="button" className="fan-prev" aria-label="Previous photograph" onClick={() => go(cur - 1)}>{ARROW}</button>
-          <span className="fan-count" aria-live="polite">{`${cur + 1} / ${COUNT}`}</span>
-          <button type="button" className="fan-next" aria-label="Next photograph" onClick={() => go(cur + 1)}>{ARROW}</button>
-        </p>
-        <p><a className="line" href="works.html" data-cta="home-works">See all the works</a></p>
+        <div className="works-copy">
+          <p className="works-p">Photographed on our own sites across Gibraltar, <span>while the work is under way.</span></p>
+        </div>
       </div>
-      <div
-        className="fan"
-        id="fan"
-        tabIndex={0}
-        aria-label="Photographs from our sites"
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
-          if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-        }}
-      >
-        <ul
-          className="fan-stage"
-          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-          onTouchEnd={(e) => {
-            const x0 = touchX.current;
-            if (x0 === null) return;
-            touchX.current = null;
-            const dx = e.changedTouches[0].clientX - x0;
-            if (Math.abs(dx) > 36) go(cur + (dx < 0 ? 1 : -1));
-          }}
-        >
-          {PRINTS.map((p, k) => {
-            const rel = ringOffset(k, cur, COUNT);
-            const front = spread !== null && rel === 0;
-            return (
-              <li
-                key={p.slug}
-                ref={k === 0 ? firstCard : undefined}
-                className={`fan-card${front ? ' front' : ''}${lifted === k ? ' up' : ''}`}
-                style={spread === null ? undefined : fanned(rel, spread)}
-                onPointerEnter={(e) => { if (e.pointerType === 'mouse' && k !== cur) setLifted(k); }}
-                onPointerLeave={() => setLifted((l) => (l === k ? null : l))}
-                onClickCapture={(e) => {
-                  /* a print behind comes to the front; only the front one goes on to open large (Lightbox) */
-                  if (k === cur) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  go(k);
-                }}
-              >
-                <a href={`img/${p.slug}-1600.webp`} className="card">
-                  <img src={`img/${p.slug}-480.webp`} srcSet={`img/${p.slug}-480.webp 480w, img/${p.slug}-900.webp 900w`} sizes="(min-width:900px) 300px, 60vw" alt={p.alt} loading="lazy" decoding="async" />
-                  <span className="fan-t">
-                    <b>{p.place}</b>
-                    <span className="card-l">{p.caption}</span>
+      <div className="os ox" role="region" aria-roledescription="carousel" aria-label="Photographs from our sites">
+        <div className="ox-stage">
+          <ul className="ox-row" ref={row} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}>
+            {PRINTS.map((q, k) => (
+              <li className="ox-i" key={q.slug} aria-roledescription="slide" aria-label={`${k + 1} of ${COUNT}`}>
+                <a className="ox-img" href={q.href} draggable={false} tabIndex={k === active ? 0 : -1} data-cta="home-onsite">
+                  <img src={`img/${q.slug}-900.webp`} srcSet={`img/${q.slug}-480.webp 480w, img/${q.slug}-900.webp 900w, img/${q.slug}-1600.webp 1600w`} sizes="(min-width:900px) 520px, 92vw" alt={q.alt} loading={k === 0 ? undefined : 'lazy'} decoding="async" draggable={false} />
+                  <span className="ox-cover" aria-hidden="true">
+                    <span className="ox-cover-k">{`${pad2(k + 1)} · ${q.work}`}</span>
+                    <span className="ox-cover-n">{q.place}</span>
                   </span>
                 </a>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+          <i className="cm tl" aria-hidden="true" />
+          <i className="cm tr" aria-hidden="true" />
+          <i className="cm bl" aria-hidden="true" />
+          <i className="cm br" aria-hidden="true" />
+        </div>
+        {/* on phones the section's lead line moves here, into the room beside the thumbnails (the one above is hidden there) */}
+        <p className="ox-note">Photographed on our own sites across Gibraltar, <span>while the work is under way.</span></p>
+        <div className="ox-side">
+          <div className="ox-block" key={active} aria-live="polite">
+            <p className="ox-k">
+              <span>Photograph</span>
+              <span><b>{pad2(active + 1)}</b>{` / ${pad2(COUNT)}`}</span>
+            </p>
+            <h3 className="ox-name">{p.place}</h3>
+            <p className="ox-cap">{p.caption}</p>
+            <FactSheet facts={[{ icon: 'tools', label: 'Our work', value: p.work }, { icon: 'pin', label: 'Location', value: p.where }]} name={p.place} />
+            <a className="line ox-go" href={p.href} data-cta="home-onsite-project">View the project</a>
+          </div>
+          <div className="ox-foot">
+            <ol className="ox-index" aria-label="All photographs">
+              {PRINTS.map((q, k) => (
+                <li key={q.slug}>
+                  <button type="button" className="ox-th" aria-label={`Photograph ${k + 1}: ${q.caption}`} aria-current={k === active ? 'true' : undefined} onClick={() => go(k)}>
+                    <img src={`img/${q.slug}-480.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+                    <span>{pad2(k + 1)}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="os-nav ox-nav">
+              <button type="button" className="os-prev" aria-label="Previous photograph" disabled={active === 0} onClick={() => go(active - 1)}>{ARROW}</button>
+              <button type="button" className="os-next" aria-label="Next photograph" disabled={active === COUNT - 1} onClick={() => go(active + 1)}>{ARROW}</button>
+              <a className="pill dark os-all" href="works.html" data-cta="home-works">
+                See all our projects
+                {ARROW}
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

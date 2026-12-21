@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { useInView } from '../../hooks/home/useInView';
 import { isCalm } from '../../lib/site';
 import { pad2, ringOffset, wrapIndex } from './ring';
+import { useInView } from '../../hooks/home/useInView';
 
 interface Reel {
   readonly id: string;
   /* what the film says, read out on the film itself */
   readonly title: string;
-  /* its line in the list beside the carousel */
+  /* its theme, as its line in the list beside the carousel */
   readonly label: string;
+  /* what the theme covers, under its line in the list */
+  readonly covers: string;
+  /* whether the film has a soundtrack: a silent film has no speaker button */
+  readonly sound: boolean;
 }
 
 const REELS = [
-  { id: 'r1-we-do-both', title: 'We do both.', label: 'We do both' },
-  { id: 'r2-water', title: 'Water always finds the gap.', label: 'Water always finds the gap' },
-  { id: 'r3-three-questions', title: 'Hiring a builder in Gibraltar? Ask three questions.', label: 'Ask three questions' },
-  { id: 'r4-europa-point', title: 'Site news: Europa Point.', label: 'Site news: Europa Point' },
+  { id: 't1-services-approach', title: 'Our services and approach.', label: 'Our services and approach', covers: 'What we build and how we work', sound: true },
+  { id: 't2-completed-projects', title: 'Completed projects: Buena Vista, Healy House and GibMed Clinic.', label: 'Completed projects', covers: 'Buena Vista, Healy House and GibMed Clinic', sound: true },
+  { id: 't3-ongoing-projects', title: 'Ongoing projects: The Villas at Beacon Point, Turicum Bank and Lancashire House.', label: 'Ongoing projects', covers: 'The Villas at Beacon Point, Turicum Bank and Lancashire House', sound: true },
 ] as const satisfies readonly Reel[];
 
 const R = REELS.length;
@@ -31,12 +34,11 @@ const SOUND_ICON = (
   </svg>
 );
 
-/* the front reel straight, the neighbours leaning behind it like photographs on a table, the rest hidden */
+/* the front reel in front, the neighbours smaller behind it, all upright; the rest hidden */
 function cardStyle(d: number, wide: boolean): CSSProperties {
   const a = Math.abs(d);
-  const rot = a === 0 ? 1.5 : (d < 0 ? -2 : 2.5) * (a === 1 ? 1 : 0.6);
   return {
-    transform: `translate3d(${d * (wide ? 74 : 60)}%,0,0) scale(${Math.max(0.7, 1 - a * 0.13)}) rotate(${rot}deg)`,
+    transform: `translate3d(${d * (wide ? 74 : 60)}%,0,0) scale(${Math.max(0.7, 1 - a * 0.13)})`,
     zIndex: 50 - a,
     opacity: a > 1 ? 0 : 1,
     pointerEvents: a > 1 ? 'none' : 'auto',
@@ -73,6 +75,34 @@ function syncFilms(films: readonly (HTMLVideoElement | null)[], cur: number, inV
 
 const audibleNow = (films: readonly (HTMLVideoElement | null)[]) => films.map((v) => !!v && !v.muted && !v.paused);
 
+/* The carousel counts as on screen once 30 % of it has stayed in view for a moment, and as gone only when it has left the
+   screen completely. Scrolling past it, or back up through it, then does not start and stop the films on every frame,
+   which on an iPhone stalls the scroll. */
+function useOnScreen(target: RefObject<Element | null>): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = target.current;
+    if (!el) return;
+    let wait = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const last = entries.at(-1);
+        if (!last) return;
+        clearTimeout(wait);
+        if (last.intersectionRatio >= 0.3) wait = window.setTimeout(() => setOn(true), 150);
+        else if (!last.isIntersecting) setOn(false);
+      },
+      { threshold: [0, 0.3] },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(wait);
+    };
+  }, [target]);
+  return on;
+}
+
 /* Reels: the carousel (the Pantiera component) with a short text and the list of the films beside it. One tap on the
    speaker turns the sound on inside the tap, the only place iOS allows it. Arrows, keys, a mouse drag, a swipe and the
    trackpad's sideways gesture move one reel at a time. */
@@ -86,7 +116,7 @@ export default function Reels() {
   const [cur, setCur] = useState(0);
   const [wide, setWide] = useState(false);
   const [audible, setAudible] = useState<readonly boolean[]>(() => CARDS.map(() => false));
-  const inView = useInView(box, 0.3);
+  const inView = useOnScreen(box);
 
   const filmRefs = useMemo(() => CARDS.map((_, i) => (el: HTMLVideoElement | null) => { films.current[i] = el; }), []);
   const go = (i: number) => setCur(wrapIndex(i, N));
@@ -150,10 +180,11 @@ export default function Reels() {
     return () => removeEventListener('pointerup', release);
   }, [move]);
 
-  /* the trackpad's sideways gesture: one reel per gesture, however long it is */
+  /* the trackpad's sideways gesture: one reel per gesture, however long it is. The listener cannot be passive (it stops the
+     browser's back-swipe), so it is only attached where there is a trackpad or a mouse, never on a touch screen. */
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     let locked = false;
     let acc = 0;
     let idle = 0;
@@ -192,22 +223,30 @@ export default function Reels() {
     readSound();
   };
 
+  /* 6/12 (Tomás): the plan of a ProSeal house (project 221058, level with the living room, kitchen and pool), only
+     walls, doors, windows and stairs, drawn in light ink in full view beside the films (under them on the phone), as the yacht drawing on the Pantiera site */
+  const drawn = useInView(box, 0.25, true);
+
   return (
-    <div className="reels-row">
+    <div className={drawn ? 'reels-row drawn' : 'reels-row'}>
+      <div className="reels-planta" aria-hidden="true" data-fundo="" />
       <div className="reels-copy">
         <h2 className="h">
-          Short films,{" "}
-          <em>from the site.</em>
+          Our work,{" "}
+          <em>in three short films.</em>
         </h2>
         <p className="reels-p">
-          Under a minute each. What we build, where water gets in, and what to ask before you hire a builder in Gibraltar.
+          Under a minute each: our services and approach, the projects we have completed and the projects on site now.
         </p>
         <ol className="reels-list">
           {REELS.map((r, i) => (
             <li key={r.id}>
               <button type="button" data-reel-go={i} aria-current={i === cur % R ? 'true' : undefined} onClick={() => go(i)}>
                 <span>{pad2(i + 1)}</span>
-                {r.label}
+                <b>
+                  {r.label}
+                  <small>{r.covers}</small>
+                </b>
               </button>
             </li>
           ))}
@@ -266,24 +305,26 @@ export default function Reels() {
                   preload="none"
                   poster={`img/reels/${r.id}.webp`}
                   data-src={`img/reels/${r.id}.mp4`}
-                  width={540}
-                  height={960}
+                  width={720}
+                  height={1280}
                   aria-label={`Reel: ${r.title}`}
                   onEnded={() => { if (cur === i) go(i + 1); }}
                   onPlay={readSound}
                   onPause={readSound}
                   onVolumeChange={readSound}
                 />
-                <button
-                  type="button"
-                  className="reels-som"
-                  aria-pressed={audible[i]}
-                  aria-label={audible[i] ? 'Mute' : 'Turn sound on'}
-                  tabIndex={d === 0 ? 0 : -1}
-                  onClick={() => toggleSound(i)}
-                >
-                  {SOUND_ICON}
-                </button>
+                {r.sound && (
+                  <button
+                    type="button"
+                    className="reels-som"
+                    aria-pressed={audible[i]}
+                    aria-label={audible[i] ? 'Mute' : 'Turn the sound on'}
+                    tabIndex={d === 0 ? 0 : -1}
+                    onClick={() => toggleSound(i)}
+                  >
+                    {SOUND_ICON}
+                  </button>
+                )}
               </li>
             );
           })}
