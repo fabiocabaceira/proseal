@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 interface Props {
   open: boolean;
@@ -6,21 +6,19 @@ interface Props {
   onClose: () => void;
 }
 
-/* full-screen menu for phones: shown, then faded in on the next frame; faded out, then hidden after the fade */
-export default function Menu({ open, current, onClose }: Props) {
-  const [shown, setShown] = useState(open);
-  const [faded, setFaded] = useState(false);
+export const NAV = [
+  ['index.html', 'Home'],
+  ['works.html', 'Works'],
+  ['how.html', 'How we work'],
+  ['careers.html', 'Careers'],
+  ['quote.html', 'Request a quote'],
+] as const;
 
+/* the panel below 1024px, as on detalhesdosal.com: always in the DOM. Shut is visibility hidden, opacity 0 and inert; open is
+   data-aberto, so the transition always has a state to start from. The navy is a sibling behind the links. */
+export default function Menu({ open, current, onClose }: Props) {
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
-    if (open) {
-      setShown(true);
-      const r = requestAnimationFrame(() => setFaded(true));
-      return () => cancelAnimationFrame(r);
-    }
-    setFaded(false);
-    const t = setTimeout(() => setShown(false), 360);
-    return () => clearTimeout(t);
   }, [open]);
 
   useEffect(() => {
@@ -30,24 +28,28 @@ export default function Menu({ open, current, onClose }: Props) {
       onClose();
       document.getElementById('menuBtn')?.focus();
     };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
   }, [open, onClose]);
 
-  const here = (href: string) => (href === current ? 'page' : undefined);
-
   return (
-    <div className={`menu${faded ? ' open' : ''}`} id="menu" hidden={!shown}>
+    <div id="menu-navegacao" className="menu-painel" data-aberto={open ? '' : undefined} aria-hidden={!open} inert={!open}>
+      <div className="menu-fundo" aria-hidden="true" />
       <nav aria-label="Menu">
-        <a href="index.html" aria-current={here('index.html')}>Home</a>{' '}
-        <a href="works.html" aria-current={here('works.html')}>Works</a>{' '}
-        <a href="how.html" aria-current={here('how.html')}>How we work</a>{' '}
-        <a href="quote.html" data-cta="menu-quote" aria-current={here('quote.html')}><em>Request a quote</em></a>
+        {NAV.map(([href, label], i) => (
+          <a
+            key={href}
+            href={href}
+            className="menu-item"
+            aria-current={href === current ? 'page' : undefined}
+            data-cta={href === 'quote.html' ? 'menu-quote' : undefined}
+            onClick={onClose}
+            style={{ transitionDelay: open ? `${0.12 + i * 0.06}s` : '0s' }}
+          >
+            {label}
+          </a>
+        ))}
       </nav>
-      <p className="menu-foot">
-        <a href="tel:+35020047974" data-cta="menu-call" aria-label="Call +350 200 47974"><svg aria-hidden="true"><use href="#i-call" /></svg></a>{' '}
-        <a href="mailto:info@prosealconstruction.com" data-cta="menu-mail" aria-label="Email ProSeal Construction"><svg aria-hidden="true"><use href="#i-mail" /></svg></a>
-      </p>
     </div>
   );
 }

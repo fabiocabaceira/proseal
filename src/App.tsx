@@ -14,13 +14,18 @@ import HomePage from './pages/Home';
 import WorksPage from './pages/Works';
 import HowPage from './pages/How';
 import QuotePage from './pages/Quote';
+import CareersPage from './pages/Careers';
 
 const PAGES: Record<PageKey, () => React.JSX.Element> = {
   index: HomePage,
   works: WorksPage,
   how: HowPage,
   quote: QuotePage,
+  careers: CareersPage,
 };
+
+/* the pages that show the developer's renders of The Villas Beacon Point credit them in the footer */
+const SHOWS_RENDERS: ReadonlySet<PageKey> = new Set(['works']);
 
 export default function App({ page }: { page: PageKey }) {
   const Page = PAGES[page];
@@ -31,10 +36,13 @@ export default function App({ page }: { page: PageKey }) {
 
   useEffect(() => {
     if (!home) finishOpening();
-    const smooth = () => document.documentElement.classList.add('smooth');
-    if (document.readyState === 'complete') smooth();
-    else window.addEventListener('load', smooth, { once: true });
-    return () => window.removeEventListener('load', smooth);
+    /* every page opens at the top; a link to a section (#...) still lands on that section. The document never gets
+       scroll-behavior: smooth: on iOS WebKit it fights the finger and the toolbar coming back, and the scroll seizes and
+       hiccups on the way up. */
+    history.scrollRestoration = 'manual';
+    const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
+    if (reloaded && location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    if (reloaded || !location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [home]);
 
   useLeadSource();
@@ -47,7 +55,7 @@ export default function App({ page }: { page: PageKey }) {
       <Menu open={menuOpen} current={current} onClose={closeMenu} />
       {home && <Seal />}
       <Page />
-      <Footer />
+      <Footer renders={SHOWS_RENDERS.has(page)} />
       <Dock />
       <Lightbox />
     </>
