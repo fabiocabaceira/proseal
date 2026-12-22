@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ApplyForm, { type Pick } from '../components/forms/ApplyForm';
 import ProSealMark from '../components/forms/ProSealMark';
+import TradeIcon from '../components/TradeIcon';
 import { TRADES } from '../data/roles';
 
 const ROLES = [
@@ -54,14 +55,18 @@ export default function CareersPage() {
           ))}
           <article className="cr-role cr-trades" id="trades">
             <h3 className="pj-name">Trades</h3>
-            <div>
-              <p className="pj-p">We welcome applications from every trade on site. Choose yours to start.</p>
-              <ul>
-                {[...TRADES, 'Other trade'].map((t) => (
-                  <li key={t}><a href="#apply" onClick={() => setPick({ role: t })} data-cta="careers-trade">{t}</a></li>
-                ))}
-              </ul>
-            </div>
+            <p className="pj-p">We welcome applications from every trade on site. Choose yours to start.</p>
+            <ul>
+              {[...TRADES, 'Other trade'].map((t) => (
+                <li key={t}>
+                  <a href="#apply" onClick={() => setPick({ role: t })} data-cta="careers-trade">
+                    <TradeIcon trade={t} />
+                    <b>{t}</b>
+                    <svg className="tr-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </article>
         </div>
       </section>

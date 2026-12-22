@@ -1757,33 +1757,68 @@ html.calm .ox-block{animation:none}
 @media (min-width:900px) and (max-width:1179px){ .trust-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (min-width:1180px){ .trust-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
-/* 22/12 (Ricardo) · our projects: the list of projects in the groups of the works page; the one shown below is marked */
-.pf{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;margin:20px 0 24px}
-.pf-k{padding-bottom:9px;border-bottom:1px solid var(--ink);font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
-.pf ul{display:grid;align-content:start}
-.pf-g:last-child{grid-column:1 / -1}
-.pf-g:last-child ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
-.pf-b{display:block;width:100%;font-family:inherit;height:100%;min-height:52px;padding:9px 0 9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 var(--navy);transition:box-shadow .3s var(--ease),color .3s var(--ease)}
-.pf-b b{display:block;font-size:15px;font-weight:400;line-height:1.2;letter-spacing:-.015em}
-.pf-b small{display:block;margin-top:3px;font-size:12px;line-height:1.25;color:var(--mute)}
-.pf-b[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--navy)}
-.pf-b[aria-pressed="true"] b{font-weight:600}
-.pf-b:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
-@media (hover:hover){ .pf-b:hover{box-shadow:inset 3px 0 0 var(--line)} .pf-b[aria-pressed="true"]:hover{box-shadow:inset 3px 0 0 var(--navy)} }
+/* 22/12 (Tomás) · our projects: the names set in type, as they were under the hero, now across the full width of the page
+   and on its own background: ten projects, five to a row (two on phones). A name shows that project's photographs below */
+.pf-head{display:grid;gap:8px;margin-bottom:22px}
+.pf-head .works-p span{display:inline;margin:0}
+.pf-go{margin-top:16px}
+.pf-go svg{width:16px;height:16px;margin-left:8px;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:-3px}
+.tw-list{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:24px;border-top:1px solid rgba(16,28,46,.18);border-left:1px solid rgba(16,28,46,.18)}
+.tw{min-width:0;border-right:1px solid rgba(16,28,46,.18);border-bottom:1px solid rgba(16,28,46,.18)}
+.tw > button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:84px;padding:14px 6px 13px;border:0;background:none;font-family:inherit;color:var(--ink);text-align:center;cursor:pointer}
+.tw-name{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px;line-height:1;opacity:.72;transition:opacity .4s var(--ease)}
+.tw-name > span{display:block;white-space:nowrap}
+.tw-kind{font-size:8.5px;line-height:1.35;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.tw-pre,.tw-post{font-size:.52em;font-weight:400;letter-spacing:.38em;margin-right:-.38em;text-transform:uppercase}
+.tw-turicum .tw-main{font-weight:500;font-stretch:125%;letter-spacing:.24em;margin-right:-.24em;text-transform:uppercase}
+.tw-turicum .tw-post{letter-spacing:.44em;margin-right:-.44em}
+.tw-gibmed .tw-main{font-size:1.42em;font-weight:700;font-stretch:94%;letter-spacing:-.04em}
+.tw-gibmed .tw-post{font-size:.56em;letter-spacing:.3em;margin-right:-.3em}
+.tw-lancashire .tw-main{font-size:1.3em;font-weight:400;font-stretch:75%;letter-spacing:.04em;margin-right:-.04em;text-transform:uppercase}
+.tw-lancashire .tw-post{letter-spacing:.46em;margin-right:-.46em}
+.tw-buena-vista .tw-main{font-size:1.36em;font-style:italic;font-weight:300;letter-spacing:-.025em}
+.tw-buena-vista .tw-post{letter-spacing:.5em;margin-right:-.5em}
+.tw-healy .tw-main{padding:7px 0 6px;border-block:1px solid rgba(16,28,46,.4);font-size:.9em;font-weight:300;font-stretch:118%;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase}
+.tw-beacon .tw-pre{letter-spacing:.42em;margin-right:-.42em}
+.tw-beacon .tw-main{font-size:.84em;font-weight:500;font-stretch:118%;letter-spacing:.16em;margin-right:-.16em;text-transform:uppercase}
+.tw-beaulieu .tw-main{font-size:1.5em;font-weight:200;letter-spacing:-.03em}
+.tw-bourne .tw-main{font-size:.98em;font-weight:600;letter-spacing:.09em;margin-right:-.09em;text-transform:uppercase}
+.tw-city-mill .tw-main{font-size:1.36em;font-weight:600;font-stretch:75%;letter-spacing:.01em}
+.tw-freemantle .tw-main{font-size:1.16em;font-weight:300;font-stretch:125%;letter-spacing:-.01em}
+/* the project on show: a bar in the company's navy */
+.tw > button::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-1px;height:3px;background:var(--navy);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.tw > button[aria-pressed="true"]::after{transform:scaleX(1)}
+.tw > button[aria-pressed="true"] .tw-name{opacity:1}
+.tw > button[aria-pressed="true"] .tw-kind{color:var(--ink)}
+.tw > button:focus-visible{outline:2px solid var(--navy);outline-offset:-4px}
+@media (hover:hover){ .tw > button:hover .tw-name{opacity:1} }
 @media (min-width:900px){
-  .pf{grid-template-columns:3fr 3fr 4fr;gap:clamp(28px,3.4vw,56px);margin:44px 0 52px}
-  .pf-g:last-child{grid-column:auto}
-  .pf-g:last-child ul{column-gap:24px}
-  .pf-b{min-height:62px;padding:11px 0 11px 14px}
-  .pf-b b{font-size:17px}
-  .pf-b small{font-size:13px}
+  .pf-head{grid-template-columns:7fr 5fr;gap:0 72px;align-items:start;margin-bottom:44px}
+  .pf-head .works-p{grid-column:2;grid-row:1 / span 2}
+  .pf-go{margin-top:28px}
+  .tw-list{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:64px}
+  .tw > button{gap:14px;min-height:158px;padding:24px 8px 22px}
+  .tw-name{font-size:clamp(13.5px,1.42vw,22px);gap:7px}
+  .tw-kind{font-size:clamp(8.5px,.7vw,10.5px)}
 }
 
 /* 22/12 (Ricardo) · careers: every trade can apply */
 #applyForm .opts label:last-child:nth-child(odd){grid-column:1 / -1}
 .cr-go{margin-top:20px}
-.cr-trades ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.cr-trades li a{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(16,28,46,.24);border-radius:99px;font-size:15px;color:var(--ink);text-decoration:none;transition:background-color .3s var(--ease),color .3s var(--ease)}
-.cr-trades li a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
-@media (hover:hover){ .cr-trades li a:hover{background:var(--navy);color:#fff} }
+.cr-trades ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:20px;background:rgba(16,28,46,.18);border:1px solid rgba(16,28,46,.18)}
+.cr-trades li{min-width:0;background:var(--stone)}
+.cr-trades li:last-child{grid-column:span 2}
+.cr-trades li a{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:20px;height:100%;min-height:118px;padding:16px;color:var(--ink);text-decoration:none;transition:background-color .35s var(--ease),color .35s var(--ease)}
+.cr-trades .tr-i{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cr-trades b{font-size:18px;font-weight:400;line-height:1.15;letter-spacing:-.02em}
+.cr-trades .tr-go{position:absolute;top:16px;right:16px;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.45;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.cr-trades li a:focus-visible{outline:2px solid var(--navy);outline-offset:-3px}
+@media (hover:hover){ .cr-trades li a:hover{background:var(--navy);color:#fff} .cr-trades li a:hover .tr-go{opacity:1;transform:translate(2px,-2px)} }
+@media (min-width:900px){
+  .cr-trades ul{grid-column:1 / -1;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px}
+  .cr-trades li a{min-height:176px;padding:24px}
+  .cr-trades .tr-i{width:48px;height:48px}
+  .cr-trades b{font-size:24px;font-weight:300}
+  .cr-trades .tr-go{top:24px;right:24px;width:18px;height:18px}
+}
 @media (min-width:900px){ .cr-trades{grid-column:1 / -1;display:grid;grid-template-columns:subgrid} }

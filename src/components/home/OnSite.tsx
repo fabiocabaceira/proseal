@@ -3,20 +3,19 @@ import { pad2 } from './ring';
 import { FactSheet } from '../works/Facts';
 import { PORTFOLIO } from '../../data/portfolio';
 
-const ALL = PORTFOLIO.flatMap((g) => g.projects);
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
 
-/* Our projects (Ricardo, 22/12: «o nosso portfolio mas organizado»). The list of projects comes first, in the groups of the
-   works page; picking one fills the spread below with that project only: one photograph large, its title block beside it
+/* Our projects (Ricardo, 22/12: «o nosso portfolio mas organizado»). The clients' grid comes first (Tomás, 22/12: the
+   one that sat under the hero); picking a name fills the spread below with that project only: one photograph large, its title block beside it
    and its six photographs as thumbnails. Swipe or scroll the photograph, use the arrows, or pick a thumbnail. On phones
    the project's name sits over the bottom of the photograph instead. */
 export default function OnSite() {
   const row = useRef<HTMLUListElement>(null);
   const aim = useRef<number | null>(null);
   const [active, setActive] = useState(0);
-  const [id, setId] = useState(ALL[0].id);
-  const project = ALL.find((x) => x.id === id) ?? ALL[0];
+  const [id, setId] = useState(PORTFOLIO[0].id);
+  const project = PORTFOLIO.find((x) => x.id === id) ?? PORTFOLIO[0];
   const photos = project.photos;
   const COUNT = photos.length;
   const p = photos[active];
@@ -62,32 +61,33 @@ export default function OnSite() {
         <span>Our clients and project portfolio</span>
         <span>Gibraltar</span>
       </p>
-      <div className="works-head">
+      <div className="pf-head">
         <h2 className="h">
           Our{" "}
           <em>projects.</em>
         </h2>
-        <div className="works-copy">
-          <p className="works-p">Our client portfolio spans the private, corporate and public sectors, <span>reflecting our expertise in delivering projects across a diverse range of construction disciplines.</span></p>
-        </div>
+        <p className="works-p">Our client portfolio spans the private, corporate and public sectors, <span>reflecting our expertise in delivering projects across a diverse range of construction disciplines.</span></p>
+        <p className="pf-go">
+          <a className="pill dark" href="works.html" data-cta="home-works">
+            See all our projects
+            {ARROW}
+          </a>
+        </p>
       </div>
-      <div className="pf" role="group" aria-label="Choose a project">
-        {PORTFOLIO.map((g) => (
-          <div className="pf-g" key={g.title}>
-            <h3 className="pf-k">{g.title}</h3>
-            <ul>
-              {g.projects.map((x) => (
-                <li key={x.id}>
-                  <button type="button" className="pf-b" aria-pressed={x.id === id} aria-controls="pf-stage" onClick={() => choose(x.id)} data-cta={`home-portfolio-${x.id}`}>
-                    <b>{x.name}</b>
-                    <small>{x.kind}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <ul className="tw-list" aria-label="Choose a project">
+        {PORTFOLIO.map((x) => (
+          <li key={x.id} className={`tw tw-${x.mark}`}>
+            <button type="button" aria-pressed={x.id === id} aria-controls="pf-stage" onClick={() => choose(x.id)} data-cta={`home-portfolio-${x.id}`}>
+              <span className="tw-name">
+                {x.pre && <span className="tw-pre">{x.pre} </span>}
+                <span className="tw-main">{x.main}</span>
+                {x.post && <span className="tw-post"> {x.post}</span>}
+              </span>
+              <span className="tw-kind">{x.kind}</span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
       <div className="os ox" id="pf-stage" role="region" aria-roledescription="carousel" aria-label={`Photographs of ${project.name}`}>
         <div className="ox-stage">
           <ul className="ox-row" key={id} ref={row} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}>
@@ -133,10 +133,6 @@ export default function OnSite() {
             <div className="os-nav ox-nav">
               <button type="button" className="os-prev" aria-label="Previous photograph" disabled={active === 0} onClick={() => go(active - 1)}>{ARROW}</button>
               <button type="button" className="os-next" aria-label="Next photograph" disabled={active === COUNT - 1} onClick={() => go(active + 1)}>{ARROW}</button>
-              <a className="pill dark os-all" href="works.html" data-cta="home-works">
-                See all our projects
-                {ARROW}
-              </a>
             </div>
           </div>
         </div>
