@@ -1,5 +1,5 @@
 import Hero from '../components/home/Hero';
-import Trust from '../components/home/Trust';
+import About from '../components/home/About';
 import Reels from '../components/home/Reels';
 import WhatWeDo from '../components/home/WhatWeDo';
 import OnSite from '../components/home/OnSite';
@@ -16,8 +16,8 @@ export default function HomePage() {
      The restored arch fills the screen; the new build plays in a window that opens to the full screen with the scroll,
      and the two halves of the title part to the sides. */}
       <Hero />
-      {/* our clients and project portfolio, set in type on a dark band under the hero */}
-      <Trust />
+      {/* who the company is, from its own company profile, on a dark band under the hero */}
+      <About />
       {/* 2. who we are: the reels, then one sentence and three figures */}
       <section className="intro" id="about">
         {/* reels: the carousel on the left, a short text and the list of the three films on the right; the sentence and the figures close the section under them */}
@@ -47,7 +47,7 @@ export default function HomePage() {
       </section>
       {/* 3. what we do: a ruled index of the services beside a panel that shows the work behind the one pointed at; each name opens the quote form with that service, one quote request below */}
       <WhatWeDo />
-      {/* 4. on site: a carousel of prints from our own sites, each with its caption */}
+      {/* 4. our projects: the portfolio, one project at a time */}
       <OnSite />
       {/* 5. how we work: a house goes up with the scroll, from the survey to the handover, and ends on the quote */}
       <Obra />

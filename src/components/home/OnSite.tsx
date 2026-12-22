@@ -1,39 +1,33 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { pad2 } from './ring';
 import { FactSheet } from '../works/Facts';
+import { PORTFOLIO } from '../../data/portfolio';
 
-interface Print {
-  readonly slug: string;
-  readonly alt: string;
-  readonly place: string;
-  readonly caption: string;
-  readonly work: string;
-  readonly where: string;
-  readonly href: string;
-}
-
-const PRINTS = [
-  /* 7/12 (Fábio): Beaulieu House and the Bourne Place building in front; Gun Wharf and roofing out */
-  { slug: 'projects/beaulieu-house/infinity-pool', alt: 'An infinity pool edged in pale stone, running out towards the sea and the coast beyond', place: 'Beaulieu House', caption: 'The infinity pool, looking out to sea', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
-  { slug: 'projects/bourne-place/facade-after', alt: 'A long yellow facade with dark green shutters and white mouldings, restored', place: 'Bourne Place building', caption: 'The restored facade', work: 'Restoration', where: 'Gibraltar', href: 'works.html#bourne-place' },
-  { slug: 'rock', alt: 'A timber-frame house under scaffolding, with the Rock of Gibraltar behind', place: 'Buena Vista Villas', caption: 'Beneath the Rock', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
-  { slug: 'projects/beaulieu-house/staircase', alt: 'A curved staircase with a black iron balustrade under a large chandelier', place: 'Beaulieu House', caption: 'The main staircase', work: 'Private house', where: 'Gibraltar', href: 'works.html#beaulieu-house' },
-  { slug: 'projects/bourne-place/roof-steel', alt: 'New steel beams and columns going up on the roof, with scaffolding along the edge', place: 'Bourne Place building', caption: 'A new steel-framed floor on the roof', work: 'Steel framing', where: 'Gibraltar', href: 'works.html#bourne-place' },
-  { slug: 'site-view', alt: 'A ProSeal housing site seen from above, with the Bay of Gibraltar behind', place: 'Buena Vista Villas', caption: 'The site from above', work: 'New build', where: 'South District', href: 'works.html#buena-vista-villa' },
-] as const satisfies readonly Print[];
-
-const COUNT = PRINTS.length;
+const ALL = PORTFOLIO.flatMap((g) => g.projects);
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
 
-/* On site, set like a monograph spread: one photograph large, its title block beside it (number, project, what it shows,
-   the work and where), and the whole set below as an index of thumbnails. Swipe or scroll the photograph, use the arrows,
-   or pick a thumbnail. On phones the project's name sits over the bottom of the photograph instead. */
+/* Our projects (Ricardo, 22/12: «o nosso portfolio mas organizado»). The list of projects comes first, in the groups of the
+   works page; picking one fills the spread below with that project only: one photograph large, its title block beside it
+   and its six photographs as thumbnails. Swipe or scroll the photograph, use the arrows, or pick a thumbnail. On phones
+   the project's name sits over the bottom of the photograph instead. */
 export default function OnSite() {
   const row = useRef<HTMLUListElement>(null);
   const aim = useRef<number | null>(null);
   const [active, setActive] = useState(0);
-  const p = PRINTS[active];
+  const [id, setId] = useState(ALL[0].id);
+  const project = ALL.find((x) => x.id === id) ?? ALL[0];
+  const photos = project.photos;
+  const COUNT = photos.length;
+  const p = photos[active];
+  const href = `works.html#${project.id}`;
+
+  /* the row is keyed by project, so a new project always opens on its first photograph */
+  const choose = (to: string) => {
+    aim.current = null;
+    setActive(0);
+    setId(to);
+  };
 
   const onScroll = () => {
     const el = row.current;
@@ -65,28 +59,45 @@ export default function OnSite() {
   return (
     <section className="works" id="works">
       <p className="works-k">
-        <span>From our own sites</span>
+        <span>Our clients and project portfolio</span>
         <span>Gibraltar</span>
       </p>
       <div className="works-head">
         <h2 className="h">
-          On{" "}
-          <em>site.</em>
+          Our{" "}
+          <em>projects.</em>
         </h2>
         <div className="works-copy">
-          <p className="works-p">Photographed on our own sites across Gibraltar, <span>while the work is under way.</span></p>
+          <p className="works-p">Our client portfolio spans the private, corporate and public sectors, <span>reflecting our expertise in delivering projects across a diverse range of construction disciplines.</span></p>
         </div>
       </div>
-      <div className="os ox" role="region" aria-roledescription="carousel" aria-label="Photographs from our sites">
+      <div className="pf" role="group" aria-label="Choose a project">
+        {PORTFOLIO.map((g) => (
+          <div className="pf-g" key={g.title}>
+            <h3 className="pf-k">{g.title}</h3>
+            <ul>
+              {g.projects.map((x) => (
+                <li key={x.id}>
+                  <button type="button" className="pf-b" aria-pressed={x.id === id} aria-controls="pf-stage" onClick={() => choose(x.id)} data-cta={`home-portfolio-${x.id}`}>
+                    <b>{x.name}</b>
+                    <small>{x.kind}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="os ox" id="pf-stage" role="region" aria-roledescription="carousel" aria-label={`Photographs of ${project.name}`}>
         <div className="ox-stage">
-          <ul className="ox-row" ref={row} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}>
-            {PRINTS.map((q, k) => (
-              <li className="ox-i" key={q.slug} aria-roledescription="slide" aria-label={`${k + 1} of ${COUNT}`}>
-                <a className="ox-img" href={q.href} draggable={false} tabIndex={k === active ? 0 : -1} data-cta="home-onsite">
-                  <img src={`img/${q.slug}-900.webp`} srcSet={`img/${q.slug}-480.webp 480w, img/${q.slug}-900.webp 900w, img/${q.slug}-1600.webp 1600w`} sizes="(min-width:900px) 520px, 92vw" alt={q.alt} loading={k === 0 ? undefined : 'lazy'} decoding="async" draggable={false} />
+          <ul className="ox-row" key={id} ref={row} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}>
+            {photos.map((q, k) => (
+              <li className="ox-i" key={q.img} aria-roledescription="slide" aria-label={`${k + 1} of ${COUNT}`}>
+                <a className="ox-img" href={href} draggable={false} tabIndex={k === active ? 0 : -1} data-cta="home-onsite">
+                  <img src={`img/${q.img}-900.webp`} srcSet={`img/${q.img}-480.webp 480w, img/${q.img}-900.webp 900w, img/${q.img}-1600.webp 1600w`} sizes="(min-width:900px) 520px, 92vw" alt={q.alt} loading={k === 0 ? undefined : 'lazy'} decoding="async" draggable={false} />
                   <span className="ox-cover" aria-hidden="true">
-                    <span className="ox-cover-k">{`${pad2(k + 1)} · ${q.work}`}</span>
-                    <span className="ox-cover-n">{q.place}</span>
+                    <span className="ox-cover-k">{`${pad2(k + 1)} · ${project.kind}`}</span>
+                    <span className="ox-cover-n">{project.name}</span>
                   </span>
                 </a>
               </li>
@@ -97,25 +108,23 @@ export default function OnSite() {
           <i className="cm bl" aria-hidden="true" />
           <i className="cm br" aria-hidden="true" />
         </div>
-        {/* on phones the section's lead line moves here, into the room beside the thumbnails (the one above is hidden there) */}
-        <p className="ox-note">Photographed on our own sites across Gibraltar, <span>while the work is under way.</span></p>
         <div className="ox-side">
-          <div className="ox-block" key={active} aria-live="polite">
+          <div className="ox-block" key={`${id}-${active}`} aria-live="polite">
             <p className="ox-k">
               <span>Photograph</span>
               <span><b>{pad2(active + 1)}</b>{` / ${pad2(COUNT)}`}</span>
             </p>
-            <h3 className="ox-name">{p.place}</h3>
+            <h3 className="ox-name">{project.name}</h3>
             <p className="ox-cap">{p.caption}</p>
-            <FactSheet facts={[{ icon: 'tools', label: 'Our work', value: p.work }, { icon: 'pin', label: 'Location', value: p.where }]} name={p.place} />
-            <a className="line ox-go" href={p.href} data-cta="home-onsite-project">View the project</a>
+            <FactSheet facts={[{ icon: 'tools', label: 'Type', value: project.kind }, { icon: 'pin', label: 'Location', value: project.where }]} name={project.name} />
+            <a className="line ox-go" href={href} data-cta="home-onsite-project">View the project</a>
           </div>
           <div className="ox-foot">
-            <ol className="ox-index" aria-label="All photographs">
-              {PRINTS.map((q, k) => (
-                <li key={q.slug}>
+            <ol className="ox-index" aria-label={`All photographs of ${project.name}`}>
+              {photos.map((q, k) => (
+                <li key={q.img}>
                   <button type="button" className="ox-th" aria-label={`Photograph ${k + 1}: ${q.caption}`} aria-current={k === active ? 'true' : undefined} onClick={() => go(k)}>
-                    <img src={`img/${q.slug}-480.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
+                    <img src={`img/${q.img}-480.webp`} alt="" loading="lazy" decoding="async" draggable={false} />
                     <span>{pad2(k + 1)}</span>
                   </button>
                 </li>

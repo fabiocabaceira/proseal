@@ -778,62 +778,21 @@ html.lite .tile.rise{opacity:1;transform:none;transition:none}
 .foot,.cta,.pj-wait{background:var(--ink-n)}
 .pj-k,.also-k{border-bottom-color:var(--ink)}
 
-/* our clients and project portfolio (Ricardo, 1/12): names set in type on the dark band under the hero, in a hairline grid */
+/* about ProSeal (Ricardo, 22/12): the company profile on the dark band under the hero */
 main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;background:var(--ink-n);color:var(--cr)}
 .trust-head{display:flex;flex-direction:column;min-width:0}
 .trust-k{display:flex;align-items:center;gap:14px;font-size:10.5px;line-height:1.4;letter-spacing:.24em;text-transform:uppercase;color:rgba(243,239,231,.6)}
 .trust-k::before{content:"";flex:0 0 28px;height:1px;background:currentColor}
 .trust-p{margin-top:26px;max-width:15em;font-size:clamp(24px,2.3vw,34px);font-weight:300;line-height:1.18;letter-spacing:-.025em;color:rgba(243,239,231,.58);text-wrap:balance}
 .trust-p em{font-style:normal;font-weight:400;color:var(--cr)}
-.trust-sig{display:flex;align-items:center;gap:18px;margin-top:34px;padding-top:24px;border-top:1px solid rgba(243,239,231,.16);font-size:13px;font-weight:500;line-height:1.3;letter-spacing:.06em;text-transform:uppercase}
-.trust-sig-t{padding-left:18px;border-left:1px solid rgba(243,239,231,.2)}
-.trust-sig small{display:block;margin-top:5px;font-size:12px;font-weight:400;letter-spacing:.02em;text-transform:none;color:rgba(243,239,231,.55)}
-.trust-mark{flex:0 0 auto;width:112px;box-shadow:0 0 0 1px rgba(243,239,231,.3)}
-.trust-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(243,239,231,.14);border:1px solid rgba(243,239,231,.14)}
-.tw{min-width:0;background:var(--ink-n)}
-.tw > a,.tw > div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;min-height:122px;padding:20px 10px 18px;text-align:center;color:inherit;text-decoration:none}
-.tw-name{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:16px;line-height:1;color:var(--cr);opacity:.9;transition:opacity .4s var(--ease)}
-.tw-name > span{display:block;white-space:nowrap}
-.tw-kind{font-size:9.5px;line-height:1.3;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,239,231,.44)}
-.tw-pre,.tw-post{font-size:.52em;font-weight:400;letter-spacing:.38em;margin-right:-.38em;text-transform:uppercase;color:rgba(243,239,231,.72)}
-.tw-turicum .tw-main{font-weight:500;font-stretch:125%;letter-spacing:.24em;margin-right:-.24em;text-transform:uppercase}
-.tw-turicum .tw-post{letter-spacing:.44em;margin-right:-.44em}
-.tw-gibmed .tw-main{font-size:1.42em;font-weight:700;font-stretch:94%;letter-spacing:-.04em}
-.tw-gibmed .tw-post{font-size:.56em;letter-spacing:.3em;margin-right:-.3em}
-.tw-lancashire .tw-main{font-size:1.3em;font-weight:400;font-stretch:75%;letter-spacing:.04em;margin-right:-.04em;text-transform:uppercase}
-.tw-lancashire .tw-post{letter-spacing:.46em;margin-right:-.46em}
-.tw-buena-vista .tw-main{font-size:1.36em;font-style:italic;font-weight:300;letter-spacing:-.025em}
-.tw-buena-vista .tw-post{letter-spacing:.5em;margin-right:-.5em}
-.tw-healy .tw-main{padding:7px 0 6px;border-block:1px solid rgba(243,239,231,.38);font-size:.9em;font-weight:300;font-stretch:118%;letter-spacing:.18em;margin-right:-.18em;text-transform:uppercase}
-.tw-beacon .tw-pre{letter-spacing:.42em;margin-right:-.42em}
-.tw-beacon .tw-main{font-size:.84em;font-weight:500;font-stretch:118%;letter-spacing:.16em;margin-right:-.16em;text-transform:uppercase}
-.tw > a::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--cr);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
-.tw-go{position:absolute;top:12px;right:12px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:translate(-3px,3px);transition:opacity .35s var(--ease),transform .45s var(--ease)}
-.tw > a:focus-visible{outline:2px solid var(--cr);outline-offset:-3px}
-@media (hover:hover){
-  .tw > a{transition:background-color .45s var(--ease)}
-  .tw > a:hover{background-color:rgba(243,239,231,.04)}
-  .tw > a:hover::before{transform:scaleX(1)}
-  .tw > a:hover .tw-name{opacity:1}
-  .tw > a:hover .tw-go{opacity:.75;transform:none}
-}
 @media (min-width:900px){
   /* 1/12 (Tomás: «ocupa demasiado espaço»): about 60 % of the old height. Smaller paragraph, cells that sit low, less
      padding; the head no longer stretches the grid to its own height */
   main > .trust{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(40px,5vw,88px);align-items:center;padding-top:60px;padding-bottom:64px}
   .trust-head{gap:20px}
-  .trust-p,.trust-sig{margin-top:0}
+  .trust-p{margin-top:0}
   .trust-p{max-width:21em;font-size:clamp(19px,1.45vw,23px);line-height:1.28}
-  .trust-sig{padding-top:18px;font-size:12px}
-  .trust-sig small{font-size:11.5px}
-  .trust-mark{width:104px}
-  .trust-list{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tw > a,.tw > div{min-height:116px;gap:12px;padding:18px 10px 16px}
-  /* grows to 19px with the cells: at 19px from 900px, HEALY HOUSE and BEACON POINT ran past the edge of their cell until ~1030px */
-  .tw-name{font-size:clamp(16px,2.25vw - 4.3px,19px)}
-  .tw-kind{font-size:10px}
 }
-@media (min-width:1500px){ .tw > a,.tw > div{min-height:132px} .tw-name{font-size:21px} }
 
 /* what we do, on stone: the index on the left, and beside it a deep panel that shows the work behind the service
    pointed at. On phones the panel is replaced by one line of reference under each service. */
@@ -1013,15 +972,7 @@ html.calm .os-row,html.calm .os-bar i{transition:none}
   main > .xh{--run:40svh}
 
   main > .trust{gap:16px;padding-top:24px;padding-bottom:26px}
-  .trust-sig{margin-top:14px;padding-top:12px;gap:12px;font-size:10.5px}
-  .trust-sig-t{padding-left:12px}
-  .trust-sig small{margin-top:3px;font-size:11px}
-  .trust-mark{width:72px}
   .trust-p{margin-top:12px;font-size:18px;line-height:1.24}
-  .tw > a,.tw > div{min-height:56px;gap:5px;padding:9px 8px 8px}
-  .tw-name{font-size:14px}
-  .tw-kind{font-size:8.5px}
-  .tw-go{top:8px;right:8px;width:12px;height:12px}
 
   .intro{padding-top:26px;padding-bottom:calc(24px + var(--dock-h) + env(safe-area-inset-bottom,0px))}
   .lead{font-size:17px;line-height:1.38;letter-spacing:-.015em}
@@ -1580,26 +1531,14 @@ html.calm .ox-block{animation:none}
   .ox-nav{grid-column:1 / -1;grid-row:3}
 }
 
-/* 27/11 · On site on phones: the lead line sits under the photograph, beside the column of thumbnails */
-.ox-note{display:none}
-@media (max-width:899px){
-  .works .works-copy{display:none}
-  .ox-index{grid-row:1 / span 2;align-self:start;grid-template-rows:none}
-  .ox-th{height:auto}
-  .ox-th img{height:auto;aspect-ratio:58 / 66}
-  .ox-note{display:block;grid-column:2;grid-row:2;align-self:start;margin-top:-2px;font-size:14px;line-height:1.4;color:var(--ink)}
-  .ox-note span{display:block;color:var(--mute)}
-  .ox-block{grid-row:3}
-  .ox-nav{grid-row:4}
-}
 @media (max-width:899px){
   .ox-index{align-self:stretch;grid-template-rows:repeat(6,minmax(0,1fr))}
   .ox-index li{position:relative;min-height:0}
   .ox-th{position:absolute;inset:0;height:auto}
   .ox-th img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 }
-@media (max-width:899px){ .ox{width:100%;min-width:0;max-width:100%;grid-template-columns:58px minmax(0,1fr)} .ox-stage,.ox-note{min-width:0;max-width:100%} }
-@media (max-width:899px){ .ox-note,.ox-block,.ox-index{position:relative;z-index:1} }
+@media (max-width:899px){ .ox{width:100%;min-width:0;max-width:100%;grid-template-columns:58px minmax(0,1fr)} .ox-stage{min-width:0;max-width:100%} }
+@media (max-width:899px){ .ox-block,.ox-index{position:relative;z-index:1} }
 
 /* 27/11 · Where to find us without the photograph: on wide screens the title on the left, the contact lines on the right */
 @media (min-width:900px){
@@ -1755,10 +1694,6 @@ html.calm .ox-block{animation:none}
 @media (max-width:899px){
   main > .trust{gap:14px;padding-top:26px;padding-bottom:28px}
   .trust-p{margin-top:10px;font-size:16px;line-height:1.3;max-width:none}
-  .trust-sig{display:none}
-  .tw > a,.tw > div{min-height:78px;gap:7px;padding:12px 8px 11px}
-  .tw-name{font-size:14px}
-  .tw-kind{font-size:8.5px;letter-spacing:.14em}
 
   .what .sv-k{margin-top:18px}
   .sv-b{min-height:50px;padding:8px 0;font-size:clamp(19px,5.4vw,23px)}
@@ -1803,3 +1738,52 @@ html.calm .ox-block{animation:none}
   .xh.seen .xh-copy::before{display:none}
   .xh.seen .xh-title{font-size:clamp(30px,9vw,40px)}
 }
+
+/* 22/12 (Ricardo) · about ProSeal: the profile on the left, what the company focuses on in the grid on the right */
+.trust-x{margin-top:16px;max-width:36em;font-size:clamp(14.5px,1.12vw,16px);line-height:1.5;color:rgba(243,239,231,.72)}
+.trust-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:22px}
+.trust-go .line{color:var(--cr)}
+.trust-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(243,239,231,.14);border:1px solid rgba(243,239,231,.14)}
+.trust-list li{min-width:0;padding:16px 14px 18px;background:var(--ink-n)}
+.trust-list b{display:block;font-size:16px;font-weight:400;line-height:1.2;letter-spacing:-.015em;color:var(--cr)}
+.trust-list span{display:block;margin-top:7px;font-size:13px;line-height:1.42;color:rgba(243,239,231,.62)}
+@media (min-width:900px){
+  .trust-x{margin-top:0}
+  .trust-go{margin-top:4px}
+  .trust-list li{padding:24px 22px 28px}
+  .trust-list b{font-size:19px}
+  .trust-list span{margin-top:10px;font-size:14.5px;line-height:1.45}
+}
+@media (min-width:900px) and (max-width:1179px){ .trust-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1180px){ .trust-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+/* 22/12 (Ricardo) · our projects: the list of projects in the groups of the works page; the one shown below is marked */
+.pf{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;margin:20px 0 24px}
+.pf-k{padding-bottom:9px;border-bottom:1px solid var(--ink);font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.pf ul{display:grid;align-content:start}
+.pf-g:last-child{grid-column:1 / -1}
+.pf-g:last-child ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.pf-b{display:block;width:100%;font-family:inherit;height:100%;min-height:52px;padding:9px 0 9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 var(--navy);transition:box-shadow .3s var(--ease),color .3s var(--ease)}
+.pf-b b{display:block;font-size:15px;font-weight:400;line-height:1.2;letter-spacing:-.015em}
+.pf-b small{display:block;margin-top:3px;font-size:12px;line-height:1.25;color:var(--mute)}
+.pf-b[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--navy)}
+.pf-b[aria-pressed="true"] b{font-weight:600}
+.pf-b:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (hover:hover){ .pf-b:hover{box-shadow:inset 3px 0 0 var(--line)} .pf-b[aria-pressed="true"]:hover{box-shadow:inset 3px 0 0 var(--navy)} }
+@media (min-width:900px){
+  .pf{grid-template-columns:3fr 3fr 4fr;gap:clamp(28px,3.4vw,56px);margin:44px 0 52px}
+  .pf-g:last-child{grid-column:auto}
+  .pf-g:last-child ul{column-gap:24px}
+  .pf-b{min-height:62px;padding:11px 0 11px 14px}
+  .pf-b b{font-size:17px}
+  .pf-b small{font-size:13px}
+}
+
+/* 22/12 (Ricardo) · careers: every trade can apply */
+#applyForm .opts label:last-child:nth-child(odd){grid-column:1 / -1}
+.cr-go{margin-top:20px}
+.cr-trades ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cr-trades li a{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(16,28,46,.24);border-radius:99px;font-size:15px;color:var(--ink);text-decoration:none;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.cr-trades li a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (hover:hover){ .cr-trades li a:hover{background:var(--navy);color:#fff} }
+@media (min-width:900px){ .cr-trades{grid-column:1 / -1;display:grid;grid-template-columns:subgrid} }

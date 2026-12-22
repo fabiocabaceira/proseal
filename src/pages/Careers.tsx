@@ -1,18 +1,22 @@
-import ApplyForm from '../components/forms/ApplyForm';
+import { useState } from 'react';
+import ApplyForm, { type Pick } from '../components/forms/ApplyForm';
 import ProSealMark from '../components/forms/ProSealMark';
+import { TRADES } from '../data/roles';
 
 const ROLES = [
   {
-    id: 'civil-engineers',
-    title: 'Civil Engineers',
+    id: 'project-managers',
+    title: 'Project Managers',
+    role: 'Project Manager',
     text: [
-      'Our civil engineers work on structural and general building works across new-build, refurbishment, commercial and healthcare projects, alongside our project and construction managers from early planning through to completion and handover.',
-      'We look for engineers who plan carefully, identify issues early and maintain the highest standards of safety and workmanship on site.',
+      'Our project managers run residential, commercial and healthcare projects from planning to handover, coordinating directly with clients, consultants, suppliers and specialist trades.',
+      'We look for managers who plan carefully, identify issues early and keep close control of programme, cost, safety and quality on site.',
     ],
   },
   {
     id: 'quantity-surveyors',
     title: 'Quantity Surveyors',
+    role: 'Quantity Surveyor',
     text: [
       'Our quantity surveyors lead estimating and cost control, from the first estimate to the final account, and work closely with clients, consultants and specialist subcontractors.',
       'We look for surveyors who keep close control of cost and programme, and who communicate clearly with everyone involved in a project.',
@@ -21,6 +25,7 @@ const ROLES = [
 ] as const;
 
 export default function CareersPage() {
+  const [pick, setPick] = useState<Pick>();
   return (
     <main id="main">
       <header className="wk-head cr-head">
@@ -30,7 +35,7 @@ export default function CareersPage() {
         </h1>
         <div className="wk-side">
           <p className="page-lead">
-            ProSeal Construction has been building in Gibraltar since 2002 and employs around 100 people. We would like to hear from civil engineers and quantity surveyors who want to work on demanding residential, commercial and healthcare projects.
+            ProSeal Construction has been building in Gibraltar since 2002 and employs around 100 people. We would like to hear from project managers, quantity surveyors and skilled people in every trade who want to work on demanding residential, commercial and healthcare projects.
           </p>
           <p className="cr-jump">
             <a className="pill dark" href="#apply" data-cta="careers-apply">Apply now</a>
@@ -44,8 +49,20 @@ export default function CareersPage() {
             <article className="cr-role" id={r.id} key={r.id}>
               <h3 className="pj-name">{r.title}</h3>
               {r.text.map((t) => <p className="pj-p" key={t}>{t}</p>)}
+              <p className="cr-go"><a className="line" href="#apply" onClick={() => setPick({ role: r.role })} data-cta={`careers-${r.id}`}>Apply as a {r.role.toLowerCase()}</a></p>
             </article>
           ))}
+          <article className="cr-role cr-trades" id="trades">
+            <h3 className="pj-name">Trades</h3>
+            <div>
+              <p className="pj-p">We welcome applications from every trade on site. Choose yours to start.</p>
+              <ul>
+                {[...TRADES, 'Other trade'].map((t) => (
+                  <li key={t}><a href="#apply" onClick={() => setPick({ role: t })} data-cta="careers-trade">{t}</a></li>
+                ))}
+              </ul>
+            </div>
+          </article>
         </div>
       </section>
       {/* the same card as the quote: three short steps, the address a quiet line at its foot, the ethos note under it */}
@@ -60,7 +77,7 @@ export default function CareersPage() {
             </h2>
             <p className="aq-lead">Three short steps, then your email app opens with your application.</p>
           </div>
-          <ApplyForm />
+          <ApplyForm pick={pick} />
           <p className="aq-links">
             <a href="mailto:info@prosealconstruction.com?subject=Application" data-cta="careers-mail">info@prosealconstruction.com</a>
           </p>

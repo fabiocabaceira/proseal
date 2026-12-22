@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { flushSync } from 'react-dom';
 import { track } from '../../lib/site';
 import { LETTERS } from '../../lib/wordmark';
+import { TRADES } from '../../data/roles';
 
 interface Values {
   readonly role: string;
@@ -14,7 +15,8 @@ type Field = keyof Values;
 type Errors = Partial<Record<Field, string>>;
 type Dir = 'forward' | 'back';
 
-const ROLES = ['Civil Engineer', 'Quantity Surveyor'] as const;
+const OTHER = 'Other trade';
+const ROLES = ['Project Manager', 'Quantity Surveyor', ...TRADES, OTHER] as const;
 const STEPS: readonly (readonly Field[])[] = [['role'], ['name', 'email'], ['phone', 'message']];
 const LAST = STEPS.length - 1;
 const EMPTY: Values = { role: '', name: '', email: '', phone: '', message: '' };
@@ -87,9 +89,14 @@ function TextField({ name, label, hint, type = 'text', autoComplete, placeholder
   );
 }
 
+/** a role chosen on the page, outside the form; a new object each time, so choosing the same one again counts */
+export interface Pick {
+  readonly role: string;
+}
+
 /* the application in three steps, the same card as the quote; it leaves as an email from the applicant's own mail app,
    where the CV is attached */
-export default function ApplyForm() {
+export default function ApplyForm({ pick }: { readonly pick?: Pick }) {
   const form = useRef<HTMLFormElement>(null);
   const okTitle = useRef<HTMLParagraphElement>(null);
   const latest = useRef(EMPTY);
@@ -194,6 +201,20 @@ export default function ApplyForm() {
 
   useEffect(() => () => clearTimeout(autoNext.current), []);
 
+  /* the role comes in marked and the form opens on the second step; what was already written stays */
+  useEffect(() => {
+    if (!pick) return;
+    clearTimeout(autoNext.current);
+    autoNext.current = 0;
+    latest.current = { ...latest.current, role: pick.role };
+    setValues(latest.current);
+    setErrors({});
+    setSent(null);
+    setDir('forward');
+    at.current = 1;
+    setStep(1);
+  }, [pick]);
+
   useEffect(() => {
     const name = focusOn.current;
     if (!name) return;
@@ -259,7 +280,7 @@ export default function ApplyForm() {
                   <legend>A few words, then your CV</legend>
                   <div className="qf-campos">
                     <TextField {...field('phone')} label="Phone" hint="(optional)" type="tel" autoComplete="tel" placeholder="Your phone number" />
-                    <TextField {...field('message')} label="A brief covering note" placeholder="Tell us about your experience, qualifications and when you could start" rows={3} />
+                    <TextField {...field('message')} label="A brief covering note" placeholder={values.role === OTHER ? 'Tell us your trade, your experience and when you could start' : 'Tell us about your experience, qualifications and when you could start'} rows={3} />
                   </div>
                   <p className="af-cv">Your email app will open with your application. Attach your CV before you send it.</p>
                 </fieldset>
