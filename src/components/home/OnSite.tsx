@@ -12,6 +12,7 @@ const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
    the project's name sits over the bottom of the photograph instead. */
 export default function OnSite() {
   const row = useRef<HTMLUListElement>(null);
+  const names = useRef<HTMLUListElement>(null);
   const aim = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const [id, setId] = useState(PORTFOLIO[0].id);
@@ -26,6 +27,13 @@ export default function OnSite() {
     aim.current = null;
     setActive(0);
     setId(to);
+    /* on phones the names are one row to swipe: the chosen one comes to the middle, its neighbours in view */
+    const list = names.current;
+    const item = list?.children[PORTFOLIO.findIndex((x) => x.id === to)] as HTMLElement | undefined;
+    if (!list || !item || list.scrollWidth <= list.clientWidth) return;
+    const a = item.getBoundingClientRect();
+    const b = list.getBoundingClientRect();
+    list.scrollTo({ left: list.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: 'smooth' });
   };
 
   const onScroll = () => {
@@ -74,7 +82,7 @@ export default function OnSite() {
           </a>
         </p>
       </div>
-      <ul className="tw-list" aria-label="Choose a project">
+      <ul className="tw-list" ref={names} aria-label="Choose a project">
         {PORTFOLIO.map((x) => (
           <li key={x.id} className={`tw tw-${x.mark}`}>
             <button type="button" aria-pressed={x.id === id} aria-controls="pf-stage" onClick={() => choose(x.id)} data-cta={`home-portfolio-${x.id}`}>

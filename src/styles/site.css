@@ -1792,6 +1792,17 @@ html.calm .ox-block{animation:none}
 .tw > button[aria-pressed="true"] .tw-kind{color:var(--ink)}
 .tw > button:focus-visible{outline:2px solid var(--navy);outline-offset:-4px}
 @media (hover:hover){ .tw > button:hover .tw-name{opacity:1} }
+/* phones and tablets (Tomás, 22/12): one row to swipe, edge to edge, so the photographs come right below. The kind of work
+   is already written over the photograph */
+@media (max-width:899px){
+  .tw-list{display:flex;margin-inline:calc((var(--pad) + 16px) * -1) calc(var(--pad) * -1);margin-bottom:16px;padding-inline:calc(var(--pad) - 2px) calc(var(--pad) - 18px);border-left:0;border-bottom:1px solid rgba(16,28,46,.18);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+  .tw-list::-webkit-scrollbar{display:none}
+  .tw{flex:none;border-bottom:0}
+  .tw:last-child{border-right:0}
+  .tw > button{min-height:72px;padding:12px 18px}
+  .tw > button::after{left:0;right:0;bottom:0}
+  .tw-kind{display:none}
+}
 @media (min-width:900px){
   .pf-head{grid-template-columns:7fr 5fr;gap:0 72px;align-items:start;margin-bottom:44px}
   .pf-head .works-p{grid-column:2;grid-row:1 / span 2}
