@@ -6,17 +6,16 @@
    or leaves through an edge. On the screen it keeps level with a cruise line; on the page it moves with the scroll.
 
    Wide screens (1024 px and up, "via"): the lane is the free side gutter (left or right, whichever is free for more of
-   the page), the whole machine at least 24 px from every edge of the screen. Phones and tablets ("calha"): a small
-   machine hugging the left side, 8 px from the edge, in the room the layout leaves for it (site.css, «a calha da
-   máquina»).
+   the page), the whole machine at least 24 px from every edge of the screen. Phones and tablets have no gutter, so no
+   machine (25/12, Fábio: the 20 px one at the left edge pushed the text off centre and looked bad).
 
-   Where something is in the lane (a full-width photograph or video, a carousel, on phones whatever reaches the lane) the
+   Where something is in the lane (a full-width photograph or video, a carousel) the
    machine fades out as if it drove under it, keeps going underneath, and fades back in below («como se estivesse a ir
    por baixo»): those samples are marked "sob". It is never seen over text, a photograph, a button or a form. */
 import { Grelha, obstaculosDoc, type Caixa } from './vias';
 import { MQ_CX, MQ_CY, MQ_L, MQ_W } from './maquina-svg';
 
-export type Modo = 'via' | 'calha';
+export type Modo = 'via';
 
 export interface Plano {
   modo: Modo;
@@ -48,16 +47,11 @@ export const DS = 2;
 export const LARGO = 1024;
 /** wide screens: the whole machine at least this far from every edge of the screen */
 const BORDA_LARGO = 24;
-/** phones and tablets: from the left edge (site.css gives the content a left inset so the lane is free) */
-const BORDA_CALHA = 8;
 /** clearance to what the machine must not touch */
 const FOLGA_LARGO = 8;
-const FOLGA_CALHA = 6;
 /** 1/12 (Tomás: «tem de ser ligeiramente maior»): the largest it gets in a wide gutter */
 const K_MAX = 1.25;
 const K_MIN = 0.5;
-/** 2/12 (phones: «reduz»): 20 px wide, 38 px long */
-const K_CALHA = 20 / 44;
 /** it fades out this far before its box would meet something, so the fade ends before the edge of it */
 const ANTES = 18;
 
@@ -82,12 +76,12 @@ const median = (v: number[]) => {
 
 export function planear(raiz: Element, vh: number): Plano | null {
   const W = document.documentElement.clientWidth;
+  if (W < LARGO) return null;
   const H = document.documentElement.scrollHeight;
   const obs: Caixa[] = obstaculosDoc(raiz);
-  const largo = W >= LARGO;
-  const modo: Modo = largo ? 'via' : 'calha';
-  const borda = largo ? BORDA_LARGO : BORDA_CALHA;
-  const g = new Grelha(obs, W, H, largo ? FOLGA_LARGO : FOLGA_CALHA);
+  const modo: Modo = 'via';
+  const borda = BORDA_LARGO;
+  const g = new Grelha(obs, W, H, FOLGA_LARGO);
   const bar = document.querySelector('.bar')?.getBoundingClientRect().height ?? 64;
   const cruise = Math.round(Math.min(Math.max(vh * 0.52, bar + 70), vh - 150));
   const y0 = cruise;
@@ -116,35 +110,26 @@ export function planear(raiz: Element, vh: number): Plano | null {
     return { sob, c };
   };
 
-  let k: number;
-  let x: number;
-  let sob: Uint8Array;
-  if (!largo) {
-    k = K_CALHA;
-    x = borda + (MQ_W / 2) * k;
-    sob = sobPara(x, k).sob;
-  } else {
-    /* the free gutters: where the content usually starts on each side (rows that reach the edge are not "usual") */
-    const lefts: number[] = [];
-    const rights: number[] = [];
-    const g0 = new Grelha(obs, W, H, 0);
-    for (let r = 0; r < g0.rows.length; r += 2) {
-      const b = g0.bordas(r);
-      if (!b) continue;
-      if (b[0] > 1) lefts.push(b[0]);
-      if (b[1] < W - 1) rights.push(W - b[1]);
-    }
-    let best: { k: number; x: number; sob: Uint8Array; c: number } | null = null;
-    for (const [m, esq] of [[median(lefts), true], [median(rights), false]] as [number, boolean][]) {
-      const kk = Math.max(K_MIN, Math.min(K_MAX, (m - borda - FOLGA_LARGO - 2) / MQ_W));
-      const hw = (MQ_W / 2) * kk;
-      /* in the middle of the gutter, never nearer the edge than borda */
-      const xx = esq ? Math.max(borda + hw, m / 2) : Math.min(W - borda - hw, W - m / 2);
-      const r = sobPara(xx, kk);
-      if (!best || r.c < best.c) best = { k: kk, x: xx, sob: r.sob, c: r.c };
-    }
-    ({ k, x, sob } = best!);
+  /* the free gutters: where the content usually starts on each side (rows that reach the edge are not "usual") */
+  const lefts: number[] = [];
+  const rights: number[] = [];
+  const g0 = new Grelha(obs, W, H, 0);
+  for (let r = 0; r < g0.rows.length; r += 2) {
+    const b = g0.bordas(r);
+    if (!b) continue;
+    if (b[0] > 1) lefts.push(b[0]);
+    if (b[1] < W - 1) rights.push(W - b[1]);
   }
+  let best: { k: number; x: number; sob: Uint8Array; c: number } | null = null;
+  for (const [m, esq] of [[median(lefts), true], [median(rights), false]] as [number, boolean][]) {
+    const kk = Math.max(K_MIN, Math.min(K_MAX, (m - borda - FOLGA_LARGO - 2) / MQ_W));
+    const hw = (MQ_W / 2) * kk;
+    /* in the middle of the gutter, never nearer the edge than borda */
+    const xx = esq ? Math.max(borda + hw, m / 2) : Math.min(W - borda - hw, W - m / 2);
+    const r = sobPara(xx, kk);
+    if (!best || r.c < best.c) best = { k: kk, x: xx, sob: r.sob, c: r.c };
+  }
+  const { k, x, sob } = best!;
 
   const xs = new Float32Array(n).fill(x);
   const ys = new Float32Array(n);

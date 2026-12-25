@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
-import { armFilm, isCalm } from '../../lib/site';
+import { armFilm, isCalm, onTitled } from '../../lib/site';
 
 /* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. 29/11: nothing is pinned, the page always
    runs. The section is one screen tall and scrolls away normally; how far it has left the screen (complete at 60 %)
@@ -9,8 +9,15 @@ import { armFilm, isCalm } from '../../lib/site';
 
    1/12 (Tomás): the window is the first arrival only. Once the visitor has scrolled the hero away (--p reached 1),
    --o holds at 1 for the rest of the visit: coming back up, the film plays full-bleed under the title, and the window
-   never closes back into its frame. The title, the buttons and the closing line still follow --p both ways. */
+   never closes back into its frame. The title, the buttons and the closing line still follow --p both ways.
+
+   25/12 (Fábio: «shaky and too fast», on his iPhone): below 900 px nothing here follows the finger. A phone scrolls the
+   page on one thread and runs this script on another, so a window that opens with the scroll trembles, and a flick opens
+   it in a blink. There the arrival runs on time: the title rests, fades, the window opens slowly, and the title comes
+   back at the lower left (ARRIVAL, in ms; the transitions are in site.css, "25/12 · the hero on phones"). */
 const FIM = 0.6;
+const ARRIVAL = { leave: 1900, open: 2500, back: 3900 };
+const isPhone = () => typeof document !== 'undefined' && matchMedia('(max-width:899px)').matches;
 type Stage = '' | 'run' | 'done';
 
 /* a stage is left a little below where it was entered, so a finger resting on a threshold does not flip the classes and
@@ -30,7 +37,8 @@ export default function Hero() {
   const [seen, setSeen] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
-  const p = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : Math.min(1, v / FIM)));
+  const [arrival, setArrival] = useState<'' | 'leave' | 'open leave' | 'open'>('');
+  const p = useTransform(scrollYProgress, (v) => (isCalm() || isPhone() ? 0 : Math.min(1, v / FIM)));
   const e = useTransform(p, (v) => v * v * (3 - 2 * v));
   const opened = useRef(false);
   const o = useTransform(e, (v) => {
@@ -48,6 +56,20 @@ export default function Hero() {
     shown.current = next;
     setStage(next);
   });
+
+  useEffect(() => {
+    if (isCalm() || !isPhone()) return;
+    let timers: number[] = [];
+    const stop = onTitled(() => {
+      timers = [
+        window.setTimeout(() => setArrival('leave'), ARRIVAL.leave),
+        /* the title changes place while it is out of sight */
+        window.setTimeout(() => { setArrival('open leave'); setSeen(true); }, ARRIVAL.open),
+        window.setTimeout(() => setArrival('open'), ARRIVAL.back),
+      ];
+    });
+    return () => { stop(); timers.forEach(clearTimeout); };
+  }, []);
 
   /* the film in the window starts when the title appears; with reduced motion its poster stays */
   useEffect(() => {
@@ -69,7 +91,7 @@ export default function Hero() {
   return (
     <motion.section
       ref={section}
-      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}${seen ? ' seen' : ''}`}
+      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}${seen ? ' seen' : ''}${arrival && ` ${arrival}`}`}
       id="top"
       style={{ '--p': p, '--e': e, '--o': o } as Record<string, unknown>}
     >

@@ -34,7 +34,10 @@
    24 px from every edge (2/12, Tomás: «a retroescavadora continua a sair para fora do ecrã», Chrome on his Mac in a
    short 1274x620 window, the machine at x 6 to 32 against the left edge): the test passed because it had no short
    desktop windows and accepted touching the edge. Now the whole machine stays MARGEM px inside every edge, the trail
-   MARGEM px inside the side edges, and the short windows 1274x620, 1280x640, 1440x700 and 1366x600 are tested too. */
+   MARGEM px inside the side edges, and the short windows 1274x620, 1280x640, 1440x700 and 1366x600 are tested too.
+
+   Not on phones or tablets (25/12, Fábio: «this positioning looks bad»): below 1024 px it fails when a machine or a
+   print of its trail is seen anywhere down the page, or when a section keeps a wider margin on one side. */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -238,6 +241,30 @@ try {
     await page.addScriptTag({ content: obstaculosJs });
     await page.addScriptTag({ content: rastoJs });
     const modo = await page.evaluate(() => document.documentElement.dataset.maquina);
+    if (W < 1024) {
+      const visto = await page.evaluate(async (passo) => {
+        let maquinas = 0, amostras = 0;
+        for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += passo) {
+          scrollTo(0, y);
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          amostras++;
+          for (const e of document.querySelectorAll('.mq')) { const c = getComputedStyle(e); if (e.classList.contains('on') && c.visibility !== 'hidden' && +c.opacity > 0.02) maquinas++; }
+        }
+        const tortas = [...document.querySelectorAll('main > section:not(.xh), footer.foot')].filter((s) => { const c = getComputedStyle(s); return Math.abs(parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)) > 0.5; }).map((s) => s.id || s.className);
+        return { maquinas, amostras, tortas, larga: document.documentElement.scrollWidth > innerWidth };
+      }, PASSO * 4);
+      const motivos = [];
+      if (modo !== 'sem-via') motivos.push(`modo ${modo}`);
+      if (visto.maquinas) motivos.push(`máquina à vista em ${visto.maquinas} amostras`);
+      if (visto.tortas.length) motivos.push(`margens diferentes em ${visto.tortas.join(', ')}`);
+      if (visto.larga) motivos.push('página mais larga do que o ecrã');
+      if (erros.length) motivos.push(`erros na página: ${erros.slice(0, 2).join(' | ')}`);
+      if (motivos.length) falhou = true;
+      console.log(`${motivos.length ? 'CHUMBA' : 'PASSA'} ${W}x${H}: sem máquina e com margens iguais, em ${visto.amostras} amostras${motivos.length ? ' · ' + motivos.join(' · ') : ''}`);
+      relatorio.push({ largura: W, altura: H, modo, ...visto, ok: !motivos.length, motivos, erros });
+      await ctx.close();
+      continue;
+    }
     const frames = (n) => page.evaluate((n) => new Promise((res) => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
     const settle = async () => { await frames(2); await page.waitForFunction(() => window.__maquina?.parada(), null, { timeout: 4000 }).catch(() => {}); };
     const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);

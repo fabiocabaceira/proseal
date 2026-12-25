@@ -118,6 +118,12 @@ npm run test:scroll
 tiver mais de 24 px vazios além do conteúdo, ou se, a descer a página em passos de 240 px, algum bloco grande
 andar menos de metade do passo (preso ao ecrã por CSS ou por script). Testado contra a versão antiga, presa: chumba.
 
+## 25/12/2026: só em ecrãs largos (Fábio)
+
+Abaixo de 1024 px já não há máquina. A faixa dela obrigava o texto a ficar 16 px desviado para a direita, e o Fábio
+viu-o no iPhone: «this positioning looks bad». As margens voltaram a ser iguais dos dois lados. O que se diz abaixo
+sobre a máquina no telemóvel e no tablet é história. O hero, no telemóvel, abre por tempo e não com o dedo.
+
 ## 2/12/2026: só a descer, numa faixa (Tomás)
 
 «eu pedi para a retroescavadora não sair para fora do site e estar sempre dentro dos limites A IR PARA BAIXO».

@@ -13,7 +13,9 @@
      3. Tab or Shift+Tab takes the focus out of the open viewer, or the page behind scrolls;
      4. Esc does not close the viewer, or the focus does not go back to the photograph that opened it;
      5. on the 390 px screen the photograph does not take the width of the screen (WebKit sized it by its caption);
-     6. in a browser that has no modal dialog the click does not lead to the photograph itself.
+     6. in a browser that has no modal dialog the click does not lead to the photograph itself;
+     7. the page is not an index: longer than 4 screens on the phone, a cover without its photograph, a cover that does not
+        open its project alone at the top, or Back, Reload, "Next project" and "All projects" that do not do what they say.
    It also fails on any error in the console. Photographs are not checked one by one: three galleries are opened.
    Exit codes: 0 all proven, 1 a check failed, 2 it could not run (no Playwright, the port in use). */
 import { spawn } from 'node:child_process';
@@ -69,7 +71,7 @@ async function corre(motor, ecra) {
     page.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
     page.on('pageerror', (e) => erros.push(e.message));
     await page.goto(url + 'works.html', { waitUntil: 'load' });
-    await page.waitForSelector('.sl a.shot');
+    await page.waitForSelector('.pc');
     await sleep(800);
 
     const galerias = await page.evaluate(() => [...document.querySelectorAll('.sl')].map((g) => ({
@@ -77,6 +79,52 @@ async function corre(motor, ecra) {
       nome: g.dataset.name ?? '',
     })));
     const naPagina = galerias.reduce((soma, g) => soma + g.fotos.length, 0);
+    /* a project shows alone, at its own address: it must be open before its gallery can be used */
+    const ids = await page.evaluate(() => [...document.querySelectorAll('.sl')].map((g) => g.closest('.pj').id));
+    const abrir = async (p, id) => {
+      await p.evaluate((id) => { location.hash = id; }, id);
+      await p.waitForFunction((id) => document.getElementById(id)?.offsetHeight > 0, id);
+      await sleep(120);
+    };
+
+    /* 7 */
+    const vista = () => page.evaluate(() => ({
+      abertos: [...document.querySelectorAll('.pj')].filter((e) => e.offsetHeight).map((e) => e.id).join(),
+      indice: document.querySelector('.pi').offsetHeight > 0,
+      y: Math.round(scrollY),
+    }));
+    const altura = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    if (telemovel) prova(`${onde}: o índice tem no máximo 4 ecrãs`, altura <= 4, `${altura.toFixed(1)} ecrãs`);
+    const capas = page.locator('.pc');
+    for (let i = 0; i < await capas.count(); i++) await capas.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll('.pc img')].every((i) => i.complete)).catch(() => {});
+    const semFoto = await page.evaluate(() => [...document.querySelectorAll('.pc')].filter((a) => !a.querySelector('img')?.naturalWidth).map((a) => a.getAttribute('href')));
+    prova(`${onde}: ${ids.length} projetos, uma capa com fotografia para cada`, (await capas.count()) === ids.length && semFoto.length === 0, semFoto.join(', '));
+    const capa = capas.nth(7);
+    const alvo = (await capa.getAttribute('href')).slice(1);
+    await capa.scrollIntoViewIfNeeded();
+    const deixado = (await vista()).y;
+    if (telemovel) await capa.tap(); else await capa.click();
+    await sleep(500);
+    const v1 = await vista();
+    prova(`${onde}: a capa abre só o seu projeto, no topo`, v1.abertos === alvo && !v1.indice && v1.y === 0, JSON.stringify(v1));
+    await page.goBack();
+    await sleep(500);
+    const v2 = await vista();
+    prova(`${onde}: «voltar» do browser repõe o índice onde estava`, v2.abertos === '' && v2.indice && Math.abs(v2.y - deixado) < 4, JSON.stringify({ ...v2, deixado }));
+    await page.goForward();
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('is-open'), alvo).catch(() => {});
+    const v3 = await vista();
+    prova(`${onde}: recarregar mantém o projeto aberto`, v3.abertos === alvo && !v3.indice, JSON.stringify(v3));
+    await page.locator('.pj.is-open .pj-next a').click();
+    await sleep(500);
+    const v4 = await vista();
+    await page.locator('.pj.is-open .pj-back a').click();
+    await sleep(500);
+    const v5 = await vista();
+    prova(`${onde}: «Next project» abre o seguinte e «All projects» volta ao índice`, v4.abertos === ids[(ids.indexOf(alvo) + 1) % ids.length] && v5.abertos === '' && v5.indice, JSON.stringify([v4, v5]));
+
     const contador = (i) => page.locator('.sl').nth(i).locator('.sl-count').textContent().then((t) => t.trim());
     /* the row is moved at once, not with the arrows: the count follows the scroll, wherever it comes from */
     const levar = async (i, fim) => {
@@ -88,6 +136,7 @@ async function corre(motor, ecra) {
     const mal = [];
     for (let i = 0; i < galerias.length; i++) {
       const n = galerias[i].fotos.length;
+      await abrir(page, ids[i]);
       const inicio = await contador(i);
       await levar(i, true);
       const fim = await contador(i);
@@ -99,6 +148,7 @@ async function corre(motor, ecra) {
 
     const curta = galerias.reduce((menor, g, i) => (g.fotos.length < galerias[menor].fotos.length ? i : menor), 0);
     const g = page.locator('.sl').nth(curta);
+    await abrir(page, ids[curta]);
     await g.scrollIntoViewIfNeeded();
     const passos = [];
     for (let k = 0; k < galerias[curta].fotos.length + 2 && !(await g.locator('.sl-next').isHidden()); k++) {
@@ -133,6 +183,7 @@ async function corre(motor, ecra) {
       const n = G.fotos.length;
       const k = Math.min(1, n - 1);
       const galeria = page.locator('.sl').nth(i);
+      await abrir(page, ids[i]);
       await galeria.scrollIntoViewIfNeeded();
       await galeria.locator('.sl-row').evaluate((el, k) => el.scrollTo({ left: el.children[k].offsetLeft - el.offsetLeft, behavior: 'instant' }), k);
       await sleep(300);
@@ -183,8 +234,9 @@ async function corre(motor, ecra) {
       const partiu = [];
       p.on('pageerror', (e) => partiu.push(e.message));
       await p.goto(url + 'works.html', { waitUntil: 'load' });
-      await p.waitForSelector('.sl a.shot');
+      await p.waitForSelector('.pc');
       await sleep(800);
+      await abrir(p, ids[0]);
       const destino = new URL(galerias[0].fotos[0], url + 'works.html').href;
       await p.locator('.sl').first().locator('a.shot').first().click();
       await p.waitForURL(destino, { timeout: 8000 }).catch(() => {});

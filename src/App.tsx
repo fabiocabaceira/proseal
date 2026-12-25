@@ -46,9 +46,10 @@ export default function App({ page }: { page: PageKey }) {
     history.scrollRestoration = 'manual';
     const reloaded = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
     /* the whole address without its hash: on the 404 page a path can start with two slashes, which alone reads as another site */
-    if (reloaded && location.hash) history.replaceState(history.state, '', location.href.split('#')[0]);
+    /* a project on the works page is an address of its own: reloading it keeps it open */
+    if (reloaded && location.hash && page !== 'works') history.replaceState(history.state, '', location.href.split('#')[0]);
     if (reloaded || !location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [home]);
+  }, [home, page]);
 
   useLeadSource();
 

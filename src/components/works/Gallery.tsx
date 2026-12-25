@@ -11,7 +11,7 @@ const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6
 function Shot({ p, sizes, cover, wait = false }: { readonly p: Photo; readonly sizes: string; readonly cover?: Cover; readonly wait?: boolean }): JSX.Element {
   return (
     <a className="shot" href={`img/${p.img}-1600.webp`} data-cap={p.caption} draggable={false}>
-      <span className="shot-img">
+      <span className="shot-img" style={cover ? { backgroundImage: `url(img/${p.img}-480.webp)` } : undefined}>
         <img
           src={wait ? undefined : `img/${p.img}-900.webp`}
           srcSet={wait ? undefined : `img/${p.img}-900.webp 900w, img/${p.img}-1600.webp 1600w`}
@@ -66,7 +66,7 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
       <ul className="sl-row" ref={row} onScroll={onScroll} onPointerEnter={() => setArmed(true)} onTouchStart={() => setArmed(true)} onFocus={() => setArmed(true)} tabIndex={0}>
         {photos.map((p, i) => (
           <li className="sl-i" key={p.img} aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
-            <Shot p={p} sizes={tall ? '(min-width:900px) 340px, 90vw' : '(min-width:900px) 680px, 100vw'} cover={i === 0 ? cover : undefined} wait={!armed && i > (tall ? 2 : 1)} />
+            <Shot p={p} sizes={tall ? '(min-width:900px) 340px, 300px' : '(min-width:900px) 680px, 100vw'} cover={i === 0 ? cover : undefined} wait={!armed && i > (tall ? 2 : 1)} />
           </li>
         ))}
       </ul>

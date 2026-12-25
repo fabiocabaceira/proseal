@@ -1,9 +1,19 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { pad2 } from './ring';
 import { FactSheet } from '../works/Facts';
 import { PORTFOLIO } from '../../data/portfolio';
+import { isLite } from '../../lib/site';
 
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+/* a phone gets the 900 px file: 92vw at three pixels to one asked for the 1600 px one, up to three times the weight */
+const SIZES = '(min-width:900px) 520px, 300px';
+const srcSet = (img: string) => `img/${img}-480.webp 480w, img/${img}-900.webp 900w, img/${img}-1600.webp 1600w`;
+const load = (file: { src: string; srcset?: string }) => new Promise<void>((done) => {
+  const i = new Image();
+  i.onload = i.onerror = () => done();
+  if (file.srcset) { i.sizes = SIZES; i.srcset = file.srcset; }
+  i.src = file.src;
+});
 const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
 
 /* Our projects (Ricardo, 22/12: «o nosso portfolio mas organizado»). The clients' grid comes first (Tomás, 22/12: the
@@ -11,6 +21,7 @@ const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
    and its six photographs as thumbnails. Swipe or scroll the photograph, use the arrows, or pick a thumbnail. On phones
    the project's name sits over the bottom of the photograph instead. */
 export default function OnSite() {
+  const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
   const names = useRef<HTMLUListElement>(null);
   const aim = useRef<number | null>(null);
@@ -21,6 +32,25 @@ export default function OnSite() {
   const COUNT = photos.length;
   const p = photos[active];
   const href = `works.html#${project.id}`;
+
+  /* 25/12 (Fábio: «the pictures take time loading»): the first photograph of every project is fetched while the section is
+     still a screen away, the small file of all ten first, so a tap on a name never opens an empty frame */
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    let off = false;
+    const io = new IntersectionObserver(async (entries) => {
+      if (!entries.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      await Promise.all(PORTFOLIO.map((x) => load({ src: `img/${x.photos[0].img}-480.webp` })));
+      for (const x of PORTFOLIO) {
+        if (off || isLite()) return;
+        await load({ src: `img/${x.photos[0].img}-900.webp`, srcset: srcSet(x.photos[0].img) });
+      }
+    }, { rootMargin: '100% 0px' });
+    io.observe(el);
+    return () => { off = true; io.disconnect(); };
+  }, []);
 
   /* the row is keyed by project, so a new project always opens on its first photograph */
   const choose = (to: string) => {
@@ -64,7 +94,7 @@ export default function OnSite() {
   };
 
   return (
-    <section className="works" id="works">
+    <section className="works" id="works" ref={section}>
       <p className="works-k">
         <span>Our clients and project portfolio</span>
         <span>Gibraltar</span>
@@ -101,8 +131,8 @@ export default function OnSite() {
           <ul className="ox-row" key={id} ref={row} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0}>
             {photos.map((q, k) => (
               <li className="ox-i" key={q.img} aria-roledescription="slide" aria-label={`${k + 1} of ${COUNT}`}>
-                <a className="ox-img" href={href} draggable={false} tabIndex={k === active ? 0 : -1} data-cta="home-onsite">
-                  <img src={`img/${q.img}-900.webp`} srcSet={`img/${q.img}-480.webp 480w, img/${q.img}-900.webp 900w, img/${q.img}-1600.webp 1600w`} sizes="(min-width:900px) 520px, 92vw" alt={q.alt} loading={k === 0 ? undefined : 'lazy'} decoding="async" draggable={false} />
+                <a className="ox-img" style={{ backgroundImage: `url(img/${q.img}-480.webp)` }} href={href} draggable={false} tabIndex={k === active ? 0 : -1} data-cta="home-onsite">
+                  <img src={`img/${q.img}-900.webp`} srcSet={srcSet(q.img)} sizes={SIZES} alt={q.alt} loading="lazy" decoding={k === 0 ? 'sync' : 'async'} draggable={false} />
                   <span className="ox-cover" aria-hidden="true">
                     <span className="ox-cover-k">{`${pad2(k + 1)} · ${project.kind}`}</span>
                     <span className="ox-cover-n">{project.name}</span>

@@ -1,43 +1,159 @@
-import type { JSX } from 'react';
+import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import Gallery, { PhotosToFollow } from '../components/works/Gallery';
 import { pad2 } from '../components/home/ring';
 import { FactSheet, FeatureChips, ReadMore } from '../components/works/Facts';
 import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, MORE_WORK, PROJECTS, SITE_PHOTOS } from '../data/projects';
-import type { Project } from '../data/projects';
+import type { Fact, Feature, Photo } from '../data/projects';
 
-const COMPLETED = PROJECTS.filter((p) => p.status === 'Completed project');
-const ONGOING = PROJECTS.filter((p) => p.status === 'Ongoing project');
-const BEACON_N = PROJECTS.length + 1;
+/* 25/12 (Fábio: «I don't like this page, it's infinite scroll»): thirteen projects one under the other were thirteen
+   phone screens. The page is now an index of covers; a cover opens that project alone, at its own address
+   (works.html#healy-house, the same links as before), with the way back and the next project at the end.
+   The address decides what shows: CSS :target opens the project before the script runs (site.css, "projects: index"). Once
+   it runs (.live) only the state below counts: on Back to the bare address Safari leaves :target on the old project. */
 
-function ProjectArticle({ p, n }: { readonly p: Project; readonly n: number }): JSX.Element {
+interface Entry {
+  readonly id: string;
+  readonly name: string;
+  readonly status: string;
+  readonly photos: readonly Photo[];
+  readonly label: string;
+  readonly facts?: readonly Fact[];
+  readonly text: readonly string[];
+  readonly features?: readonly Feature[];
+  readonly link?: ReactNode;
+  readonly credit?: string;
+}
+
+const own = (status: string): Entry[] => PROJECTS.filter((p) => p.status === status).map((p) => ({ ...p, id: p.slug, label: `Images of ${p.name}` }));
+
+const ENTRIES: readonly Entry[] = [
+  ...own('Completed project'),
+  ...own('Ongoing project'),
+  {
+    id: 'beacon-point',
+    name: 'The Villas Beacon Point',
+    status: 'Ongoing project',
+    photos: [...BEACON_PHOTOS, ...BEACON_RENDERS],
+    label: 'Photographs and developer’s renders of The Villas Beacon Point',
+    facts: BEACON_FACTS,
+    text: [
+      'The Villas Beacon Point is an exclusive collection of townhouses, villas and luxury apartments at the southern tip of Gibraltar, with the Rock behind and Morocco across the Strait.',
+      'ProSeal is building the development. The first images are photographs from the site; the last three are the developer’s renders.',
+    ],
+    features: BEACON_FEATURES,
+    link: <a className="line" href="https://thevillasbeaconpoint.gi/" target="_blank" rel="noopener" data-cta="works-beacon">Visit the development’s website</a>,
+    credit: 'Site photographs by ProSeal; the last three images are renders, courtesy of the developer.',
+  },
+  /* named projects from Ricardo's photo folders, text limited to what the photographs show */
+  ...MORE_WORK.map((set) => ({ id: set.id, name: set.title, status: 'Built by ProSeal', photos: set.photos, label: `Photographs of ${set.title}`, text: [set.text], features: set.features })),
+  /* 7/12 (Fábio): Gun Wharf out of the featured works, after the rest */
+  {
+    id: 'gun-wharf',
+    name: 'Gun Wharf',
+    status: 'Works carried out',
+    photos: GUN_WHARF,
+    label: 'Photographs of Gun Wharf',
+    facts: GUN_WHARF_FACTS,
+    text: ['ProSeal’s work on this historic building has included repainting the iron roof trusses, opening up the roof lights and installing new light-gauge steel framing inside.'],
+    features: GUN_WHARF_FEATURES,
+  },
+  ...SITE_PHOTOS.map((set) => ({ id: set.id, name: set.title, status: 'Site photography', photos: set.photos, label: `Site photography: ${set.title.toLowerCase()}`, text: [set.text], features: set.features })),
+];
+
+const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+const fromAddress = () => ENTRIES.find((x) => `#${x.id}` === location.hash)?.id ?? '';
+
+/* the finger is down on a cover: its first photograph starts now, not when the page has changed */
+const warm = (x: Entry) => { if (x.photos[0]) new Image().src = `img/${x.photos[0].img}-900.webp`; };
+
+function Card({ x }: { readonly x: Entry }): JSX.Element {
+  const p = x.photos[0];
   return (
-    <article className={p.photos.length > 0 ? 'pj has-cover' : 'pj'} id={p.slug}>
+    <li>
+      <a className="pc" id={`card-${x.id}`} href={`#${x.id}`} onPointerDown={() => warm(x)} data-cta={`works-${x.id}`}>
+        <span className="pc-img">
+          {p && <img src={`img/${p.img}-480.webp`} srcSet={`img/${p.img}-480.webp 480w, img/${p.img}-900.webp 900w`} sizes="(min-width:900px) 24vw, 45vw" alt="" loading="lazy" decoding="async" />}
+        </span>
+        <h2 className="pc-n">{x.name}</h2>
+        <span className="pc-k">{x.status === 'Completed project' ? 'Completed' : x.status === 'Ongoing project' ? 'Ongoing' : x.status}</span>
+      </a>
+    </li>
+  );
+}
+
+function ProjectArticle({ x, n, open }: { readonly x: Entry; readonly n: number; readonly open: boolean }): JSX.Element {
+  const next = ENTRIES[n % ENTRIES.length];
+  const features = x.features ?? [];
+  return (
+    <article className={`pj has-cover${open ? ' is-open' : ''}`} id={x.id} tabIndex={-1} aria-labelledby={`${x.id}-h`}>
+      <p className="pj-back"><a href="#projects">{ARROW}All projects</a></p>
       <div className="pj-copy">
         <p className="pj-n">
           <span>{pad2(n)}</span>
-          {p.status}
+          {x.status}
         </p>
-        <h3 className="pj-name">{p.name}</h3>
-        <FactSheet facts={p.facts} name={p.name} />
-        {p.text.slice(0, 1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
-        {(p.text.length > 1 || p.features.length > 0) && (
+        <h2 className="pj-name" id={`${x.id}-h`}>{x.name}</h2>
+        {x.facts && <FactSheet facts={x.facts} name={x.name} />}
+        {x.text.slice(0, 1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
+        {(x.text.length > 1 || features.length > 0) && (
           <ReadMore>
-            {p.text.slice(1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
-            {p.features.length > 0 && <FeatureChips features={p.features} name={p.name} />}
+            {x.text.slice(1).map((t) => <p className="pj-p" key={t}>{t}</p>)}
+            {features.length > 0 && <FeatureChips features={features} name={x.name} />}
           </ReadMore>
         )}
+        {x.link && <p className="pj-go">{x.link}</p>}
       </div>
       <div className="pj-media">
-        {p.photos.length > 0 ? <Gallery photos={p.photos} label={`Images of ${p.name}`} tall cover={{ kicker: `${pad2(n)} · ${p.status}`, name: p.name }} /> : <PhotosToFollow name={p.name} />}
-        {p.credit && <p className="pj-credit">{p.credit}</p>}
+        {x.photos.length > 0 ? <Gallery photos={x.photos} label={x.label} tall cover={{ kicker: `${pad2(n)} · ${x.status}`, name: x.name }} /> : <PhotosToFollow name={x.name} />}
+        {x.credit && <p className="pj-credit">{x.credit}</p>}
       </div>
+      <p className="pj-next">
+        <a href={`#${next.id}`} onPointerDown={() => warm(next)}>
+          <span>Next project</span>
+          <b>{next.name}</b>
+          {ARROW}
+        </a>
+      </p>
     </article>
   );
 }
 
 export default function WorksPage(): JSX.Element {
+  const [open, setOpen] = useState<string | null>(null);
+  const shown = useRef('');
+  const indexY = useRef(0);
+
+  useEffect(() => {
+    const top = (y: number) => window.scrollTo({ top: y, behavior: 'instant' });
+    shown.current = fromAddress();
+    setOpen(shown.current);
+    if (shown.current) requestAnimationFrame(() => top(0));
+
+    const onPress = (e: MouseEvent) => {
+      if (!shown.current && e.target instanceof Element && e.target.closest('.pc')) indexY.current = scrollY;
+    };
+    const onAddress = () => {
+      const before = shown.current;
+      const now = fromAddress();
+      if (now === before) return;
+      shown.current = now;
+      setOpen(now);
+      /* after the page has drawn the other view: a project opens at its top, the index comes back where it was left */
+      requestAnimationFrame(() => {
+        top(now ? 0 : indexY.current);
+        document.getElementById(now || `card-${before}`)?.focus({ preventScroll: true });
+      });
+    };
+    document.addEventListener('click', onPress, true);
+    addEventListener('hashchange', onAddress);
+    return () => {
+      document.removeEventListener('click', onPress, true);
+      removeEventListener('hashchange', onAddress);
+    };
+  }, []);
+
   return (
-    <main id="main">
+    <main id="main" className={open === null ? 'wk' : 'wk live'}>
       <header className="wk-head pj-head">
         <h1 className="h">
           Project by{" "}
@@ -45,105 +161,19 @@ export default function WorksPage(): JSX.Element {
         </h1>
         <div className="wk-side">
           <p className="page-lead">
-            A selection of ProSeal’s projects in Gibraltar, completed and under way, from luxury private residences to a private bank and a specialist clinic. Each project is listed with its essential facts and, where available, its photographs.
+            A selection of ProSeal’s projects in Gibraltar, completed and under way, from luxury private residences to a private bank and a specialist clinic. Choose a project to see its facts and photographs.
           </p>
         </div>
       </header>
 
-      <section className="pj-group" aria-labelledby="completed">
-        <h2 className="pj-k" id="completed">Completed projects</h2>
-        {COMPLETED.map((p, i) => <ProjectArticle p={p} n={i + 1} key={p.slug} />)}
+      <section className="pi" id="projects" aria-label="All projects">
+        <ul className="pi-g">
+          {ENTRIES.map((x) => <Card x={x} key={x.id} />)}
+        </ul>
       </section>
 
-      <section className="pj-group" aria-labelledby="ongoing">
-        <h2 className="pj-k" id="ongoing">Ongoing projects</h2>
-        {ONGOING.map((p, i) => <ProjectArticle p={p} n={COMPLETED.length + i + 1} key={p.slug} />)}
-        <article className="pj has-cover" id="beacon-point">
-          <div className="pj-copy">
-            <p className="pj-n">
-              <span>{pad2(BEACON_N)}</span>
-              Ongoing project
-            </p>
-            <h3 className="pj-name">The Villas Beacon Point</h3>
-            <FactSheet facts={BEACON_FACTS} name="The Villas Beacon Point" />
-            <p className="pj-p">The Villas Beacon Point is an exclusive collection of townhouses, villas and luxury apartments at the southern tip of Gibraltar, with the Rock behind and Morocco across the Strait.</p>
-            <ReadMore>
-              <p className="pj-p">ProSeal is building the development. The first images are photographs from the site; the last three are the developer’s renders.</p>
-              <FeatureChips features={BEACON_FEATURES} name="The Villas Beacon Point" />
-            </ReadMore>
-            <p className="pj-go">
-              <a className="line" href="https://thevillasbeaconpoint.gi/" target="_blank" rel="noopener" data-cta="works-beacon">Visit the development’s website</a>
-            </p>
-          </div>
-          <div className="pj-media">
-            <Gallery tall photos={[...BEACON_PHOTOS, ...BEACON_RENDERS]} label="Photographs and developer’s renders of The Villas Beacon Point" cover={{ kicker: `${pad2(BEACON_N)} · Ongoing project`, name: 'The Villas Beacon Point' }} />
-            <p className="pj-credit">Site photographs by ProSeal; the last three images are renders, courtesy of the developer.</p>
-          </div>
-        </article>
-      </section>
-
-      <section className="pj-group" aria-labelledby="also-by">
-        <h2 className="pj-k" id="also-by">Further projects</h2>
-        {/* more of our work: named projects from Ricardo's photo folders, text limited to what the photographs show */}
-        {MORE_WORK.map((set, i) => (
-          <article className="pj has-cover" id={set.id} key={set.id}>
-            <div className="pj-copy">
-              <p className="pj-n">
-                <span>{pad2(PROJECTS.length + 2 + i)}</span>
-                Built by ProSeal
-              </p>
-              <h3 className="pj-name">{set.title}</h3>
-              <p className="pj-p">{set.text}</p>
-              {set.features && (
-                <ReadMore>
-                  <FeatureChips features={set.features} name={set.title} />
-                </ReadMore>
-              )}
-            </div>
-            <div className="pj-media">
-              <Gallery tall photos={set.photos} label={`Photographs of ${set.title}`} cover={{ kicker: `${pad2(PROJECTS.length + 2 + i)} · Built by ProSeal`, name: set.title }} />
-            </div>
-          </article>
-        ))}
-        {/* 7/12 (Fábio): Gun Wharf out of the featured works, after the rest */}
-        <article className="pj has-cover" id="gun-wharf">
-          <div className="pj-copy">
-            <p className="pj-n">
-              <span>{pad2(PROJECTS.length + 2 + MORE_WORK.length)}</span>
-              Works carried out
-            </p>
-            <h3 className="pj-name">Gun Wharf</h3>
-            <FactSheet facts={GUN_WHARF_FACTS} name="Gun Wharf" />
-            <p className="pj-p">ProSeal’s work on this historic building has included repainting the iron roof trusses, opening up the roof lights and installing new light-gauge steel framing inside.</p>
-            <ReadMore>
-              <FeatureChips features={GUN_WHARF_FEATURES} name="Gun Wharf" />
-            </ReadMore>
-          </div>
-          <div className="pj-media">
-            <Gallery tall photos={GUN_WHARF} label="Photographs of Gun Wharf" cover={{ kicker: `${pad2(PROJECTS.length + 2 + MORE_WORK.length)} · Works carried out`, name: 'Gun Wharf' }} />
-          </div>
-        </article>
-      </section>
-
-      <section className="pj-group" id="site-photography" aria-labelledby="from-sites">
-        <h2 className="pj-k" id="from-sites">From our sites</h2>
-        {SITE_PHOTOS.map((set) => (
-          <article className="pj has-cover" id={set.id} key={set.id}>
-            <div className="pj-copy">
-              <p className="pj-n">Site photography</p>
-              <h3 className="pj-name">{set.title}</h3>
-              <p className="pj-p">{set.text}</p>
-              {set.features && (
-                <ReadMore>
-                  <FeatureChips features={set.features} name={set.title} />
-                </ReadMore>
-              )}
-            </div>
-            <div className="pj-media">
-              <Gallery tall photos={set.photos} label={`Site photography: ${set.title.toLowerCase()}`} cover={{ kicker: 'Site photography', name: set.title }} />
-            </div>
-          </article>
-        ))}
+      <section className="pd" aria-label="Project">
+        {ENTRIES.map((x, i) => <ProjectArticle x={x} n={i + 1} open={open === x.id} key={x.id} />)}
       </section>
 
       <section className="also">
