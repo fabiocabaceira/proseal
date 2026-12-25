@@ -3,3 +3,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./site.css";
 @import "./obra.css";
+@import "./pages.css";
+@import "./forms.css";
+@import "./trust.css";
+/* the forms endpoint is not part of the pages: Tailwind does not read it for class names */
+@source not "../../server";

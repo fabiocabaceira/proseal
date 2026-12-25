@@ -1,0 +1,21 @@
+{
+  "name": "proseal-forms-endpoint",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file=.env index.mjs",
+    "dev": "node dev.mjs",
+    "mailbox": "node mailbox.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "mailparser": "^3.15.9",
+    "smtp-server": "^3.23.1"
+  }
+}

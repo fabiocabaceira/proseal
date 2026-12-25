@@ -1,0 +1,32 @@
+/* 24/12 · the two forms send through the forms endpoint (lib/send.ts). What that added to the card: the trap that no
+   person meets, the busy button, the line about personal details, the CV of an application, and the panel that says
+   how the send ended (the seal and its tick are only for an enquiry that did arrive). */
+.qf-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.qf .qf-go[aria-busy="true"]{opacity:.7;cursor:progress}
+
+.qf-legal{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--c-soft)}
+.qf-legal a,.qf-ok-p a{padding:6px 0;color:var(--cream);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(243,239,231,.4);text-underline-offset:3px;transition:text-decoration-color .35s var(--ease)}
+.qf-legal a:hover,.qf-ok-p a:hover{text-decoration-color:var(--cream)}
+.qf-ok-p a{white-space:nowrap}
+
+/* the CV: the browser's own file control in the box of the other fields; a file that was chosen takes its place */
+.qf .af-file input{padding:8px;font-size:14px;color:var(--c-soft);cursor:pointer}
+.qf .af-file input::file-selector-button{min-height:36px;margin-right:12px;padding:0 14px;font:inherit;font-weight:400;color:var(--cream);background:rgba(243,239,231,.08);border:1px solid rgba(243,239,231,.32);border-radius:999px;cursor:pointer;transition:background-color .35s var(--ease),border-color .35s var(--ease)}
+.qf .af-file input:hover::file-selector-button{background:rgba(243,239,231,.14);border-color:var(--cream)}
+/* a fieldset is as wide as its longest unbroken line unless told otherwise, and a file name is one */
+.qf fieldset{min-width:0}
+.af-file-on{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 6px 6px 14px;border:1px solid var(--c-line);border-radius:12px;background:rgba(243,239,231,.04);font-size:14.5px;color:var(--cream)}
+.af-file-on b{flex:1 1 auto;min-width:0;font-weight:300;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-file-on i{flex:0 0 auto;font-style:normal;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--c-soft)}
+.af-file-on button{flex:0 0 auto;min-height:40px;padding:0 14px;font:inherit;font-size:13px;color:var(--cream);background:none;border:1px solid rgba(243,239,231,.32);border-radius:999px;cursor:pointer;transition:background-color .35s var(--ease),border-color .35s var(--ease)}
+.af-file-on button:hover{background:rgba(243,239,231,.06);border-color:var(--cream)}
+.af-file .af-cv{margin-top:6px}
+
+.qf-ok-t:first-child{margin-top:8px}
+.qf-ok[role="alert"] .qf-ok-t{color:#f3a796}
+
+/* at 320 px the Back button leaves the send button of the application less room than its label needs */
+@media (max-width:359px){
+  .qf-nav .qf-go{padding:0 12px}
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ApplyForm, { type Pick } from '../components/forms/ApplyForm';
+import { ONLINE } from '../lib/send';
 import ProSealMark from '../components/forms/ProSealMark';
 
 const ROLES = [
@@ -63,7 +64,7 @@ export default function CareersPage() {
               Send us{" "}
               <em>your details.</em>
             </h2>
-            <p className="aq-lead">Three short steps, then your email app opens with your application.</p>
+            <p className="aq-lead">{ONLINE ? 'Three short steps. You can add your CV in the last one.' : 'Three short steps, then your email app opens with your application.'}</p>
           </div>
           <ApplyForm pick={pick} />
           <p className="aq-links">

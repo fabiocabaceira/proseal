@@ -1,0 +1,31 @@
+/* 24/12 · the privacy policy and the 404 page, in the language of the careers page: the large title beside its introduction.
+   The policy then runs in hairline rows on stone, each heading on the left of its text from 900px. */
+.pp{padding:8px var(--pad) var(--gap);background:var(--stone)}
+.pp-row{display:grid;gap:10px;padding:24px 0 28px;border-top:1px solid var(--line)}
+.pp-row:first-child{border-top:0}
+.pp-t{font-size:22px;line-height:1.15;letter-spacing:-.03em;font-weight:300;font-stretch:112%;text-wrap:balance}
+.pp-b{max-width:38em;font-size:15px;line-height:1.55}
+.pp-b > * + *{margin-top:12px}
+.pp-b ul{display:grid;gap:8px}
+.pp-b li{position:relative;padding-left:18px}
+.pp-b li::before{content:"";position:absolute;left:0;top:.78em;width:8px;height:1px;background:currentColor}
+.pp-b b{font-weight:600}
+.pp-b address{font-style:normal}
+.pp-b a{text-underline-offset:3px;overflow-wrap:anywhere}
+.pp-date{margin-top:14px;font-size:13px;color:var(--mute)}
+/* an answer the client still owes: it must not be possible to read past it */
+.pp-tbc{padding:1px 5px;border-radius:3px;background:#ffcf33;color:var(--ink);font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+.nf{min-height:calc(100svh - 150px);align-content:center}
+.nf-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-top:24px}
+
+/* the padding widens the area that takes a tap without moving the line */
+.legal a{padding:6px 0;text-underline-offset:3px;white-space:nowrap}
+
+@media (min-width:900px){
+  .pp{padding:16px max(var(--pad),calc((100vw - var(--max)) / 2)) calc(var(--gap) + 24px)}
+  .pp-row{grid-template-columns:5fr 7fr;column-gap:72px;padding:44px 0 52px;border-top-color:var(--ink)}
+  .pp-t{font-size:clamp(24px,2vw,30px);letter-spacing:-.035em}
+  .pp-b{font-size:16px}
+  .nf{min-height:calc(100svh - 96px)}
+}

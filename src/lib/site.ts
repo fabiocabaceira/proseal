@@ -29,9 +29,21 @@ const store = (box: () => Storage) => ({
   set(key: string, value: string) {
     try { box().setItem(key, value); } catch { /* private mode or storage blocked */ }
   },
+  remove(key: string) {
+    try { box().removeItem(key); } catch { /* private mode or storage blocked */ }
+  },
 });
 export const local = store(() => localStorage);
 export const session = store(() => sessionStorage);
+
+/* the rules of server/validate.mjs: a form refuses on the spot what the endpoint would refuse */
+const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+export const isEmail = (value: string) => EMAIL.test(value) && !/^\.|\.\.|\.@/.test(value);
+export function isPhone(value: string) {
+  if (!/^[0-9+() .\u00a0\u2007\u202f-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, '').length;
+  return digits >= 7 && digits <= 15;
+}
 
 /* the opening is over: the title shows and the contact capsule comes up. The home page calls it after the weld;
    every other page calls it at once. */

@@ -3,6 +3,7 @@ import About from '../components/home/About';
 import Reels from '../components/home/Reels';
 import WhatWeDo from '../components/home/WhatWeDo';
 import OnSite from '../components/home/OnSite';
+import Trust from '../components/home/Trust';
 import QuoteSection from '../components/forms/QuoteSection';
 import FindUs from '../components/FindUs';
 import Maquina from '../components/obra/Maquina';
@@ -49,6 +50,8 @@ export default function HomePage() {
       <WhatWeDo />
       {/* 4. our projects: the portfolio, one project at a time */}
       <OnSite />
+      {/* what clients say, certifications, insurance and the team: not rendered until the client supplies them (data/trust.ts) */}
+      <Trust />
       {/* 5. how we work: a house goes up with the scroll, from the survey to the handover, and ends on the quote */}
       <Obra />
       <QuoteSection heading="h2" />

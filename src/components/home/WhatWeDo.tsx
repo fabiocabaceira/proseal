@@ -32,7 +32,7 @@ const SERVICES = [
   { id: 'new-build', title: 'New-build residential', text: 'Luxury private residences and residential developments, from planning through to handover.', job: 'New build',
     img: 'projects/beacon-point/balconies', alt: 'A new residential block with curved balconies at The Villas Beacon Point' },
   { id: 'restoration', title: 'Refurbishment and restoration', text: 'Existing and historic buildings refurbished and modernised, with their character respected.', job: 'Refurbishment or restoration',
-    img: 'projects/healy-house/night-front', alt: 'The refurbished front of Healy House lit at night' },
+    img: 'projects/healy-house/living-bay', alt: 'A bright room at Healy House with a wide sliding glass door open to a terrace, looking over the bay' },
   { id: 'commercial', title: 'Commercial and healthcare', text: 'Banking premises and specialist clinical facilities, with major works carried out while the building remains open.', job: 'Commercial or healthcare',
     img: 'projects/gibmed-clinic-icc/reception', alt: 'The reception of GibMed Clinic ICC' },
   { id: 'electrical', title: 'Electrical installations', text: 'For new homes, refurbishments and commercial fit-outs, coordinated with the rest of the build.', job: 'Electrical installation',

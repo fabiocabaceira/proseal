@@ -34,7 +34,8 @@ function Shot({ p, sizes, cover, wait = false }: { readonly p: Photo; readonly s
 }
 
 /* A project's photographs, one at a time: swipe or use the arrows; the back arrow appears from the second photograph on.
-   `tall` sets portrait frames, two to a view on wide screens. Each photograph opens full screen (PhotoViewer). */
+   `tall` sets portrait frames, two to a view on wide screens, so the count jumps to the total when the last one comes into view.
+   Each photograph opens full screen (PhotoViewer), which stays inside this gallery and shows the project's name (data-name). */
 export default function Gallery({ photos, label, tall = false, cover }: { readonly photos: readonly Photo[]; readonly label: string; readonly tall?: boolean; readonly cover?: Cover }): JSX.Element {
   const row = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
@@ -61,7 +62,7 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
   };
 
   return (
-    <div className={`sl${tall ? ' sl-tall' : ''}`} role="region" aria-roledescription="carousel" aria-label={label}>
+    <div className={`sl${tall ? ' sl-tall' : ''}`} role="region" aria-roledescription="carousel" aria-label={label} data-name={cover?.name}>
       <ul className="sl-row" ref={row} onScroll={onScroll} onPointerEnter={() => setArmed(true)} onTouchStart={() => setArmed(true)} onFocus={() => setArmed(true)} tabIndex={0}>
         {photos.map((p, i) => (
           <li className="sl-i" key={p.img} aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
@@ -73,7 +74,7 @@ export default function Gallery({ photos, label, tall = false, cover }: { readon
         <>
           <button type="button" className="sl-b sl-prev" aria-label="Previous photograph" hidden={at === 0} onClick={() => go(-1)}>{ARROW}</button>
           <button type="button" className="sl-b sl-next" aria-label="Next photograph" hidden={end} onClick={() => go(1)}>{ARROW}</button>
-          <p className="sl-count" aria-live="polite"><b>{pad2(Math.min(at + 1, photos.length))}</b>{` / ${pad2(photos.length)}`}</p>
+          <p className="sl-count" aria-live="polite"><b>{pad2(end ? photos.length : at + 1)}</b>{` / ${pad2(photos.length)}`}</p>
         </>
       )}
     </div>

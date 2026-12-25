@@ -3,18 +3,19 @@ import { pageFromPath } from '../data/pages';
 
 /* on phones the dock is a bar along the bottom edge and the only contact button of the hero (whose own buttons are
    hidden there, and whose window sits above the bar), so it shows from the first screen; it steps aside while a form,
-   a closing band that already carries the same buttons, or the footer is on screen. On desktop the capsule steps aside for the closing band and the
-   footer, where the same two buttons are already on the page */
+   a closing band that already carries the same buttons, or the footer is on screen. On desktop the capsule stands upright
+   in the page margin and steps aside for a form, the contacts, the closing band and the footer, where the same buttons
+   are already on the page */
 const PHONE = '(max-width: 768px)';
 const AWAY_FROM = '.ask, #quoteForm, .cta, .foot';
-const AWAY_FROM_DESKTOP = '.cta, .foot';
+const AWAY_FROM_DESKTOP = '.ask, .find, .cta, .foot';
 
 export default function Dock() {
   const dock = useRef<HTMLDivElement>(null);
   const [onQuotePage, setOnQuotePage] = useState(false);
 
   /* on the quote page the capsule would repeat the page it is on; hidden before the opening shows it */
-  useLayoutEffect(() => setOnQuotePage(pageFromPath(location.pathname) === 'quote'), []);
+  useLayoutEffect(() => setOnQuotePage((document.documentElement.dataset.page ?? pageFromPath(location.pathname)) === 'quote'), []);
 
   useEffect(() => {
     const el = dock.current;

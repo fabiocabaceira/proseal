@@ -159,7 +159,7 @@
   },
   "works": {
     "bodyClass": "sub",
-    "title": "Works | ProSeal Construction, Gibraltar",
+    "title": "Projects | ProSeal Construction, Gibraltar",
     "head": [
       {
         "tag": "meta",
@@ -206,7 +206,7 @@
         "tag": "meta",
         "attrs": {
           "property": "og:title",
-          "content": "Works | ProSeal Construction, Gibraltar"
+          "content": "Projects | ProSeal Construction, Gibraltar"
         }
       },
       {
@@ -644,6 +644,183 @@
         "attrs": {
           "name": "twitter:card",
           "content": "summary_large_image"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "theme-color",
+          "content": "#0c2444"
+        }
+      },
+      {
+        "tag": "link",
+        "attrs": {
+          "rel": "preload",
+          "href": "fonts/archivo.woff2",
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": ""
+        }
+      }
+    ]
+  },
+  "privacy": {
+    "bodyClass": "sub",
+    "title": "Privacy policy | ProSeal Construction, Gibraltar",
+    "head": [
+      {
+        "tag": "meta",
+        "attrs": {
+          "charset": "utf-8"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "viewport",
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "description",
+          "content": "How ProSeal Construction uses the personal details you send through the forms on its website, how long it keeps them and the rights you have over them."
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "robots",
+          "content": "noindex"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:type",
+          "content": "website"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:site_name",
+          "content": "ProSeal Construction"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:title",
+          "content": "Privacy policy | ProSeal Construction, Gibraltar"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:description",
+          "content": "How ProSeal Construction uses the personal details you send through the forms on its website, how long it keeps them and the rights you have over them."
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:url",
+          "content": "https://fabiocabaceira.github.io/proseal/privacy.html"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:image",
+          "content": "https://fabiocabaceira.github.io/proseal/img/og-proseal-v7.jpg"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:image:width",
+          "content": "1200"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:image:height",
+          "content": "630"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:image:type",
+          "content": "image/jpeg"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "property": "og:image:alt",
+          "content": "ProSeal Construction, builders in Gibraltar since 2002. Building the future and restoring the past."
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "twitter:card",
+          "content": "summary_large_image"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "theme-color",
+          "content": "#0c2444"
+        }
+      },
+      {
+        "tag": "link",
+        "attrs": {
+          "rel": "preload",
+          "href": "fonts/archivo.woff2",
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": ""
+        }
+      }
+    ]
+  },
+  "404": {
+    "bodyClass": "sub",
+    "title": "Page not found | ProSeal Construction, Gibraltar",
+    "head": [
+      {
+        "tag": "meta",
+        "attrs": {
+          "charset": "utf-8"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "viewport",
+          "content": "width=device-width, initial-scale=1, viewport-fit=cover"
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "description",
+          "content": "This address is not on the ProSeal Construction website."
+        }
+      },
+      {
+        "tag": "meta",
+        "attrs": {
+          "name": "robots",
+          "content": "noindex"
         }
       },
       {

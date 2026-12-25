@@ -1,6 +1,6 @@
 import head from './head.json';
 
-export type PageKey = 'index' | 'works' | 'how' | 'quote' | 'careers';
+export type PageKey = 'index' | 'works' | 'how' | 'quote' | 'careers' | 'privacy' | '404';
 
 export interface HeadTag {
   tag: string;
@@ -20,6 +20,9 @@ export const PAGE_FILES: Record<PageKey, string> = {
   how: 'how.html',
   quote: 'quote.html',
   careers: 'careers.html',
+  privacy: 'privacy.html',
+  /* GitHub Pages serves this file for every unknown path, at any depth */
+  '404': '404.html',
 };
 
 export const PAGE_HEAD = head as unknown as Record<PageKey, PageHead>;

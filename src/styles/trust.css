@@ -1,0 +1,40 @@
+/* 24/12 · trust material on the home page (components/home/Trust.tsx): what clients say, certifications, insurance and
+   the team, on paper between «Our projects» and «How we work». Each group is a ruled row, its heading on the left of its
+   content from 900px (as the policy rows in pages.css). The classes are .proof-*: .trust-* in site.css is the About
+   band. No text here is under 12px. The next section brings its own space above, so little is left below. */
+.proof{padding-top:var(--gap);padding-bottom:8px}
+.proof-k{display:flex;justify-content:space-between;gap:16px;margin-bottom:30px;padding-top:14px;border-top:1px solid var(--ink);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.proof-g{display:grid;gap:16px;margin-top:32px;padding-top:20px;border-top:1px solid var(--ink)}
+.proof-t{font-size:22px;line-height:1.15;letter-spacing:-.03em;font-weight:300;font-stretch:112%;text-wrap:balance}
+
+.proof-quotes li + li{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.proof-quotes blockquote{margin:0;max-width:30em;font-size:clamp(18px,4.9vw,21px);line-height:1.38;font-weight:300;letter-spacing:-.02em;text-wrap:pretty}
+.proof-quotes figcaption,.proof-team figcaption{display:grid;gap:2px;margin-top:14px;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.proof-quotes b,.proof-team b{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
+
+.proof-list{display:grid;row-gap:14px}
+.proof-list li{display:grid;align-content:start;gap:4px;min-width:0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.proof-l{font-size:12px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.proof-list b{font-size:17px;font-weight:400;line-height:1.25;letter-spacing:-.015em}
+.proof-d{font-size:14px;line-height:1.45;color:var(--mute)}
+
+.proof-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+.proof-team img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:#e6e2da}
+.proof-team figcaption{margin-top:12px}
+
+@media (max-width:768px){
+  .proof{padding-top:36px}
+  .proof-k{margin-bottom:16px;padding-top:10px}
+  .proof-g{margin-top:24px;padding-top:16px}
+}
+@media (min-width:900px){
+  .proof{padding-top:calc(var(--gap) + 24px);padding-bottom:24px}
+  .proof-k{margin-bottom:40px}
+  .proof-g{grid-template-columns:5fr 7fr;column-gap:72px;margin-top:56px;padding-top:36px}
+  .proof-t{font-size:clamp(24px,2vw,30px);letter-spacing:-.035em}
+  .proof-quotes li + li{margin-top:32px;padding-top:32px}
+  .proof-quotes blockquote{font-size:clamp(20px,1.6vw,24px)}
+  .proof-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:20px}
+  .proof-list b{font-size:19px}
+  .proof-team{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}
+}

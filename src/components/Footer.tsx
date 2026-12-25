@@ -15,6 +15,8 @@ export default function Footer({ renders }: { readonly renders: boolean }) {
           {renders
             ? 'Photographs are from our own sites; renders of The Villas Beacon Point are courtesy of the developer.'
             : 'Photographs are from our own sites.'}
+          {" "}
+          <a href="privacy.html">Privacy policy</a>
         </p>
       </footer>
     </>

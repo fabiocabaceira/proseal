@@ -8,7 +8,7 @@ interface Props {
 
 export const NAV = [
   ['index.html', 'Home'],
-  ['works.html', 'Works'],
+  ['works.html', 'Projects'],
   ['how.html', 'How we work'],
   ['careers.html', 'Careers'],
   ['quote.html', 'Request a quote'],
@@ -19,6 +19,8 @@ export const NAV = [
 export default function Menu({ open, current, onClose }: Props) {
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    /* the page under the open panel is out of reach of the keyboard too; the bar, with the button that closes, stays */
+    for (const el of document.querySelectorAll<HTMLElement>('main, #foot, #dock')) el.inert = open;
   }, [open]);
 
   useEffect(() => {
@@ -28,8 +30,14 @@ export default function Menu({ open, current, onClose }: Props) {
       onClose();
       document.getElementById('menuBtn')?.focus();
     };
+    /* from 1024px there is no panel and no button to close it: a menu left open would keep the page inert */
+    const wide = matchMedia('(min-width:1024px)');
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    wide.addEventListener('change', onClose);
+    return () => {
+      window.removeEventListener('keydown', key);
+      wide.removeEventListener('change', onClose);
+    };
   }, [open, onClose]);
 
   return (
