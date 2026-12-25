@@ -67,8 +67,7 @@ reais do cliente (Survey and quote, Build, Handover), com o passo em curso a tin
 
 ## Os números que contam
 
-2002, ~100 e 2027 rodam como um conta-quilómetros de obra quando entram no ecrã (1990 → 2002, 60 → 100,
-2018 → 2027): cada algarismo é um rolo que só vira quando o da direita passa do 9. Ligado ao scroll, só transform.
+2002 e ~100 rodam como um conta-quilómetros de obra quando entram no ecrã (1990 → 2002, 60 → 100): cada algarismo é um rolo que só vira quando o da direita passa do 9. Ligado ao scroll, só transform.
 O valor real fica escrito para leitores de ecrã e motores de busca. Código: `src/components/home/Contador.tsx`.
 
 Afinado a 29/11: cada algarismo vira só no terço do meio do seu troço de scroll e, se o scroll parar a meio, assenta
@@ -122,7 +121,8 @@ andar menos de metade do passo (preso ao ecrã por CSS ou por script). Testado c
 
 Abaixo de 1024 px já não há máquina. A faixa dela obrigava o texto a ficar 16 px desviado para a direita, e o Fábio
 viu-o no iPhone: «this positioning looks bad». As margens voltaram a ser iguais dos dois lados. O que se diz abaixo
-sobre a máquina no telemóvel e no tablet é história. O hero, no telemóvel, abre por tempo e não com o dedo.
+sobre a máquina no telemóvel e no tablet é história. O hero, no telemóvel, abre com o scroll,
+por uma mola: sem o tremor do dedo e mais devagar.
 
 ## 2/12/2026: só a descer, numa faixa (Tomás)
 

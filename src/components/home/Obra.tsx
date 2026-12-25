@@ -13,7 +13,7 @@ import { isCalm, track } from '../../lib/site';
 const STEPS = [
   { t: 'Survey and quote', p: 'We visit, measure and send you a written quote.', end: 0.25 },
   { t: 'Build', p: 'Our own staff run the site, with materials bought direct.', end: 0.8 },
-  { t: 'Handover', p: 'Handed over complete, and our aftercare continues.', end: 1 },
+  { t: 'Handover', p: 'The completed works, handed over to you.', end: 1 },
 ] as const;
 const START = [0, 0.25, 0.8];
 

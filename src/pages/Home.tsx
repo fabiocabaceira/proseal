@@ -40,10 +40,6 @@ export default function HomePage() {
             <dt><span className="sr-only">around </span><span aria-hidden="true">~</span><Contador from={60} to={100} /></dt>
             <dd>Staff</dd>
           </div>
-          <div>
-            <dt><Contador from={2018} to={2027} /></dt>
-            <dd>Property maintenance launch</dd>
-          </div>
         </dl>
       </section>
       {/* 3. what we do: a ruled index of the services beside a panel that shows the work behind the one pointed at; each name opens the quote form with that service, one quote request below */}

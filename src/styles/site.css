@@ -124,9 +124,10 @@ main > .xh{--p:0;--e:0;--o:0;--go-room:clamp(28px,6svh,56px);--w0:66vw;--h0:50sv
 .xh-meta{position:absolute;z-index:3;left:50%;top:min(calc(50% + var(--h0) / 2 + 14px),calc(100% - var(--go-room) - 46px - 34px));width:max(var(--w0),300px);translate:-50% 0;display:flex;justify-content:space-between;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity 1s var(--ease) .55s}
 .xh-go{position:absolute;z-index:4;left:0;right:0;top:min(calc(50% + var(--h0) / 2 + 48px),calc(100% - var(--go-room) - 46px));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 var(--pad);transition:opacity .45s var(--ease) .1s,transform .6s var(--ease)}
 .xh.run .xh-go{opacity:0;transform:translateY(10px);pointer-events:none;transition-delay:0s}
-.xh-end{position:absolute;z-index:4;left:max(var(--pad),calc((100% - var(--max)) / 2));right:var(--pad);bottom:calc(var(--melt) + 20px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s .8s}
+.xh-end{position:absolute;z-index:4;left:max(var(--pad),calc((100% - var(--max)) / 2));right:var(--pad);bottom:calc(var(--melt) + 20px);display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .12s linear,transform 0s .12s,visibility 0s .12s}
 .xh-end span{font-size:clamp(22px,5.6vw,34px);line-height:1.12;letter-spacing:-.035em;max-width:15em;text-shadow:0 2px 24px rgba(7,20,40,.55)}
-.xh.done .xh-end{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+/* it arrives slowly and leaves at once: on the way back up the title takes the same place */
+.xh.done .xh-end{opacity:1;visibility:visible;transform:none;transition:opacity .6s var(--ease),transform .8s var(--ease),visibility 0s}
 /* the opening: everything waits under the welded logo, then the window and the title arrive */
 html.opening:not(.titled) .xh-win{opacity:0;transform:scale(.9)}
 html.opening:not(.titled) .xh-copy{opacity:0;transform:translateY(24px)}
@@ -153,7 +154,7 @@ html:not(.opening) .seal{display:none}
 /* 2. intro */
 .intro{padding-top:56px;padding-bottom:var(--gap)}
 .lead{font-size:clamp(20px,5.2vw,28px);line-height:1.32;letter-spacing:-.025em;max-width:27em}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:40px}
 /* the figures hang from one hairline; each figure has its own darker stretch of it */
 .facts{border-top:1px solid var(--line)}
 .facts > div{margin-top:-1px;padding-top:20px;border-top:1px solid var(--ink)}
@@ -852,7 +853,6 @@ main > .trust{display:grid;gap:34px;padding-top:52px;padding-bottom:60px;backgro
   .wwp-d b{display:block;font-weight:300;font-stretch:112%;font-size:clamp(28px,2.5vw,40px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance;color:var(--cr)}
   .wwp-d span{display:block;margin-top:10px;font-size:13.5px;line-height:1.4;color:rgba(243,239,231,.62)}
   .wwp-d.n1 b{font-size:clamp(34px,3.2vw,52px)}
-  .wwp-maintenance .wwp-d b{font-size:clamp(120px,12vw,200px);font-weight:200;line-height:.86;letter-spacing:-.065em}
   .wwp-cap{margin-top:16px;max-width:34em;font-size:15px;line-height:1.45;letter-spacing:-.01em;color:var(--cr)}
   .wwp-c{grid-template-rows:auto minmax(0,1fr) auto auto auto}
   .wwp-fk{margin-top:20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,239,231,.5)}
@@ -1263,7 +1263,6 @@ html.calm .pm-letras{opacity:1}
   .wwp-d li{padding:14px 0 15px}
   .wwp-d b{font-size:clamp(24px,2vw,34px)}
   .wwp-d.n1 b{font-size:clamp(28px,2.6vw,42px)}
-  .wwp-maintenance .wwp-d b{font-size:clamp(96px,9vw,150px)}
 }
 html.calm .wwp-lead{transform:none !important;transition:none !important}
 
@@ -1579,13 +1578,11 @@ html.calm .ox-block{animation:none}
   transition:color .35s var(--ease),transform .5s var(--ease)}
 .sv-b:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
 .sv-t{min-width:0}
-.sv-soon{flex:0 0 auto;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .sv-arw{flex:0 0 auto;display:inline-flex;color:var(--acc)}
 .sv-arw svg,.sv-q svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .is-on .sv-b{color:var(--acc)}
 .sv-m{position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:10px;background:var(--deep)}
 .sv-m img{display:block;width:100%;height:100%;object-fit:cover}
-.sv-big{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--cr);font-size:clamp(64px,9vw,128px);font-weight:300;letter-spacing:-.05em}
 .sv-x{margin:16px 0 0;max-width:34em;font-size:16px;line-height:1.55;color:var(--ink)}
 .sv-q{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding-bottom:3px;border-bottom:1px solid currentColor;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
 .sv-q svg{width:15px;height:15px}
@@ -1598,7 +1595,6 @@ html.calm .ox-block{animation:none}
   /* the panels are laid over each other: the list keeps at least the height of a panel (16:10 photo + line + link) */
   .sv{position:relative;margin-top:26px;padding-right:calc(41% + clamp(36px,4vw,72px));min-height:calc(41cqw * .625 + 120px)}
   .sv-b{flex-wrap:wrap;column-gap:14px;font-size:clamp(26px,2.6vw,42px);line-height:1.12;padding:4px 0}
-  .sv-soon{order:3}
   .is-on .sv-b{transform:translateX(24px)}
   .sv-arw{font-size:.62em;opacity:0;transform:translateX(-8px);transition:opacity .35s var(--ease),transform .5s var(--ease)}
   .is-on .sv-arw{opacity:1;transform:none}
@@ -1612,9 +1608,7 @@ html.calm .ox-block{animation:none}
   .sv-i::before{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--acc);transition:width .45s var(--ease)}
   .sv-i.is-on::before{width:56px}
   .sv-b{justify-content:space-between;min-height:60px;padding:12px 0;font-size:clamp(22px,6.2vw,27px);line-height:1.15}
-  /* where the row is too short for the title, the launch label and the arrow, the label gives way and takes two lines */
   .sv-t{flex:1 1 0;min-width:min-content}
-  .sv-soon{flex-shrink:1;text-align:right}
   .sv-arw{font-size:20px;color:var(--ink);transform:rotate(0);transition:transform .45s var(--ease),color .35s var(--ease)}
   .is-on .sv-arw{color:var(--acc);transform:rotate(90deg)}
   .sv-p{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s var(--ease),opacity .35s var(--ease),visibility 0s .45s}
@@ -1751,15 +1745,14 @@ html.calm .ox-block{animation:none}
   .xh.seen .xh-title{font-size:clamp(30px,9vw,40px)}
 }
 
-/* 25/12 · the hero on phones: opened by time, never by the finger (Hero.tsx, ARRIVAL). Only the window's edge moves: the
-   film and the photograph behind it stay still, so nothing swims while it opens. */
+/* 25/12 · the hero on phones: only the window's edge and the title follow the scroll. The film and the photograph behind it
+   stay still (rescaling them on every frame made them swim), and the two lines part a little instead of crossing the screen. */
 @media (max-width:899px){
-  main > .xh.open{--o:1 !important}
-  .xh-win{transition:opacity 1.1s var(--ease),clip-path 2.6s cubic-bezier(.6,0,.2,1),-webkit-clip-path 2.6s cubic-bezier(.6,0,.2,1)}
   .xh-film,.xh-bg{transform:none}
-  .xh-bg,.xh-pin::before{transition:opacity 2.6s linear}
-  .xh.leave .xh-copy{opacity:0;transition:opacity .55s ease}
-  .xh.open:not(.leave) .xh-copy{transition:opacity 1.2s ease}
+  .xh-a{translate:calc(var(--p) * -16vw) 0}
+  .xh-b{translate:calc(var(--p) * 16vw) 0}
+  /* how.html: the map's heading was glued to the section above it */
+  main > .where{padding-top:40px}
 }
 
 /* 22/12 (Ricardo) · about ProSeal: the profile on the left, what the company focuses on in the grid on the right */
@@ -1853,6 +1846,8 @@ html.calm .ox-block{animation:none}
 .pc-k{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:var(--mute)}
 .pc:focus-visible{outline:2px solid var(--navy);outline-offset:4px;border-radius:10px}
 @media (hover:hover){ .pc:hover img{transform:scale(1.03)} }
+/* Safari may scroll to the opened project after the script has: with this margin both land on the top of the page */
+.pd .pj{scroll-margin-top:50vh}
 .pd .pj{display:none;border-bottom:0;outline:none}
 .wk:not(.live) .pj:target,.pd .pj.is-open{display:grid}
 .wk:not(.live):has(.pj:target) > :is(.wk-head,.pi,.also),.wk:has(.pj.is-open) > :is(.wk-head,.pi,.also){display:none}

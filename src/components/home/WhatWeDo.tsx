@@ -20,12 +20,10 @@ interface Service {
   readonly id: string;
   readonly title: string;
   readonly text: string;
-  /** the job the quote form opens with; none while the service is not yet offered */
-  readonly job?: string;
-  readonly img?: string;
-  readonly alt?: string;
-  /** a service with no photograph yet shows this in type instead */
-  readonly big?: string;
+  /** the job the quote form opens with */
+  readonly job: string;
+  readonly img: string;
+  readonly alt: string;
 }
 
 const SERVICES = [
@@ -41,7 +39,6 @@ const SERVICES = [
     img: 'services/pools', alt: 'A tiled pool on a terrace with a glass balustrade, looking out over the sea' },
   { id: 'management', title: 'Project and construction management', text: 'Estimating and cost control, and the coordination of specialist subcontractors and trades.', job: 'Project management',
     img: 'projects/beacon-point/site-rock', alt: 'A ProSeal site with a tower crane and the Rock of Gibraltar behind' },
-  { id: 'maintenance', title: 'Property maintenance', text: 'An independent property maintenance service. Details will be published closer to the launch.', big: '2027' },
 ] as const satisfies readonly Service[];
 
 const ARROW = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
@@ -75,33 +72,26 @@ export default function WhatWeDo() {
                 onClick={() => setOn(i)}
               >
                 <span className="sv-t">{s.title}</span>
-                {s.job ? null : <span className="sv-soon">Launching 2027</span>}
                 <span className="sv-arw">{ARROW}</span>
               </button>
             </h3>
             <div className="sv-p" id={`sv-p-${s.id}`} role="region" aria-labelledby={`sv-b-${s.id}`}>
               <div className="sv-pi">
                 <div className="sv-m">
-                  {s.img ? (
-                    <img
-                      src={`img/${s.img}-900.webp`}
-                      srcSet={`img/${s.img}-900.webp 900w, img/${s.img}-1600.webp 1600w`}
-                      sizes="(min-width:769px) 46vw, 100vw"
-                      alt={s.alt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <p className="sv-big" aria-hidden="true">{s.big}</p>
-                  )}
+                  <img
+                    src={`img/${s.img}-900.webp`}
+                    srcSet={`img/${s.img}-900.webp 900w, img/${s.img}-1600.webp 1600w`}
+                    sizes="(min-width:769px) 46vw, 100vw"
+                    alt={s.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
                 <p className="sv-x">{s.text}</p>
-                {s.job && (
-                  <a className="sv-q" href={`quote.html?job=${encodeURIComponent(s.job)}`} data-cta={`what-${s.id}`} tabIndex={i === on ? 0 : -1}>
-                    Request a quote for this
-                    {ARROW}
-                  </a>
-                )}
+                <a className="sv-q" href={`quote.html?job=${encodeURIComponent(s.job)}`} data-cta={`what-${s.id}`} tabIndex={i === on ? 0 : -1}>
+                  Request a quote for this
+                  {ARROW}
+                </a>
               </div>
             </div>
           </li>

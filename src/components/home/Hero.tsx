@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
-import { armFilm, isCalm, onTitled } from '../../lib/site';
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
+import { armFilm, isCalm } from '../../lib/site';
 
 /* Scroll Expansion Hero (21st.dev, @arunachalam), rebuilt for this site. 29/11: nothing is pinned, the page always
    runs. The section is one screen tall and scrolls away normally; how far it has left the screen (complete at 60 %)
@@ -11,12 +11,12 @@ import { armFilm, isCalm, onTitled } from '../../lib/site';
    --o holds at 1 for the rest of the visit: coming back up, the film plays full-bleed under the title, and the window
    never closes back into its frame. The title, the buttons and the closing line still follow --p both ways.
 
-   25/12 (Fábio: «shaky and too fast», on his iPhone): below 900 px nothing here follows the finger. A phone scrolls the
-   page on one thread and runs this script on another, so a window that opens with the scroll trembles, and a flick opens
-   it in a blink. There the arrival runs on time: the title rests, fades, the window opens slowly, and the title comes
-   back at the lower left (ARRIVAL, in ms; the transitions are in site.css, "25/12 · the hero on phones"). */
+   25/12 (Fábio, on his iPhone: the window must open with the scroll, but it was «shaky and too fast»): a phone scrolls the
+   page on one thread and runs this script on another, so a window tied to every reading of the finger trembles. Below
+   900 px the same scroll goes through a spring first (no overshoot) and opens the window at an even pace, so the
+   window follows the finger without its tremor and a flick no longer opens it in a blink. */
 const FIM = 0.6;
-const ARRIVAL = { leave: 1900, open: 2500, back: 3900 };
+const SOFT = { stiffness: 120, damping: 22, restDelta: 0.0005 };
 const isPhone = () => typeof document !== 'undefined' && matchMedia('(max-width:899px)').matches;
 type Stage = '' | 'run' | 'done';
 
@@ -37,9 +37,10 @@ export default function Hero() {
   const [seen, setSeen] = useState(false);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] });
-  const [arrival, setArrival] = useState<'' | 'leave' | 'open leave' | 'open'>('');
-  const p = useTransform(scrollYProgress, (v) => (isCalm() || isPhone() ? 0 : Math.min(1, v / FIM)));
-  const e = useTransform(p, (v) => v * v * (3 - 2 * v));
+  const raw = useTransform(scrollYProgress, (v) => (isCalm() ? 0 : Math.min(1, v / FIM)));
+  const soft = useSpring(raw, SOFT);
+  const p = useTransform([raw, soft], ([r, s]: number[]) => (isPhone() ? Math.min(1, Math.max(0, s)) : r));
+  const e = useTransform(p, (v) => (isPhone() ? v : v * v * (3 - 2 * v)));
   const opened = useRef(false);
   const o = useTransform(e, (v) => {
     if (v >= 0.999) opened.current = true;
@@ -56,20 +57,6 @@ export default function Hero() {
     shown.current = next;
     setStage(next);
   });
-
-  useEffect(() => {
-    if (isCalm() || !isPhone()) return;
-    let timers: number[] = [];
-    const stop = onTitled(() => {
-      timers = [
-        window.setTimeout(() => setArrival('leave'), ARRIVAL.leave),
-        /* the title changes place while it is out of sight */
-        window.setTimeout(() => { setArrival('open leave'); setSeen(true); }, ARRIVAL.open),
-        window.setTimeout(() => setArrival('open'), ARRIVAL.back),
-      ];
-    });
-    return () => { stop(); timers.forEach(clearTimeout); };
-  }, []);
 
   /* the film in the window starts when the title appears; with reduced motion its poster stays */
   useEffect(() => {
@@ -91,7 +78,7 @@ export default function Hero() {
   return (
     <motion.section
       ref={section}
-      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}${seen ? ' seen' : ''}${arrival && ` ${arrival}`}`}
+      className={`xh${stage === 'run' ? ' run' : stage === 'done' ? ' run done' : ''}${seen ? ' seen' : ''}`}
       id="top"
       style={{ '--p': p, '--e': e, '--o': o } as Record<string, unknown>}
     >

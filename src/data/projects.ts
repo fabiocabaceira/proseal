@@ -417,7 +417,7 @@ export const MORE_WORK: readonly PhotoSet[] = [
   },
   {
     id: 'bourne-place',
-    title: 'Bourne Place building',
+    title: 'Bourne Place Building',
     text: 'A period building on a Gibraltar street, from the worn facade to the restored one, with a new steel-framed floor built on its roof.',
     photos: [
       { img: 'projects/bourne-place/facade-after', caption: 'After · the restored facade', alt: 'A long yellow facade with dark green shutters and white mouldings, restored' },

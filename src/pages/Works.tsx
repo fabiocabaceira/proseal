@@ -4,6 +4,7 @@ import { pad2 } from '../components/home/ring';
 import { FactSheet, FeatureChips, ReadMore } from '../components/works/Facts';
 import { ALSO_BUILT, BEACON_FACTS, BEACON_FEATURES, BEACON_PHOTOS, BEACON_RENDERS, GUN_WHARF, GUN_WHARF_FACTS, GUN_WHARF_FEATURES, MORE_WORK, PROJECTS, SITE_PHOTOS } from '../data/projects';
 import type { Fact, Feature, Photo } from '../data/projects';
+import { PORTFOLIO } from '../data/portfolio';
 
 /* 25/12 (Fábio: «I don't like this page, it's infinite scroll»): thirteen projects one under the other were thirteen
    phone screens. The page is now an index of covers; a cover opens that project alone, at its own address
@@ -26,6 +27,12 @@ interface Entry {
 
 const own = (status: string): Entry[] => PROJECTS.filter((p) => p.status === status).map((p) => ({ ...p, id: p.slug, label: `Images of ${p.name}` }));
 
+const kindOf = (id: string): string => {
+  const found = PORTFOLIO.find((p) => p.id === id);
+  if (!found) throw new Error(`works: ${id} is not in the home portfolio`);
+  return found.kind;
+};
+
 const ENTRIES: readonly Entry[] = [
   ...own('Completed project'),
   ...own('Ongoing project'),
@@ -45,7 +52,7 @@ const ENTRIES: readonly Entry[] = [
     credit: 'Site photographs by ProSeal; the last three images are renders, courtesy of the developer.',
   },
   /* named projects from Ricardo's photo folders, text limited to what the photographs show */
-  ...MORE_WORK.map((set) => ({ id: set.id, name: set.title, status: 'Built by ProSeal', photos: set.photos, label: `Photographs of ${set.title}`, text: [set.text], features: set.features })),
+  ...MORE_WORK.map((set) => ({ id: set.id, name: set.title, status: kindOf(set.id), photos: set.photos, label: `Photographs of ${set.title}`, text: [set.text], features: set.features })),
   /* 7/12 (Fábio): Gun Wharf out of the featured works, after the rest */
   {
     id: 'gun-wharf',
